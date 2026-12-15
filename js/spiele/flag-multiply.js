@@ -2,7 +2,8 @@
 // Alle Dateien teilen sich einen gemeinsamen Bereich; die Reihenfolge steht in index.html.
 
 // ------------------------------------------------------------ 5) Duplikator
-const DP={br:22,speed:400,p:.8,p2:.3,peace:8,cap:90,stop:45,start:3,kill:.03,limit:40};
+// floor: Klon-Chance im Kampf sinkt höchstens auf diesen Anteil (sonst klont am Ende niemand mehr und die Musik verstummt)
+const DP={br:22,speed:400,p:.8,p2:.3,peace:8,cap:90,stop:45,floor:.5,start:3,kill:.03,limit:40};
 class DupSim{
  constructor(n,seed){const r=this.r=mulberry(seed);this.n=n;this.t=0;this.br=DP.br;const m=n*DP.start;spawnRing(this,m,r,R*.5,DP.speed);
   this.team=[...Array(m).keys()].map(k=>k%n);this.aliveB=Array(m).fill(true);
@@ -10,7 +11,7 @@ class DupSim{
  count(){return this.cnt.slice()}
  step(){const t=this.t+=DT,r=this.r,br=this.br,N=this.px.length;let total=0;for(const c of this.cnt)total+=c;
   // Schonzeit endet nach DP.peace Sekunden ODER sobald die Arena voll ist (sonst passiert dann nichts, auch keine Musik)
-  if(t>=DP.peace||total>=DP.cap)this.war=true;const peace=!this.war,p=(peace?DP.p:DP.p2*Math.max(0,1-t/DP.stop))*Math.max(0,1-total/DP.cap);
+  if(t>=DP.peace||total>=DP.cap)this.war=true;const peace=!this.war,p=(peace?DP.p:DP.p2*Math.max(DP.floor,1-t/DP.stop))*Math.max(0,1-total/DP.cap);
   for(let i=0;i<N;i++){if(!this.aliveB[i])continue;this.px[i]+=this.vx[i]*DT;this.py[i]+=this.vy[i]*DT;
    const dx=this.px[i]-CX,dy=this.py[i]-CY,d=Math.hypot(dx,dy)||1e-6;if(d>R-br){const nx=dx/d,ny=dy/d;this.px[i]=CX+nx*(R-br);this.py[i]=CY+ny*(R-br);const vn=this.vx[i]*nx+this.vy[i]*ny;
     if(vn>0){this.vx[i]-=2*vn*nx;this.vy[i]-=2*vn*ny;[this.vx[i],this.vy[i]]=rotV(this.vx[i],this.vy[i],r()*.3-.15);
