@@ -7,6 +7,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function parsePlan(txt){const a=txt.indexOf('['),b=txt.lastIndexOf(']');if(a<0||b<a)throw new Error('Kein Code gefunden. Bitte den ganzen Block mit [ … ] einfügen.');
  const arr=JSON.parse(txt.slice(a,b+1));if(!Array.isArray(arr)||!arr.length)throw new Error('Der Code enthält keine Videos.');
  return arr.map((it,k)=>{const o=Object.assign({},it);o.game=String(o.game||'').toLowerCase();o.status='';o.err='';
+  // sound: Trend-Sound, der erst beim Hochladen in der App dazukommt ("-" = keiner)
+  o.sound=String(o.sound||'').trim();if(o.sound==='-')o.sound='';
   if(!TABS.includes(o.game)||o.game==='plan')o.err='Unbekanntes Spiel „'+it.game+'“';
   if(isArena(o.game)){o.teams=(o.teams||[]).map(x=>String(x).toLowerCase()).filter(x=>F[x]);if(o.teams.length<2)o.err='Zu wenige gültige Teilnehmer'}
   if(o.game==='guess'){o.category=String(o.category||'animal').toLowerCase();if(!GCAT[o.category])o.category='other';if(o.category==='flag'&&!F[String(o.flag||'').toLowerCase()])o.err='Unbekannte Flagge „'+o.flag+'“'}
@@ -15,7 +17,7 @@ function descr(o){const g=GNAME[o.game]||(GAMES[o.game]&&GAMES[o.game].tab)||o.g
  if(isArena(o.game))d+=' · '+o.teams.map(c=>F[c][1]).join(', ')+(o.winner&&F[o.winner]?' · Sieger '+F[o.winner][1]:'');
  if(o.game==='mass')d+=' · '+(o.colors||4)+' Farben · '+(o.container==='x'?'Kreuz':'Stab')+(o.winnerColor?' · Sieger '+o.winnerColor:'');
  if(o.game==='guess')d+=' · '+GCAT[o.category][0]+(o.category==='flag'?': '+F[String(o.flag).toLowerCase()][1]:o.answer?': '+o.answer:'');
- if(o.long)d+=' · TikTok-Länge';const mu=o.music==='melody'?'Melodie '+(SONGS[o.song]?SONGS[o.song][0].split(' (')[0]:''):o.music==='beat'?'Beat '+(STYLES[o.style]||'').split(' (')[0]:'';if(mu)d+=' · '+mu;return d}
+ if(o.long)d+=' · TikTok-Länge';const mu=o.music==='melody'?'Melodie '+(SONGS[o.song]?SONGS[o.song][0].split(' (')[0]:''):o.music==='beat'?'Beat '+(STYLES[o.style]||'').split(' (')[0]:'';if(mu&&!o.sound)d+=' · '+mu;return d}
 
 // Dateiname: account_datum_uhrzeit_spiel (Datum aus dem Code, sonst nächster passender Wochentag)
 const WD={mo:1,di:2,mi:3,do:4,fr:5,sa:6,so:0};
@@ -30,6 +32,7 @@ function renderPlan(){const L=$('plan-list');L.innerHTML='';const its=PLAN.items
  $('plan-run').disabled=!its.length||PLAN.running;$('plan-zip').hidden=PLAN.running||!its.some(o=>o._blob);
  its.forEach((o,i)=>{const li=document.createElement('li');li.className='pitem'+(o.status==='ok'||o.status==='rec'?' ok':o.status==='run'?' run':o.err||o.status==='fail'?' bad':'');
   const head=document.createElement('div');head.className='phead';head.innerHTML=`<b></b><span></span>`;head.querySelector('b').textContent=`${o.day||''} ${o.time||''} · ${o.channel||''}`.trim();head.querySelector('span').textContent=descr(o)+' → '+planName(o)+'.mp4';li.appendChild(head);
+  if(o.sound){const sd=document.createElement('p');sd.className='psound';sd.textContent='🎵 Beim Hochladen hinzufügen: '+o.sound;li.appendChild(sd)}
   const st=document.createElement('p');st.className='pstat';st.textContent=o.err||({ok:'Gespeichert ✓',rec:'Aufgenommen – wird am Ende mit allen anderen als ZIP gespeichert',run:'Wird gerade aufgenommen …',fail:o.msg||'Fehler',skip:o.msg||'Übersprungen'}[o.status]||(needsPhoto(o)&&!o._base?'Foto fehlt'+(o.search?` · Suche auf Pexels: „${o.search}“`:''):'Bereit'));li.appendChild(st);
   const row=document.createElement('div');row.className='prow';
   if(needsPhoto(o)){const lab=document.createElement('label');lab.className='btn small';lab.textContent=o._base?'Anderes Foto':'Foto wählen';const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.hidden=true;inp.onchange=e=>loadPlanPhoto(o,e.target.files[0]);lab.appendChild(inp);row.appendChild(lab);
@@ -42,7 +45,9 @@ function loadPlanPhoto(o,f){if(!f||!f.type.startsWith('image/'))return;const url
 function setSeg(id,v){$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 function applyItem(o){const lang=o.lang==='de'?'de':'en';fw.lang=lang;gs.lang=lang;setSeg('f-lang',lang);setSeg('g-lang',lang);
  $('o-long').checked=!!o.long;setLong(!!o.long);
- MUS.mode=o.music==='melody'?'melody':o.music==='beat'?'swell':'off';if(SONGS[o.song])MUS.song=o.song;if(STYLES[o.style]&&o.style!=='file')MUS.style=o.style;else if(MUS.style==='file')MUS.style='phonk';musUI();
+ MUS.mode=o.music==='melody'?'melody':o.music==='beat'?'swell':'off';if(SONGS[o.song])MUS.song=o.song;if(STYLES[o.style]&&o.style!=='file')MUS.style=o.style;else if(MUS.style==='file')MUS.style='phonk';
+ // Trend-Sound kommt beim Hochladen dazu: dann keine eingebaute Musik, sonst überlagern sich zwei Musiken
+ if(o.sound)MUS.mode='off';musUI();
  $('f-title').value=o.game==='guess'?'':(o.title||'');$('f-footer').value=o.footer||'';$('f-cta').value=o.cta||'';
  if(isArena(o.game)){fw.sel=o.teams.slice(0,8);fw.winner=o.winner&&fw.sel.includes(String(o.winner).toLowerCase())?String(o.winner).toLowerCase():''}
  if(o.game==='mass'){ms.n=clamp(+o.colors||4,2,6);$('x-n').value=String(ms.n);ms.variant=o.container==='x'?'x':'arm';$('x-var').value=ms.variant;const wi=MASS_COLORS.slice(0,ms.n).findIndex(c=>c[0].toLowerCase()===String(o.winnerColor||'').toLowerCase());ms.winner=wi>=0?String(wi):'';massOpts();$('x-win').value=ms.winner}
@@ -63,11 +68,15 @@ async function runPlan(only){if(PLAN.running)return;PLAN.running=true;PLAN.abort
  if(!single&&!PLAN.abort&&PLAN.items.some(o=>o._blob)){PLAN.running=false;await saveZip()}
  PLAN.running=false;renderPlan();showPlan();if(PLAN.abort)status('Wochenplan angehalten.'+(PLAN.items.some(o=>o._blob)?' Bereits aufgenommene Videos: „Alle als ZIP speichern“.':''));else if(single){const o=PLAN.items[only[0]];if(o&&o.status==='ok')status('Gespeichert: '+o._name)}}
 
+// Upload-Liste für die ZIP: welches Video wann auf welchen Kanal, mit welchem Trend-Sound
+function uploadList(its){const L=['UPLOAD-LISTE','Trend-Sound jeweils beim Hochladen in der App hinzufügen (TikTok, Reels, Shorts).',''];
+ its.forEach(o=>{L.push(o._name,'  '+[o.day,planDate(o),o.time].filter(Boolean).join(' ')+(o.channel?' · '+o.channel:''),'  Sound: '+(o.sound||'– (keiner angegeben)'),'')});
+ return new Blob([L.join('\r\n')],{type:'text/plain'})}
 async function saveZip(){const its=PLAN.items.filter(o=>o._blob);if(!its.length)return;
  if(!dl){status('Speichern geht nur auf claude.ai im Browser.');return}
  const ds=its.map(planDate).filter(Boolean).sort(),zn=`Wochenplan_${ds[0]||'videos'}${ds.length>1&&ds[ds.length-1]!==ds[0]?'_bis_'+ds[ds.length-1]:''}.zip`;
  status(`Packe ${its.length} Videos in eine ZIP-Datei …`);let zip;
- try{zip=await makeZip(its.map(o=>({name:o._name,blob:o._blob})),p=>{prog(p);status(`Packe ${its.length} Videos in eine ZIP-Datei … ${Math.round(p*100)} %`)})}catch(e){status('ZIP konnte nicht erstellt werden. Speichere die Videos einzeln über „Speichern“.');its.forEach(o=>{o.status='fail';o.msg='Nicht gespeichert – „Speichern“ antippen.'});renderPlan();return}
+ try{zip=await makeZip([{name:'Upload-Liste.txt',blob:uploadList(its)},...its.map(o=>({name:o._name,blob:o._blob}))],p=>{prog(p);status(`Packe ${its.length} Videos in eine ZIP-Datei … ${Math.round(p*100)} %`)})}catch(e){status('ZIP konnte nicht erstellt werden. Speichere die Videos einzeln über „Speichern“.');its.forEach(o=>{o.status='fail';o.msg='Nicht gespeichert – „Speichern“ antippen.'});renderPlan();return}
  try{await dl.save({filename:zn,data:zip});its.forEach(o=>{o._blob=null;o.status='ok'});status(`Gespeichert: ${zn} mit ${its.length} Videos. Im Download-Ordner entpacken.`)}
  catch(e){its.forEach(o=>{o.status='rec'});status(e&&e.code==='declined'?'Speichern abgebrochen. Mit „Alle als ZIP speichern“ nochmal versuchen.':'ZIP konnte nicht gespeichert werden. Nochmal „Alle als ZIP speichern“ oder einzeln „Speichern“.')}
  renderPlan()}

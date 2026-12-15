@@ -54,7 +54,7 @@ js/12-start.js        Start
 7. Normal und mit TikTok-Länge testen: Dauer im Bereich, Sieger korrekt, Outro sichtbar.
 
 ## Wochenplan-Format (Import)
-JSON-Liste, ein Objekt pro Video. Felder u. a.: `day`, `date` (YYYY-MM-DD), `time`, `channel`, `game` (`mass`, `flag`, `escape`, `race`, `grow`, `dup`, `overflow`, `square`, `territory`, `guess`), `teams` (Codes aus `F`, z. B. `"germany"`), `winner`, `long`, `lang` (`en`/`de`), `title`, `footer` (`/` = Zeilenumbruch), `cta` (`-` = aus), `music` (`off`/`beat`/`melody`), `song`, `style`. Overflow XL: `colors`, `container` (`arm`/`x`), `winnerColor`. Guess: `category`, `flag`, `answer`, `cuts`, `pause`. Dieses Format nicht ohne Absprache ändern, der Trend-Scout erzeugt es.
+JSON-Liste, ein Objekt pro Video. Felder u. a.: `day`, `date` (YYYY-MM-DD), `time`, `channel`, `game` (`mass`, `flag`, `escape`, `race`, `grow`, `dup`, `overflow`, `square`, `territory`, `guess`), `teams` (Codes aus `F`, z. B. `"germany"`), `winner`, `long`, `lang` (`en`/`de`), `title`, `footer` (`/` = Zeilenumbruch), `cta` (`-` = aus), `music` (`off`/`beat`/`melody`, fehlt = aus), `song`, `style`, `sound` (Trend-Sound als Text, wird erst beim Hochladen in der App hinzugefügt; ist er gesetzt, bleibt die eingebaute Musik aus; steht in der Upload-Liste der ZIP). Overflow XL: `colors`, `container` (`arm`/`x`), `winnerColor`. Guess: `category`, `flag`, `answer`, `cuts`, `pause`. Dieses Format nicht ohne Absprache ändern, der Trend-Scout erzeugt es.
 
 ## Regeln für die Videos
 - Format immer 1080×1920, 30 FPS. Texte standardmäßig **Englisch**, Deutsch als Option.

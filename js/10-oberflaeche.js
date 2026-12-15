@@ -73,7 +73,8 @@ gtPh();
 // Musik-Optionen
 for(const[k,v]of Object.entries(SONGS))$('o-song').add(new Option(v[0],k));
 for(const[k,v]of Object.entries(STYLES))$('o-style').add(new Option(v,k));
-if(saved&&saved.mus&&['off','melody','swell'].includes(saved.mus))MUS.mode=saved.mus;if(saved&&saved.song&&SONGS[saved.song])MUS.song=saved.song;if(saved&&saved.style&&STYLES[saved.style]&&saved.style!=='file')MUS.style=saved.style;
+// Musik startet bewusst immer auf „Aus“ (Trend-Sounds kommen beim Hochladen in der App dazu); nur Song und Stil werden gemerkt
+if(saved&&saved.song&&SONGS[saved.song])MUS.song=saved.song;if(saved&&saved.style&&STYLES[saved.style]&&saved.style!=='file')MUS.style=saved.style;
 function musUI(){$('o-mus').value=MUS.mode;$('o-song').value=MUS.song;$('o-style').value=MUS.style;$('o-song-w').hidden=MUS.mode!=='melody';$('o-style-w').hidden=MUS.mode!=='swell';$('o-file-w').hidden=!(MUS.mode==='swell'&&MUS.style==='file');$('o-demo').hidden=MUS.mode==='off'}
 musUI();
 $('o-mus').onchange=e=>{MUS.mode=e.target.value;musUI();save()};

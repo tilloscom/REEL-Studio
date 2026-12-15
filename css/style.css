@@ -51,6 +51,7 @@ textarea{width:100%;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;padding
 .pitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);display:grid;gap:6px}
 .pitem.ok{border-color:#22c55e}.pitem.run{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent)}.pitem.bad{border-color:#ef4444}.pitem.over{outline:2px dashed var(--acc)}
 .phead{display:grid;gap:2px}.phead b{font-size:14px}.phead span{font-size:13px;color:var(--mute)}
+.psound{margin:0;font-size:13px;color:var(--mute)}
 .pstat{margin:0;font-size:13px;font-weight:600}.pitem.ok .pstat{color:#16a34a}.pitem.bad .pstat{color:#dc2626}
 .prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.btn.small{min-height:44px;padding:6px 12px;font-size:14px;margin:0;display:inline-grid;place-items:center}.pthumb{width:44px;height:44px;border-radius:8px;object-fit:cover}
 .stage{display:grid;gap:12px;justify-items:center;position:sticky;top:16px}
