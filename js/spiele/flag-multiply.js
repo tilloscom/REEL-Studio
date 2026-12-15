@@ -9,7 +9,8 @@ class DupSim{
   this.born=Array(m).fill(0);this.deathT=Array(m).fill(-1);this.ev=[];this.winner=null;this.endT=0;this.over=false;this.cnt=Array(n).fill(DP.start);this.out=Array(n).fill(-1)}
  count(){return this.cnt.slice()}
  step(){const t=this.t+=DT,r=this.r,br=this.br,N=this.px.length;let total=0;for(const c of this.cnt)total+=c;
-  const peace=t<DP.peace,p=(peace?DP.p:DP.p2*Math.max(0,1-t/DP.stop))*Math.max(0,1-total/DP.cap);
+  // Schonzeit endet nach DP.peace Sekunden ODER sobald die Arena voll ist (sonst passiert dann nichts, auch keine Musik)
+  if(t>=DP.peace||total>=DP.cap)this.war=true;const peace=!this.war,p=(peace?DP.p:DP.p2*Math.max(0,1-t/DP.stop))*Math.max(0,1-total/DP.cap);
   for(let i=0;i<N;i++){if(!this.aliveB[i])continue;this.px[i]+=this.vx[i]*DT;this.py[i]+=this.vy[i]*DT;
    const dx=this.px[i]-CX,dy=this.py[i]-CY,d=Math.hypot(dx,dy)||1e-6;if(d>R-br){const nx=dx/d,ny=dy/d;this.px[i]=CX+nx*(R-br);this.py[i]=CY+ny*(R-br);const vn=this.vx[i]*nx+this.vy[i]*ny;
     if(vn>0){this.vx[i]-=2*vn*nx;this.vy[i]-=2*vn*ny;[this.vx[i],this.vy[i]]=rotV(this.vx[i],this.vy[i],r()*.3-.15);
@@ -32,7 +33,8 @@ function frameDup(st,sound){const s=st.sim;stepSim(st);
  let dupS=0,popS=0;
  while(st.evp<s.ev.length){const [et,ty,x,y,b]=s.ev[st.evp++],col=st.scol[b];
   if(ty==='dup'){if(sound&&dupS++<2)snd(SND.dup)}
-  else if(ty==='pop'){burst(st,x,y,col,8,100,350,.45,5);if(sound&&popS++<2)snd(SND.cut)}
+  // Platzen: nur Effekt-Ton, steuert die Musik bewusst NICHT (Musik hängt allein an den Klonen)
+  else if(ty==='pop'){burst(st,x,y,col,8,100,350,.45,5);if(sound&&popS++<2&&MUS.mode!=='melody'&&soundBudget-->0)SND.cut()}
   else if(ty==='death'){burst(st,x,y,col,40,150,600,.9,7);sound&&SND.death()}
   else if(ty==='win'){sound&&SND.win()}}
  const c=cx,t=s.t;c.drawImage(st.bg,0,0);let k=0;if(st.endFrame!==null)k=ease((st.frame-outroStart(st))/(.6*FPS));
@@ -41,7 +43,7 @@ function frameDup(st,sound){const s=st.sim;stepSim(st);
   else{const d=t-s.deathT[i];if(d<.25)drawR(c,st.spr[tm],s.px[i],s.py[i],DP.br*(1+d*3),1-d/.25)}}
  drawParts(st,c);
  // Timer / Phase
- const left=Math.max(0,DP.limit-t),peace=t<DP.peace;
+ const left=Math.max(0,DP.limit-t),peace=!s.war;
  if(st.endFrame===null){txt(c,peace?(st.de?'VERMEHREN …':'MULTIPLYING …'):(st.de?'KAMPF!':'FIGHT!'),W/2,370,42,peace?'#8FD3FF':'#FF6B57','center',800);
   txt(c,`0:${String(Math.ceil(left)).padStart(2,'0')}`,W/2,445,60,'#fff','center',800,.95)}
  const cnt=s.count();

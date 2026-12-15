@@ -25,8 +25,8 @@ const GAMES={
   hint:'Flaggen-Murmeln fallen durch Pins, Rampen, Trichter, Drehbalken und Bumper. Die Kamera folgt dem Führenden. Erster im Ziel gewinnt. Ca. 30–50 s.'},
  grow:{tab:'Wachsen',title:'GROW WARS',sub:['Every wall hit makes you bigger','Jeder Wandtreffer macht dich größer'],win:['WINS!','GEWINNT!'],arena:true,
   hint:'Jeder Wandtreffer lässt den Ball wachsen. Prallen zwei zusammen, schrumpft der Kleinere. Zu klein = raus, halbe Arena groß = Sieg. Ca. 25–55 s.'},
- dup:{tab:'Duplikator',title:'FLAG MULTIPLY',sub:['Every wall hit spawns a clone','Jeder Wandtreffer erzeugt einen Klon'],win:['WINS!','GEWINNT!'],arena:true,
-  hint:'Erst vermehren sich alle bei jedem Wandtreffer, dann beginnt der Kampf: Bei Zusammenstößen platzen Bälle. Nach 40 s gewinnt das Land mit den meisten Bällen.'},
+ dup:{tab:'Duplikator',title:'FLAG MULTIPLY',sub:['Wall hits spawn clones','Wandtreffer erzeugen Klone'],win:['WINS!','GEWINNT!'],arena:true,
+  hint:'Erst vermehren sich alle durch Wandtreffer, bis die Arena voll ist. Dann beginnt der Kampf: Bei Zusammenstößen platzen Bälle, Klone werden immer seltener. Jeder Klon spielt einen Ton. Nach 40 s gewinnt das Land mit den meisten Bällen.'},
 };
 function selKind(){const ks=new Set(fw.sel.map(kindOf));return ks.size===1?[...ks][0]:(ks.has('flag')?'team':(ks.has('team')?'team':'club'))}
 const WORD={flag:{en:'flag',EN:'FLAG',foot:['Drop your country below!','Schreib dein Land in die Kommentare!'],sub:'Letzte Flagge mit Fäden gewinnt'},
