@@ -5,8 +5,10 @@
 let AC=null,master=null,dest=null,spk=null,noiseBuf=null;
 function audio(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.8;dest=AC.createMediaStreamDestination();spk=AC.createGain();spk.gain.value=.6;master.connect(dest);master.connect(spk);spk.connect(AC.destination);
  noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- // unhörbares Grundrauschen nur in die Aufnahme: verhindert, dass der Browser stille Stellen weglässt und der Ton verrutscht
- const ka=AC.createBufferSource(),kg=AC.createGain();ka.buffer=noiseBuf;ka.loop=true;kg.gain.value=.0004;ka.connect(kg);kg.connect(dest);ka.start()}
+ // Dauersignal nur in die Aufnahme: ohne Signal lässt der Browser stille Stellen weg, dann verrutschen Bild und Ton.
+ // Bewusst ein 20-Hz-Ton statt Rauschen: zu tief zum Hören (Handy-Lautsprecher spielen ihn gar nicht ab),
+ // weißes Rauschen war in leisen Musik-Passagen als Störgeräusch hörbar. Nicht entfernen!
+ const ka=AC.createOscillator(),kg=AC.createGain();ka.frequency.value=20;kg.gain.value=.0004;ka.connect(kg);kg.connect(dest);ka.start()}
  if(AC.state==='suspended')AC.resume();return AC}
 function tone(f,dur,dec,vol,type='sine',at=0,slide=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.setTargetAtTime(0,t+.005,dec);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05)}
