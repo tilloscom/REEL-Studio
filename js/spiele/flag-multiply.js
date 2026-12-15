@@ -3,7 +3,9 @@
 
 // ------------------------------------------------------------ 5) Duplikator
 // floor: Klon-Chance im Kampf sinkt höchstens auf diesen Anteil (sonst klont am Ende niemand mehr und die Musik verstummt)
-const DP={br:22,speed:400,p:.8,p2:.3,peace:8,cap:90,stop:45,floor:.5,start:3,kill:.03,limit:40};
+// crowd: ab 80 % voller Arena platzen Bälle bei Zusammenstößen häufiger, bei voller Arena (1+crowd)-mal so oft.
+// So wird wieder Platz für Klone frei und ein einzelner letzter Gegner überlebt nicht ewig (sonst lange Stille).
+const DP={br:22,speed:400,p:.8,p2:.3,peace:8,cap:90,stop:45,floor:.5,crowd:10,start:3,kill:.03,limit:40};
 class DupSim{
  constructor(n,seed){const r=this.r=mulberry(seed);this.n=n;this.t=0;this.br=DP.br;const m=n*DP.start;spawnRing(this,m,r,R*.5,DP.speed);
   this.team=[...Array(m).keys()].map(k=>k%n);this.aliveB=Array(m).fill(true);
@@ -11,7 +13,7 @@ class DupSim{
  count(){return this.cnt.slice()}
  step(){const t=this.t+=DT,r=this.r,br=this.br,N=this.px.length;let total=0;for(const c of this.cnt)total+=c;
   // Schonzeit endet nach DP.peace Sekunden ODER sobald die Arena voll ist (sonst passiert dann nichts, auch keine Musik)
-  if(t>=DP.peace||total>=DP.cap)this.war=true;const peace=!this.war,p=(peace?DP.p:DP.p2*Math.max(DP.floor,1-t/DP.stop))*Math.max(0,1-total/DP.cap);
+  if(t>=DP.peace||total>=DP.cap)this.war=true;const peace=!this.war,kill=DP.kill*(1+DP.crowd*Math.max(0,(total/DP.cap-.8)/.2)),p=(peace?DP.p:DP.p2*Math.max(DP.floor,1-t/DP.stop))*Math.max(0,1-total/DP.cap);
   for(let i=0;i<N;i++){if(!this.aliveB[i])continue;this.px[i]+=this.vx[i]*DT;this.py[i]+=this.vy[i]*DT;
    const dx=this.px[i]-CX,dy=this.py[i]-CY,d=Math.hypot(dx,dy)||1e-6;if(d>R-br){const nx=dx/d,ny=dy/d;this.px[i]=CX+nx*(R-br);this.py[i]=CY+ny*(R-br);const vn=this.vx[i]*nx+this.vy[i]*ny;
     if(vn>0){this.vx[i]-=2*vn*nx;this.vy[i]-=2*vn*ny;[this.vx[i],this.vy[i]]=rotV(this.vx[i],this.vy[i],r()*.3-.15);
@@ -23,7 +25,7 @@ class DupSim{
   for(let i=0;i<M;i++){if(!this.aliveB[i])continue;const gx=(this.px[i]/cell)|0,gy=(this.py[i]/cell)|0;
    for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){const g=grid.get((gx+ox)*1000+gy+oy);if(!g)continue;
     for(const j of g){if(j<=i||!this.aliveB[j]||!this.aliveB[i])continue;const nn=collide(this,i,j,br,br);if(!nn)continue;
-     if(this.team[i]!==this.team[j]&&!peace&&t-this.born[i]>.3&&t-this.born[j]>.3&&r()<DP.kill){const v=r()<.5?i:j;if(this.cnt[this.team[v]]>0){this.aliveB[v]=false;this.deathT[v]=t;this.cnt[this.team[v]]--;
+     if(this.team[i]!==this.team[j]&&!peace&&t-this.born[i]>.3&&t-this.born[j]>.3&&r()<kill){const v=r()<.5?i:j;if(this.cnt[this.team[v]]>0){this.aliveB[v]=false;this.deathT[v]=t;this.cnt[this.team[v]]--;
       this.ev.push([t,'pop',this.px[v],this.py[v],this.team[v]]);if(this.cnt[this.team[v]]===0){this.out[this.team[v]]=t;this.ev.push([t,'death',this.px[v],this.py[v],this.team[v]])}}}}}}
   for(let i=0;i<M;i++)if(this.aliveB[i])keepSpeed(this,i,DP.speed*(1+t/90));
   if(this.winner===null){const left=this.cnt.map((c,k)=>c>0?k:-1).filter(k=>k>=0);if(left.length>1&&t>=DP.limit){const mx=Math.max(...this.cnt),top=left.filter(k=>this.cnt[k]===mx);left.length=0;left.push(top[(r()*top.length)|0])}if(left.length===1){this.winner=left[0];this.endT=t;this.over=true;this.ev.push([t,'win',CX,CY,this.winner])}}}
