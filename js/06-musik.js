@@ -50,7 +50,9 @@ const MUS={mode:'off',song:'phonk1',style:'phonk',buf:null,fileName:'',i:0,last:
   this.base=this.style==='file'?.22:.16;this.g=AC.createGain();this.g.gain.value=full?1:this.base;this.g.connect(master);
   if(this.style==='file'){if(!this.buf)return;this.src=AC.createBufferSource();this.src.buffer=this.buf;this.src.loop=true;this.src.connect(this.g);this.src.start();return}
   const P=this.PAT[this.style]||this.PAT.pop,d=60/P.bpm/4;let next=AC.currentTime+.05,step=0;
-  const sch=()=>{if(!this.g)return;while(next<AC.currentTime+.3){const sw=P.swing&&step%2?d*P.swing*2:0;P.f(this,step,next+sw,d);next+=d;step++}};
+  // 1,5 s im Voraus planen, damit kurze Hänger der Seite nicht zu hören sind.
+  // Nach einem längeren Hänger verpasste Schritte überspringen (im Takt bleiben), statt sie alle auf einmal zu spielen.
+  const sch=()=>{if(!this.g)return;const now=AC.currentTime;if(next<now){const miss=Math.ceil((now-next)/d);next+=miss*d;step+=miss}while(next<now+1.5){const sw=P.swing&&step%2?d*P.swing*2:0;P.f(this,step,next+sw,d);next+=d;step++}};
   sch();this.timer=setInterval(sch,50)},
  demo(){audio();if(this.mode==='melody'){const n=this.notes(),b=SONGS[this.song][2]==='bell';for(let k=0;k<8;k++){const t=AC.currentTime+k*.17,f=NOTE(n[k]);b?(this.bell(f,t,.24,master),k%4===0&&this.kick(t,true,master)):this.piano(f,t,master)}return}
   if(this.mode!=='swell')return;this.start(true);clearTimeout(this.dt);this.dt=setTimeout(()=>this.stop(),4000)},
