@@ -24,7 +24,7 @@ class SquareSim{
   for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){const k=y*TW+x;if(wall[k])continue;let bx=0,by=0,bd=dist[k];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy,kk=Y*TW+X;if(X<0||Y<0||X>=TW||Y>=TH||wall[kk])continue;if(dist[kk]<bd){bd=dist[kk];bx=dx;by=dy}}this.fx[k]=bx;this.fy[k]=by}
   // Quadrate
   this.px=[];this.py=[];this.vx=[];this.vy=[];this.home=[];this.boostT=Array(n).fill(-9);this.knife=Array(n).fill(false);this.pY=this.py.slice();this.pT=Array(n).fill(0);this.done=Array(n).fill(false);
-  const order=[...Array(n).keys()].sort(()=>r()-.5);
+  const order=shuffle([...Array(n).keys()],r);
   for(let k=0;k<n;k++){const i=order[k],room=k%4,row=(k/4)|0,cx=this.x0+(room*4+1.5+(row?1:0))*SQ.tile+SQ.tile/2,cy=this.y0+(1.5+(row?1:0)*.9)*SQ.tile+SQ.tile/2;
    this.px[i]=cx;this.py[i]=cy;this.home[i]=[cx,cy];const a=r()*Math.PI*2;this.vx[i]=SQ.speed*Math.cos(a);this.vy[i]=SQ.speed*Math.sin(a)}
   // Items in zufälligen Räumen (nicht Start/Ziel)

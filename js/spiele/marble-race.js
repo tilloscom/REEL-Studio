@@ -19,10 +19,10 @@ class RaceSim{
    slalom:()=>{for(let k=0;k<4;k++){const lt=k%2===0;this.segs.push({x1:lt?L:Rr,y1:y,x2:lt?L+Wd*.56:Rr-Wd*.56,y2:y+60});y+=190}y+=60},
    boost:()=>{const lt=r()<.5;this.boosts.push({x1:L,x2:Rr,y1:y,y2:y+160,dx:lt?-1:1,dy:.6});this.pegs.push({x:CX+(lt?160:-160),y:y+260,r:13},{x:CX+(lt?-120:120),y:y+300,r:13});y+=380}};
   // Strecke je Seed neu mischen: jedes Element kommt vor, keine Wiederholung direkt hintereinander, Trichter zum Schluss
-  const plan=[];while(plan.length<RC.sections-1){const bag=RC.pool.slice().sort(()=>r()-.5);for(const x of bag)if(plan.length<RC.sections-1&&plan[plan.length-1]!==x)plan.push(x)}plan.push('funnel');this.plan=plan;
+  const plan=[];while(plan.length<RC.sections-1){const bag=shuffle(RC.pool.slice(),r);for(const x of bag)if(plan.length<RC.sections-1&&plan[plan.length-1]!==x)plan.push(x)}plan.push('funnel');this.plan=plan;
   for(const s of plan)sec[s]();this.inB=[];
   this.finishY=y+160;this.px=[];this.py=[];this.vx=[];this.vy=[];
-  const order=[...Array(n).keys()].sort(()=>r()-.5);
+  const order=shuffle([...Array(n).keys()],r);
   for(let i=0;i<n;i++){const k=order[i];this.px[i]=L+70+(Wd-140)*(n>1?k/(n-1):.5);this.py[i]=330+(k%2)*40;this.vx[i]=(r()-.5)*120;this.vy[i]=0}
   this.pY=this.py.slice();this.pT=Array(n).fill(0);this.done=Array(n).fill(false);this.place=Array(n).fill(0);this.doneT=Array(n).fill(-1);this.slow=Array(n).fill(0);this.nDone=0;
   this.ev=[];this.winner=null;this.endT=0;this.over=false}
