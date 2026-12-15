@@ -2,7 +2,7 @@
 // Alle Dateien teilen sich einen gemeinsamen Bereich; die Reihenfolge steht in index.html.
 
 // ------------------------------------------------------------ 1) Flag Wars
-const T={start:6,speed:450,accel:60,p0:1,decl:60,pmin:.05,hit:1,gain:2,grace:1.4,cb:30};
+const T={start:6,speed:450,accel:60,hit:1,gain:2,grace:.3};
 class FlagSim{
  constructor(n,seed){const r=this.r=mulberry(seed);this.n=n;this.t=0;spawnRing(this,n,r,R*.5,T.speed);
   this.alive=Array(n).fill(true);this.deathT=Array(n).fill(-1);this.zero=Array(n).fill(-1);
@@ -10,13 +10,13 @@ class FlagSim{
   this.ev=[];this.winner=null;this.endT=0;this.over=false}
  count(){const c=Array(this.n).fill(0);for(const s of this.str)c[s.o]++;return c}
  aliveN(){return this.alive.filter(Boolean).length}
- step(){const t=this.t+=DT,r=this.r,speed=T.speed*(1+t/T.accel),p=Math.max(T.pmin,T.p0-t/T.decl);
+ step(){const t=this.t+=DT,r=this.r,speed=T.speed*(1+t/T.accel);
   const al=[];for(let i=0;i<this.n;i++)if(this.alive[i])al.push(i);
   for(const i of al){this.px[i]+=this.vx[i]*DT;this.py[i]+=this.vy[i]*DT;const dx=this.px[i]-CX,dy=this.py[i]-CY,d=Math.hypot(dx,dy);
    if(d>R-BR){const nx=dx/d,ny=dy/d;this.px[i]=CX+nx*(R-BR);this.py[i]=CY+ny*(R-BR);const vn=this.vx[i]*nx+this.vy[i]*ny;
     if(vn>0){this.vx[i]-=2*vn*nx;this.vy[i]-=2*vn*ny;[this.vx[i],this.vy[i]]=rotV(this.vx[i],this.vy[i],r()*.36-.18);
-     let own=0;for(const s2 of this.str)if(s2.o===i)own++;
-     if((r()<p||(own===0&&t<T.cb))&&own<40){const ba=Math.atan2(ny,nx);let ax,ay;for(let g=0;g<T.gain;g++){const a2=ba+(g-(T.gain-1)/2)*.12;ax=CX+R*Math.cos(a2);ay=CY+R*Math.sin(a2);this.str.push({x:ax,y:ay,o:i})}this.ev.push([t,'string',ax,ay,i])}}}}
+     // Jede Wandberührung gibt neue Fäden (T.gain Stück)
+     const ba=Math.atan2(ny,nx);let ax,ay;for(let g=0;g<T.gain;g++){const a2=ba+(g-(T.gain-1)/2)*.12;ax=CX+R*Math.cos(a2);ay=CY+R*Math.sin(a2);this.str.push({x:ax,y:ay,o:i})}this.ev.push([t,'string',ax,ay,i])}}}
   for(let a=0;a<al.length;a++)for(let b=a+1;b<al.length;b++){const n=collide(this,al[a],al[b],BR,BR);if(n)this.ev.push([t,'bump',this.px[al[a]]+n[0]*BR,this.py[al[a]]+n[1]*BR,al[a]])}
   for(const i of al)keepSpeed(this,i,speed);
   const keep=[];

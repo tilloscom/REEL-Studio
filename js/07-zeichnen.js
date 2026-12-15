@@ -18,7 +18,7 @@ const GAMES={
  overflow:{tab:'Overflow',title:'WILL IT OVERFLOW?',sub:['Every hit splits a ball','Jeder Treffer teilt einen Ball'],win:['WINS!','GEWINNT!'],arena:false,
   hint:'Bälle fallen in einen Behälter mit Loch unten. Jeder Treffer vom rotierenden Stab teilt einen Ball. Läuft der Behälter über, gewinnt das Land mit den meisten Bällen. Wer vorher komplett rausfällt, ist raus. Ca. 25–45 s.'},
  flag:{tab:'Flag Wars',title:'FLAG WARS',sub:['Last flag with strings wins','Letzte Flagge mit Fäden gewinnt'],win:['WINS!','GEWINNT!'],arena:true,
-  hint:'Wandkontakt gibt neue Fäden, jeder berührte Faden reißt. Wer 0 Fäden hat, muss schnell die Wand erreichen. Letzte Flagge gewinnt. Ca. 25–55 s.'},
+  hint:'Jeder Wandkontakt gibt neue Fäden, jeder berührte Faden reißt. Wer 0 Fäden hat, hat nur einen Wimpernschlag Zeit, die Wand zu erreichen. Letzte Flagge gewinnt. Ca. 25–55 s.'},
  escape:{tab:'Escape',title:'ESCAPE THE RINGS',sub:['First flag out wins','Wer zuerst draußen ist, gewinnt'],win:['ESCAPED!','IST RAUS!'],arena:false,
   hint:'Alle starten in der Mitte, umgeben von fünf rotierenden Ringen mit je einer Lücke. Wer zuerst durch alle Ringe kommt, gewinnt. Ca. 20–50 s.'},
  race:{tab:'Murmel-Rennen',title:'MARBLE RACE',sub:['First to the finish wins','Wer zuerst im Ziel ist, gewinnt'],win:['WINS!','GEWINNT!'],arena:false,
