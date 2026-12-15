@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reel-Studio</title>
+<meta name="claude:search" content="Ein Generator für Hochkant-Videos im Reels-Format, der direkt im Browser läuft. Man wählt Länder, Fußballvereine oder eigene Teams für Physik-Spiele wie Flag Wars, Ring-Escape, Murmel-Rennen, Wachsen, Duplikator, Overflow, Overflow XL mit tausenden Farbbällen, Territory Wars oder Square Race oder macht ein Pixel-Rätsel „Guess the …“ mit eigenem Foto (Tier, Obst, Ort …) oder einer Flagge aus der Liste, sieht eine Live-Vorschau und lädt das fertige Video herunter. Dunkle Studio-Oberfläche mit großer 9:16-Vorschau, ähnlich einem kleinen Video-Editor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Reel-Studio</h1>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</header>
+
+<main>
+<section class="panel" id="p-flag">
+  <h2 id="a-head">Flag Wars</h2>
+  <div id="mass-opts" class="row" hidden>
+    <div><label for="x-n">Anzahl Farben</label><select id="x-n"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
+    <div><label for="x-var">Behälter</label><select id="x-var"><option value="arm">Rotierender Stab</option><option value="x">Rotierendes Kreuz</option></select></div>
+    <div><label for="x-win">Sieger</label><select id="x-win"></select></div>
+  </div>
+  <div id="pick">
+    <div class="row" style="align-items:end">
+      <div><label for="f-cat">Kategorie</label><select id="f-cat"></select></div>
+      <div><label for="f-search">Suchen (alle Kategorien)</label><input type="search" id="f-search" placeholder="z. B. Schalke, Japan …"></div>
+    </div>
+    <div class="lbl" style="margin-top:12px">Teilnehmer wählen (2–8, Kategorien mischbar)</div>
+    <div class="actions quick">
+      <select id="r-n" aria-label="Anzahl zufälliger Teilnehmer"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
+      <select id="r-tier" aria-label="Zufall filtern"><option value="all">aus allen</option><option value="gy">nur Grün + Gelb</option><option value="g">nur Grün</option></select>
+      <button class="btn" id="r-cat" type="button">🎲 Zufällig aus Kategorie</button>
+      <button class="btn" id="r-all" type="button">🎲 Zufällig aus allem</button>
+      <button class="btn" id="r-clear" type="button">Alle abwählen</button>
+    </div>
+    <p class="legend"><span class="dot g"></span>viel <span class="dot y"></span>mittel <span class="dot r"></span>wenig Interaktion <span class="hint">(Schätzung nach Publikumsgröße bzw. Vereins-Followern)</span></p>
+    <div class="chips" id="f-chips"></div>
+  </div>
+  <div id="my-edit" class="myed" hidden>
+    <div class="lbl">Team anlegen / bearbeiten</div>
+    <div class="myrow">
+      <canvas id="m-prev" width="150" height="150" aria-label="Vorschau des Team-Balls"></canvas>
+      <div class="row" style="flex:1">
+        <div><label for="m-name">Name</label><input type="text" id="m-name" placeholder="z. B. Meine Elf"></div>
+        <div><label for="m-abbr">Kürzel (max. 5)</label><input type="text" id="m-abbr" maxlength="5" placeholder="z. B. ME1"></div>
+        <div><label for="m-pat">Muster</label><select id="m-pat"></select></div>
+        <div><div class="lbl">Farben</div><div class="cols"><input type="color" id="m-c1" aria-label="Farbe 1"><input type="color" id="m-c2" aria-label="Farbe 2"><label class="c3"><input type="checkbox" id="m-use3"> 3.</label><input type="color" id="m-c3" aria-label="Farbe 3"></div></div>
+      </div>
+    </div>
+    <div class="actions"><label class="btn" style="display:inline-grid;place-items:center;margin:0">Eigenes Bild<input type="file" id="m-img" accept="image/*" hidden></label><button class="btn" id="m-noimg" type="button">Bild entfernen</button><span class="hint" id="m-imgname" style="align-self:center"></span></div>
+    <div class="actions"><button class="btn main" id="m-save" type="button">Team speichern</button><button class="btn" id="m-new" type="button">Neues Team</button><button class="btn" id="m-del" type="button" hidden>Löschen</button></div>
+    <div class="chips" id="m-list"></div>
+    <p class="hint">Eigene Bilder nur nutzen, wenn du die Rechte daran hast (keine offiziellen Vereinswappen oder Logos).</p>
+  </div>
+  <div class="sel" id="f-sel"></div>
+  <div class="row">
+    <div id="win-wrap"><label for="f-winner">Sieger</label><select id="f-winner"></select></div>
+    <div><div class="lbl">Sprache im Video</div><div class="seg" id="f-lang"><button data-v="en" aria-pressed="true">English</button><button data-v="de" aria-pressed="false">Deutsch</button></div></div>
+  </div>
+  <div class="row">
+    <div><label for="f-title">Titel (leer = Standard)</label><input type="text" id="f-title" placeholder="FLAG WARS"></div>
+    <div><label for="f-footer">Text unten (leer = Standard, „/“ = neue Zeile)</label><input type="text" id="f-footer"></div>
+  </div>
+  <div><label for="f-cta">Teilen-Aufforderung am Ende (leer = Standard, „-“ = aus)</label><input type="text" id="f-cta" placeholder="Tag a friend who picked wrong 👇"></div>
+  <div class="row">
+    <div><label for="o-mus">Musik</label><select id="o-mus"><option value="off">Aus (nur Effekt-Sounds)</option><option value="melody">Melodie: jeder Treffer spielt den nächsten Ton</option><option value="swell">Beat: wird bei jedem Treffer lauter</option></select></div>
+    <div id="o-song-w" hidden><label for="o-song">Melodie</label><select id="o-song"></select></div>
+    <div id="o-style-w" hidden><label for="o-style">Stil</label><select id="o-style"></select></div>
+  </div>
+  <div id="o-file-w" hidden><label for="o-file">Musikdatei (MP3, WAV …)</label><input type="file" id="o-file" accept="audio/*"><p class="hint">Nur Musik, die du nutzen darfst, z. B. lizenzfreie Tracks aus der YouTube Audio Library oder von Pixabay Music. Lizenzbedingungen des Tracks prüfen.</p></div>
+  <button class="btn" type="button" id="o-demo" style="margin:0">Musik kurz anhören</button>
+  <p class="hint">Alle Stile und Melodien werden im Studio selbst erzeugt (eigene oder gemeinfreie Melodien): keine Urheberrechtsprobleme, auch auf X und Facebook. Echte Chart-Songs fügst du erst beim Hochladen über die Musik-Bibliothek der App hinzu.</p>
+  <label class="chk"><input type="checkbox" id="o-long"> <span><b>TikTok-Länge (über 60 s)</b> · nur Videos ab 1 Minute werden im Creator Rewards Program bezahlt. Spiele laufen dann länger, das Outro zeigt das Ergebnis etwas länger.</span></label>
+  <p class="hint" id="a-hint"></p>
+</section>
+
+<section class="panel" id="p-guess" hidden>
+  <h2>Guess the …</h2>
+  <div class="row">
+    <div><label for="g-cat">Kategorie</label><select id="g-cat"></select></div>
+    <div id="g-flagrow" hidden><label for="g-flag">Flagge</label><div style="display:flex;gap:8px"><select id="g-flag" style="flex:1"></select><button class="btn" id="g-rnd" type="button" style="margin:0">Zufall</button></div></div>
+  </div>
+  <div class="drop" id="g-drop">
+    <img id="g-thumb" alt="" hidden>
+    <div><b>Foto hierher ziehen</b> oder</div>
+    <label class="btn" style="display:inline-grid;place-items:center;margin:0">Foto auswählen<input type="file" id="g-file" accept="image/*" hidden></label>
+    <p class="hint">Motiv möglichst mittig, wird quadratisch zugeschnitten. Eigene oder lizenzfreie Fotos (z. B. Pexels, Unsplash).</p>
+  </div>
+  <div class="row">
+    <div><label for="g-answer">Lösung</label><input type="text" id="g-answer" placeholder="z. B. Fuchs / fox, Ananas / pineapple"></div>
+    <div><div class="lbl">Sprache im Video</div><div class="seg" id="g-lang"><button data-v="en" aria-pressed="true">English</button><button data-v="de" aria-pressed="false">Deutsch</button></div></div>
+  </div>
+  <div class="row">
+    <div><label for="g-cuts">Schnitte</label><select id="g-cuts"></select></div>
+    <div><label for="g-pause">Pause „Schon erraten?“ nach Schnitt</label><select id="g-pause"></select></div>
+  </div>
+  <div><label for="g-title">Titel (/ = neue Zeile, leer = Standard)</label><input type="text" id="g-title" placeholder="CAN YOU GUESS/THE ANIMAL?"></div>
+</section>
+
+<section class="panel" id="p-plan" hidden>
+  <h2>Wochenplan</h2>
+  <p class="hint">Füge den „Reel-Studio-Code“ vom Ende deines Trend-Scout-Wochenplans ein und tippe „Einlesen“. Mit „Alle erstellen“ nimmt das Studio ein Video nach dem anderen auf und speichert am Ende alle zusammen als eine ZIP-Datei, also nur eine Speicher-Abfrage. Lass den Tab dabei offen und sichtbar. Für Guess-Rätsel mit Foto ziehst du vorher das Foto auf den Eintrag.</p>
+  <div><label for="plan-in">Reel-Studio-Code</label><textarea id="plan-in" rows="5" spellcheck="false" placeholder='[ {"day":"Mo","time":"19:00","channel":"oneballoverflow","game":"mass", … } ]'></textarea></div>
+  <div class="actions" style="justify-content:flex-start;margin-top:12px"><button class="btn" id="plan-load" type="button">Einlesen</button><button class="btn main" id="plan-run" type="button">Alle erstellen</button><button class="btn" id="plan-zip" type="button" hidden>Alle als ZIP speichern</button></div>
+  <p class="hint" id="plan-sum"></p>
+  <ol id="plan-list" class="plist"></ol>
+</section>
+
+<section class="stage" aria-label="Vorschau">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="bar" style="max-width:428px"><i id="prog"></i></div>
+  <p id="status">Länder wählen, dann „Video erstellen“.</p>
+  <div class="actions">
+    <button class="btn" id="b-preview">Vorschau abspielen</button>
+    <button class="btn main" id="b-record">Video erstellen</button>
+    <button class="btn" id="b-stop" hidden>Stopp</button>
+    <button class="btn main" id="b-dl" hidden>Video herunterladen</button>
+  </div>
+  <p class="hint" style="text-align:center;max-width:420px">Das Video wird in Echtzeit aufgenommen. Lass den Tab dabei offen und sichtbar.</p>
+</section>
+</main>
+
+<script src="js/01-grundlagen.js"></script>
+<script src="js/02-physik.js"></script>
+<script src="js/03-flaggen.js"></script>
+<script src="js/04-teams.js"></script>
+<script src="js/05-audio.js"></script>
+<script src="js/06-musik.js"></script>
+<script src="js/07-zeichnen.js"></script>
+<script src="js/spiele/flag-wars.js"></script>
+<script src="js/spiele/escape.js"></script>
+<script src="js/spiele/marble-race.js"></script>
+<script src="js/spiele/grow-wars.js"></script>
+<script src="js/spiele/flag-multiply.js"></script>
+<script src="js/spiele/overflow.js"></script>
+<script src="js/spiele/square-race.js"></script>
+<script src="js/spiele/overflow-xl.js"></script>
+<script src="js/spiele/territory-wars.js"></script>
+<script src="js/spiele/guess.js"></script>
+<script src="js/08-spiele-liste.js"></script>
+<script src="js/09-aufnahme.js"></script>
+<script src="js/10-oberflaeche.js"></script>
+<script src="js/11-wochenplan.js"></script>
+<script src="js/12-start.js"></script>
+</body>
+</html>

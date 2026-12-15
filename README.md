@@ -1,19 +1,9 @@
-# Mein erstes Projekt
+# Reel-Studio
 
-Willkommen! Dieses Repository dient als Übungsprojekt zum Kennenlernen von Git und GitHub.
+Web-App im Browser, die Hochkant-Videos (1080×1920) für Shorts, Reels und TikTok erzeugt: Physik-Spiele wie Flag Wars, Marble Race, Overflow XL, Square Race und das Pixel-Rätsel „Guess the …“ – mit Live-Vorschau, Aufnahme und Download.
 
-## Funktionen
+## Benutzen
+`index.html` im Browser öffnen (am besten aktuelles Chrome oder Safari, dann gibt es MP4). Tab wählen, Teilnehmer aussuchen, „Video erstellen“.
 
-- Einfache Projektstruktur
-- Klare Dokumentaton
-- Guter Startpunkt für neue Projekte
-
-## Erste Schritte
-
-1. Repository klonen
-2. Änderungen vornehmen
-3. Pull Request erstellen
-
-## Lizenz
-
-MIT
+## Weiterbauen
+Mit Claude Code in diesem Ordner arbeiten. Alles, was Claude über das Projekt wissen muss, steht in [`CLAUDE.md`](CLAUDE.md).

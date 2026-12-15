@@ -1,0 +1,52 @@
+// Reel-Studio – Spiel: Guess the … (Pixel-Rätsel)
+// Alle Dateien teilen sich einen gemeinsamen Bereich; die Reihenfolge steht in index.html.
+
+// ============================================================ Guess the …
+const S=896,BX=(W-S)/2,BY=520;
+const gs={img:null,base:null,lang:'en',cat:'animal',flag:null};
+const GCAT={animal:['Tier','THE ANIMAL','DAS TIER',1],flag:['Flagge (aus der Liste)','THE FLAG','DIE FLAGGE',0],fruit:['Obst & Gemüse','THE FRUIT','DAS OBST',1],food:['Essen','THE FOOD','DAS ESSEN',0],place:['Ort / Sehenswürdigkeit','THE PLACE','DEN ORT',0],car:['Auto','THE CAR','DAS AUTO',0],object:['Gegenstand','THE OBJECT','DEN GEGENSTAND',1],other:['Sonstiges','IT','ES',0]};
+function guessTitle(){const c=GCAT[gs.cat],de=gs.lang==='de';return($('g-title').value||(de?`ERRÄTST DU/${c[2]}?`:`CAN YOU GUESS/${c[1]}?`)).toUpperCase()}
+function flagImage(code){const c=document.createElement('canvas');c.width=c.height=1200;const g=c.getContext('2d');g.fillStyle='#1b1c26';g.fillRect(0,0,1200,1200);const w=1120,h=w/1.6;g.save();g.translate((1200-w)/2,(1200-h)/2);g.beginPath();g.rect(0,0,w,h);g.clip();F[code][4](g,w,h);g.restore();return c}
+function gridFor(k){return[2**((k+1)>>1),2**(k>>1)]}
+function prepImage(img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,sq=Math.min(iw,ih),c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.imageSmoothingQuality='high';
+ g.drawImage(img,(iw-sq)/2,(ih-sq)/2,sq,sq,0,0,S,S);
+ // 128x128 Basisraster mit echter Mittelwertbildung
+ let cur=document.createElement('canvas');cur.width=cur.height=1024;cur.getContext('2d').drawImage(c,0,0,1024,1024);
+ while(cur.width>128){const n=document.createElement('canvas');n.width=n.height=cur.width/2;const ng=n.getContext('2d');ng.imageSmoothingQuality='high';ng.drawImage(cur,0,0,n.width,n.height);cur=n}
+ const data=cur.getContext('2d').getImageData(0,0,128,128).data;return{photo:c,data}}
+function levelCanvas(k){gs.lv=gs.lv||{};if(gs.lv[k])return gs.lv[k];const[cols,rows]=gridFor(k),c=document.createElement('canvas');c.width=cols;c.height=rows;const g=c.getContext('2d'),id=g.createImageData(cols,rows),bw=128/cols,bh=128/rows,d=gs.base.data;
+ for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){let a=0,b=0,e=0,n=0;for(let y=r*bh;y<(r+1)*bh;y++)for(let x=q*bw;x<(q+1)*bw;x++){const o=(y*128+x)*4;a+=d[o];b+=d[o+1];e+=d[o+2];n++}const o=(r*cols+q)*4;id.data[o]=a/n;id.data[o+1]=b/n;id.data[o+2]=e/n;id.data[o+3]=255}
+ g.putImageData(id,0,0);return gs.lv[k]=c}
+function guessBg(title){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),lg=g.createLinearGradient(0,0,0,H);lg.addColorStop(0,'#121420');lg.addColorStop(1,'#281E34');g.fillStyle=lg;g.fillRect(0,0,W,H);
+ g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=50;g.shadowOffsetY=20;g.fillStyle='#000';g.fillRect(BX,BY,S,S);g.restore();
+ const lines=title.split(/[\/|]/).map(x=>x.trim()).filter(Boolean),y0=lines.length>1?270:340;lines.forEach((l,i)=>txt(g,l,W/2,y0+i*118,l.length>16?80:100,'#fff','center',800,1,12));return c}
+function makeGuessRun(){const de=gs.lang==='de',cuts=+$('g-cuts').value,pause=+$('g-pause').value,title=guessTitle();
+ const plan=[];let t=1;for(let k=1;k<=cuts;k++){const dur=1.25-.6*(k-1)/Math.max(cuts-1,1);plan.push([t,dur,k]);t+=dur;if(pause&&k===pause)t+=2.2}
+ return{de,cuts,pause,plan,reveal:t+.6,total:t+.6+3.2,bg:guessBg(title),answer:$('g-answer').value.trim(),art:GCAT[gs.cat][3],frame:0,fired:new Set()}}
+// Lösungstext: so groß wie möglich, sonst kleiner, notfalls zweizeilig – nie über den Rand
+function fitLines(c,s,x,y,max,col,a){const maxW=W-90,w=z=>{c.font=`800 ${z}px ${FONT}`;return c.measureText(s).width};let z=max;while(z>60&&w(z)>maxW)z-=2;
+ if(w(z)<=maxW){txt(c,s,x,y,z,col,'center',800,a,12);return 1}
+ const ws=s.split(' ');let best=null;for(let i=1;i<ws.length;i++){const l1=ws.slice(0,i).join(' '),l2=ws.slice(i).join(' ');c.font=`800 ${z}px ${FONT}`;const m=Math.max(c.measureText(l1).width,c.measureText(l2).width);if(!best||m<best[0])best=[m,l1,l2]}
+ if(!best){while(z>30&&w(z)>maxW)z-=2;txt(c,s,x,y,z,col,'center',800,a,12);return 1}
+ while(z>36){c.font=`800 ${z}px ${FONT}`;if(Math.max(c.measureText(best[1]).width,c.measureText(best[2]).width)<=maxW)break;z-=2}
+ txt(c,best[1],x,y-z*.55,z,col,'center',800,a,12);txt(c,best[2],x,y+z*.6,z,col,'center',800,a,12);return 2}
+function guessFrame(st,sound){const t=st.frame/FPS,c=cx;
+ let kd=0,cur=null;for(const p of st.plan){if(t>=p[0]+p[1]*.55)kd=p[2];if(t>=p[0]&&t<p[0]+p[1])cur=p}
+ if(sound)for(const[s0,du,k]of st.plan){if(t>=s0&&!st.fired.has('s'+k)){st.fired.add('s'+k);SND.swish()}if(t>=s0+du*.55&&!st.fired.has('c'+k)){st.fired.add('c'+k);SND.chop(k,st.cuts)}}
+ if(sound&&t>=st.reveal&&!st.fired.has('r')){st.fired.add('r');SND.reveal()}
+ c.drawImage(st.bg,0,0);c.imageSmoothingEnabled=false;c.drawImage(levelCanvas(kd),BX,BY,S,S);c.imageSmoothingEnabled=true;
+ const[cols,rows]=gridFor(kd),cw=S/cols,ch=S/rows;let gap=Math.min(8,Math.min(cw,ch)*.08);
+ if(cur&&cur[2]===kd&&t>=cur[0]+cur[1]*.55)gap*=ease((t-cur[0]-cur[1]*.55)/(cur[1]*.35));
+ if(gap>=.6){c.fillStyle='#0E0F18';for(let q=1;q<cols;q++)c.fillRect(BX+q*cw-gap/2,BY,gap,S);for(let r=1;r<rows;r++)c.fillRect(BX,BY+r*ch-gap/2,S,gap)}
+ if(t>=st.reveal){c.globalAlpha=ease((t-st.reveal)/.6);c.drawImage(gs.base.photo,BX,BY,S,S);c.globalAlpha=1}
+ if(cur&&t<cur[0]+cur[1]*.55){const[s0,du,k]=cur,p=ease((t-s0)/(du*.55)),[nc,nr]=gridFor(k),vert=nc>gridFor(k-1)[0];c.strokeStyle='#fff';c.fillStyle='#FFE678';
+  const lw=(vert?nc:nr)<32?4:2;c.lineWidth=lw;c.beginPath();
+  if(vert){const y1=BY-30+(S+60)*p;for(let i=0;i<nc/2;i++){const x=BX+(2*i+1)*S/nc;c.moveTo(x,BY-30);c.lineTo(x,y1)}c.stroke();if(nc<=4)for(let i=0;i<nc/2;i++){c.beginPath();c.arc(BX+(2*i+1)*S/nc,y1,9,0,7);c.fill()}}
+  else{const x1=BX-30+(S+60)*p;for(let i=0;i<nr/2;i++){const y=BY+(2*i+1)*S/nr;c.moveTo(BX-30,y);c.lineTo(x1,y)}c.stroke();if(nr<=4)for(let i=0;i<nr/2;i++){c.beginPath();c.arc(x1,BY+(2*i+1)*S/nr,9,0,7);c.fill()}}}
+ const npx=2**kd,de=st.de;
+ if(t<st.reveal){const cw2=de?(kd===1?'SCHNITT':'SCHNITTE'):(kd===1?'CUT':'CUTS'),pw=de?'PIXEL':(npx===1?'PIXEL':'PIXELS');
+  txt(c,`${kd} ${cw2}`,W/2,BY+S+130,64,'#fff','center',800,1,8);txt(c,`${npx.toLocaleString(de?'de-DE':'en-US')} ${pw}`,W/2,BY+S+230,84,'#FFD64A','center',800,1,10);
+  for(const[s0,du,k]of st.plan)if(st.pause&&k===st.pause&&t>=s0+du&&t<s0+du+2.2)txt(c,de?'SCHON ERRATEN? KOMMENTIER!':'GOT IT? COMMENT NOW!',W/2,BY+S+330,52,'#FF7878','center',800,1,8)}
+ else{const a=ease((t-st.reveal)/.5);if(st.answer){const an=st.answer.toUpperCase(),w=de?`ES IST: ${an}!`:st.art?`IT'S ${/^[aeiou]/i.test(st.answer)?'AN':'A'} ${an}!`:`IT'S ${an}!`;var nl=fitLines(c,w,W/2,BY+S+170,96,'#FFD64A',a)}
+  txt(c,de?"Hattest du's richtig?":'Did you guess it right?',W/2,BY+S+(nl===2?320:280),52,'#ddd','center',800,a,6)}
+ st.frame++;return st.frame>=Math.round(st.total*FPS)}
