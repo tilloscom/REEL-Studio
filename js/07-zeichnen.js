@@ -9,14 +9,14 @@ function txt(c,s,x,y,size,col='#fff',align='center',weight=800,alpha=1,stroke=0)
 // ============================================================ Arena-Spiele: Texte, Hintergrund, Zeichnen
 const fw={sel:['usa','philippines','france','germany'],winner:'',lang:'en'};
 const GAMES={
- mass:{tab:'Overflow XL',title:'OVERFLOW?',sub:['every hit splits a ball','jeder Treffer teilt einen Ball'],win:['WINS!','GEWINNT!'],arena:false,
-  hint:'Tausende kleine Farbbälle statt Flaggen: das Prinzip der Millionen-Reels. Jeder Stab-Treffer teilt einen Ball, unten läuft ein Loch. Bei 2.000 Bällen läuft der Behälter über, die Farbe mit den meisten Bällen gewinnt. Ca. 20–35 s.'},
+ mass:{tab:'Overflow XL',title:'OVERFLOW?',sub:['hits split balls','Treffer teilen Bälle'],win:['WINS!','GEWINNT!'],arena:false,
+  hint:'Hunderte kleine Farbbälle statt Flaggen: das Prinzip der Millionen-Reels. Stab-Treffer teilen Bälle (nicht jeder Treffer), unten läuft ein Loch. Bei rund 850 Bällen läuft der Behälter über, die Farbe mit den meisten Bällen gewinnt. Ca. 20–35 s.'},
  territory:{tab:'Territory Wars',title:'TERRITORY WARS',sub:['Biggest territory wins','Größtes Gebiet gewinnt'],win:['WINS!','GEWINNT!'],arena:false,
   hint:'Jedes Land startet mit einem Gebiet. Sein Ball färbt jedes gegnerische Feld um, das er trifft, und prallt daran ab. Nach 45 Sekunden gewinnt das größte Gebiet. Wer 0 Felder hat, ist raus.'},
  square:{tab:'Square Race',title:'SQUARE RACE',sub:['First to the goal wins','Wer zuerst im Ziel ist, gewinnt'],win:['WINS!','GEWINNT!'],arena:false,
   hint:'Flaggen-Quadrate flitzen durch ein Labyrinth (jedes Video neu). ⚡ gibt kurz Tempo, 🔪 schickt das nächste berührte Quadrat zurück an den Start. Erster im Ziel gewinnt. Ca. 22–50 s.'},
- overflow:{tab:'Overflow',title:'WILL IT OVERFLOW?',sub:['Every hit splits a ball','Jeder Treffer teilt einen Ball'],win:['WINS!','GEWINNT!'],arena:false,
-  hint:'Bälle fallen in einen Behälter mit Loch unten. Jeder Treffer vom rotierenden Stab teilt einen Ball. Läuft der Behälter über, gewinnt das Land mit den meisten Bällen. Wer vorher komplett rausfällt, ist raus. Ca. 25–45 s.'},
+ overflow:{tab:'Overflow',title:'WILL IT OVERFLOW?',sub:['Hits split balls','Treffer teilen Bälle'],win:['WINS!','GEWINNT!'],arena:false,
+  hint:'Bälle fallen in einen Behälter mit Loch unten. Treffer vom rotierenden Stab teilen Bälle (nicht jeder Treffer, kleine Länder öfter). Läuft der Behälter über, gewinnt das Land mit den meisten Bällen. Wer vorher komplett rausfällt, ist raus. Ca. 25–45 s.'},
  flag:{tab:'Flag Wars',title:'FLAG WARS',sub:['Last flag with strings wins','Letzte Flagge mit Fäden gewinnt'],win:['WINS!','GEWINNT!'],arena:true,
   hint:'Jeder Wandkontakt gibt neue Fäden, jeder berührte Faden reißt. Wer 0 Fäden hat, hat nur einen Wimpernschlag Zeit, die Wand zu erreichen. Letzte Flagge gewinnt. Ca. 25–55 s.'},
  escape:{tab:'Escape',title:'ESCAPE THE RINGS',sub:['First flag out wins','Wer zuerst draußen ist, gewinnt'],win:['ESCAPED!','IST RAUS!'],arena:false,
