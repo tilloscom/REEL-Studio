@@ -11,7 +11,8 @@ const MXV={arm:{p:1,gap:1,arm:1},x:{p:.22,gap:1,arm:1},funnel:{p:1.25,gap:.6,arm
 MX.cap=Math.floor(MX.fill*R*R/(MX.br*MX.br)); // so viele Bälle füllen den Kreis wirklich
 // Zahnrad und Sägen nehmen Platz weg: dann passen weniger Bälle hinein
 const massCap=v=>{const V=MXV[v];if(v==='gear')return Math.floor(MX.fill*(R*R-(V.r+V.h/2)**2)/(MX.br*MX.br));if(v==='saw')return Math.floor(MX.fill*(R*R-V.n*V.rb*V.rb)/(MX.br*MX.br));return MX.cap};
-const MASS_COLORS=[['RED','ROT','FF3B30'],['BLUE','BLAU','2F80FF'],['GREEN','GRÜN','34C759'],['YELLOW','GELB','FFCC00'],['PURPLE','LILA','AF52DE'],['ORANGE','ORANGE','FF9500']];
+// Farben passend zum Kanal-Theme overflow abgestimmt (keine Standard-RGB-Töne), Namen bleiben gleich
+const MASS_COLORS=[['RED','ROT','FF4B5C'],['BLUE','BLAU','4C7DFF'],['GREEN','GRÜN','2FD88A'],['YELLOW','GELB','FFD34D'],['PURPLE','LILA','B46CFF'],['ORANGE','ORANGE','FF8A3D']];
 // Drehende Teile reißen Bälle seitlich mit (Anteil fr der Relativgeschwindigkeit entlang der Oberfläche)
 function mitreissen(s,i,enx,eny,svx,svy,fr){const tx=-eny,ty=enx,vt=(s.vx[i]-svx)*tx+(s.vy[i]-svy)*ty;s.vx[i]-=fr*vt*tx;s.vy[i]-=fr*vt*ty}
 class MassSim{
@@ -73,47 +74,66 @@ class MassSim{
 // ------------------------------------------------------------ Frame: Overflow XL (Masse)
 const ms={n:4,variant:'arm',winner:'',lang:'en'};
 function makeMassRun(seed,fav){const de=fw.lang==='de',n=ms.n;const st={game:'mass',n,de,seed,names:MASS_COLORS.slice(0,n).map(c=>c[de?1:0]),scol:MASS_COLORS.slice(0,n).map(c=>hex(c[2])),
- sim:new MassSim(n,seed,{variant:ms.variant,fav}),parts:[],evp:0,frame:0,endFrame:null,outro:longMode?OUTRO_LONG:3.5};st.bg=massBg(de);st.bg2=massBg(de,true);return st}
-function massBg(de,noRing){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),lg=g.createLinearGradient(0,0,0,H);lg.addColorStop(0,'#0A0D1A');lg.addColorStop(1,'#141A33');g.fillStyle=lg;g.fillRect(0,0,W,H);
- const title=($('f-title').value||'OVERFLOW?').toUpperCase();g.save();g.font=`900 ${title.length>10?110:136}px ${FONT}`;g.textAlign='center';g.lineJoin='round';g.lineWidth=16;g.strokeStyle='#000';g.strokeText(title,W/2,230);
- const gr=g.createLinearGradient(0,120,0,240);gr.addColorStop(0,'#FFF3A0');gr.addColorStop(1,'#FFB800');g.fillStyle=gr;g.fillText(title,W/2,230);g.restore();
- txt(g,GAMES.mass.sub[de?1:0],W/2,292,44,'#FFD23F','center',800,.95,6);
- if(!noRing){g.fillStyle='#2A3148';g.beginPath();g.arc(CX,CY,R+26,0,7);g.fill();g.fillStyle='#0B0F1E';g.beginPath();g.arc(CX,CY,R,0,7);g.fill();
- const gh=MX.gap*MXV.arm.gap/2;g.fillStyle='#0A0D1A';g.beginPath();g.moveTo(CX,CY);g.arc(CX,CY,R+30,Math.PI/2-gh,Math.PI/2+gh);g.closePath();g.fill();
- g.strokeStyle='#5B6585';g.lineWidth=6;g.beginPath();g.arc(CX,CY,R+26,Math.PI/2+gh,Math.PI/2-gh+Math.PI*2);g.stroke();}
- const foot=$('f-footer').value||(de?'Welche Farbe gewinnt?':'Which colour wins?');footTxt(g,foot);return c}
-// Zahnrad (Mitte) und Sägeblatt zeichnen
+ sim:new MassSim(n,seed,{variant:ms.variant,fav}),parts:[],evp:0,frame:0,endFrame:null,outro:longMode?OUTRO_LONG:3.5};st.bg=massBg(de);st.bg2=massBg(de,true);
+ // Look: Kanal-Theme overflow; Bälle als vorgezeichnete Kugeln mit Glanz (schnell genug für tausende)
+ st.styled=true;st.pillY=1592;st.foot=$('f-footer').value||(de?'Welche Farbe gewinnt?':'Which colour wins?');st.bsp=st.scol.map(col=>massBall(col,MX.br));st.bspS=st.scol.map(col=>massBall(col,17));return st}
+function massBall(col,r){const s=Math.ceil(2*r+4),c=document.createElement('canvas');c.width=c.height=s;c._r=r;const g=c.getContext('2d'),m=s/2;
+ g.fillStyle=rgba(col);g.beginPath();g.arc(m,m,r,0,7);g.fill();shadeBall(g,m,m,r,false);g.strokeStyle=rgba(col.map(v=>v*.55),.9);g.lineWidth=Math.max(1,r*.08);g.beginPath();g.arc(m,m,r-.5,0,7);g.stroke();return c}
+// Ring-Band (dunkles Profil + helle Außenkante mit Schein), Lücke unten, Enden in Akzentfarbe
+const MASS_BAND='#140D1D';
+function massBg(de,noRing){useTheme('mass');const T=THEME,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');styleBase(g);
+ const title=($('f-title').value||'OVERFLOW?').toUpperCase();headText(g,title,W/2,176,fitF(g,title,title.length>10?T.headSize*.8:T.headSize,W-110,T.head,800));
+ spacedLine(g,GAMES.mass.sub[de?1:0],W/2,232,28,T.dim,GAMES.mass.acc[de?1:0],T.acc,1,W-120,T.num);
+ if(!noRing){const gh=MX.gap*MXV.arm.gap/2,a0=Math.PI/2+gh,a1=Math.PI/2-gh+Math.PI*2;
+  const fl=g.createRadialGradient(CX,CY-R*.35,R*.1,CX,CY,R);fl.addColorStop(0,T.floor0);fl.addColorStop(1,T.floor1);g.fillStyle=fl;g.beginPath();g.arc(CX,CY,R,0,7);g.fill();
+  g.save();g.lineCap='butt';g.strokeStyle=MASS_BAND;g.lineWidth=26;g.beginPath();g.arc(CX,CY,R+13,a0,a1);g.stroke();
+  g.shadowColor='rgba(244,238,247,.5)';g.shadowBlur=20;g.strokeStyle=T.rim;g.lineWidth=4;g.beginPath();g.arc(CX,CY,R+26,a0,a1);g.stroke();g.shadowBlur=0;
+  g.strokeStyle='rgba(244,238,247,.22)';g.lineWidth=2;g.beginPath();g.arc(CX,CY,R+1,a0,a1);g.stroke();
+  for(const a of[a0,a1]){g.fillStyle=T.acc;g.beginPath();g.arc(CX+(R+13)*Math.cos(a),CY+(R+13)*Math.sin(a),8,0,7);g.fill()}g.restore()}
+ return c}
+// Zahnrad (Mitte) und Sägeblatt zeichnen: Metall mit Lichtverlauf, dunkle Kante, Nabe
 function drawGear(c,rot){const V=MXV.gear,T=V.teeth;c.beginPath();for(let q=0;q<T;q++){const a0=rot+q*2*Math.PI/T,a1=a0+Math.PI/T,a2=a0+2*Math.PI/T;
   c.lineTo(CX+(V.r+V.h)*Math.cos(a0),CY+(V.r+V.h)*Math.sin(a0));c.arc(CX,CY,V.r+V.h,a0,a1);c.lineTo(CX+V.r*Math.cos(a1),CY+V.r*Math.sin(a1));c.arc(CX,CY,V.r,a1,a2)}c.closePath();
- const g=c.createRadialGradient(CX-30,CY-30,10,CX,CY,V.r+V.h);g.addColorStop(0,'#F2F5FF');g.addColorStop(1,'#8C96B4');c.fillStyle=g;c.fill();c.strokeStyle='#4A5270';c.lineWidth=4;c.stroke();
- c.fillStyle='#2A3148';c.beginPath();c.arc(CX,CY,V.r*.32,0,7);c.fill();c.fillStyle='#DDE3F5';c.beginPath();c.arc(CX,CY,V.r*.14,0,7);c.fill()}
+ const g=c.createRadialGradient(CX-60,CY-80,10,CX,CY,V.r+V.h);g.addColorStop(0,'#F7F2FA');g.addColorStop(.6,'#B9AFC6');g.addColorStop(1,'#6F6481');c.fillStyle=g;c.fill();c.strokeStyle='#2B2036';c.lineWidth=4;c.stroke();
+ c.strokeStyle='rgba(43,32,54,.35)';c.lineWidth=3;c.beginPath();c.arc(CX,CY,V.r*.72,0,7);c.stroke();
+ for(let q=0;q<6;q++){const a=rot+q*Math.PI/3;c.fillStyle='#4A3E5A';c.beginPath();c.arc(CX+V.r*.52*Math.cos(a),CY+V.r*.52*Math.sin(a),7,0,7);c.fill()}
+ c.fillStyle='#1E1628';c.beginPath();c.arc(CX,CY,V.r*.3,0,7);c.fill();c.fillStyle=THEMES.overflow.acc;c.beginPath();c.arc(CX,CY,V.r*.1,0,7);c.fill()}
 function drawSaw(c,x,y,spin){const V=MXV.saw,n=16,r0=V.rb-4,r1=V.rb+6;c.beginPath();for(let q=0;q<n;q++){const a=spin+q*2*Math.PI/n;c.lineTo(x+r0*Math.cos(a),y+r0*Math.sin(a));c.lineTo(x+r1*Math.cos(a+.18),y+r1*Math.sin(a+.18))}c.closePath();
- const g=c.createRadialGradient(x-12,y-12,4,x,y,r1);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,'#9AA3BD');c.fillStyle=g;c.fill();c.strokeStyle='#4A5270';c.lineWidth=3;c.stroke();
- c.fillStyle='#FF3B30';c.beginPath();c.arc(x,y,V.rb*.3,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x,y,V.rb*.1,0,7);c.fill()}
-function frameMass(st,sound){const s=st.sim;stepSim(st);let sp=0;
+ const g=c.createRadialGradient(x-14,y-14,4,x,y,r1);g.addColorStop(0,'#FFFFFF');g.addColorStop(.6,'#C3BACF');g.addColorStop(1,'#7A6F8C');c.fillStyle=g;c.fill();c.strokeStyle='#2B2036';c.lineWidth=3;c.stroke();
+ c.fillStyle=THEMES.overflow.acc2;c.beginPath();c.arc(x,y,V.rb*.3,0,7);c.fill();c.fillStyle='#FFF';c.beginPath();c.arc(x,y,V.rb*.1,0,7);c.fill()}
+function frameMass(st,sound){const s=st.sim;stepSim(st);let sp=0;useTheme('mass');const T=THEME,de=st.de;
  while(st.evp<s.ev.length){const [et,ty,x,y,b]=s.ev[st.evp++];if(ty==='split'){if(sound&&sp++<2)snd(SND.dup)}else if(ty==='drain'){sound&&MUS.hit()}else if(ty==='break'){sound&&SND.crash()}else if(ty==='death'){sound&&SND.death()}else if(ty==='win'){sound&&SND.win()}}
  const c=cx,t=s.t,br=MX.br,bk=s.broken,ft=bk?s.ft:0;c.drawImage(bk?st.bg2:st.bg,0,0);
  c.save();if(bk&&ft<.45){const a=18*(1-ft/.45);c.translate((Math.random()-.5)*a,(Math.random()-.5)*a)}
- // Bälle je Farbe gebündelt zeichnen (schnell)
- for(let k=0;k<s.n;k++){c.fillStyle=rgba(st.scol[k]);c.beginPath();for(let i=0;i<s.m;i++){if(!s.alive[i]||s.team[i]!==k)continue;const x=s.px[i],y=s.py[i];c.moveTo(x+br,y);c.arc(x,y,br,0,6.2832)}c.fill()}
+ // Bälle: vorgezeichnete Kugeln
+ const d2=st.bsp[0].width/2;for(let i=0;i<s.m;i++){if(!s.alive[i])continue;c.drawImage(st.bsp[s.team[i]],s.px[i]-d2,s.py[i]-d2)}
  // herausgefallene Bälle
- for(const d of s.drops){const age=t-d[5];if(age>2)continue;const x=d[0]+d[2]*age,y=d[1]+d[3]*age+.5*MX.g*age*age;if(y>H+20)continue;c.fillStyle=rgba(st.scol[d[4]],.9);c.beginPath();c.arc(x,y,br,0,7);c.fill()}
+ c.globalAlpha=.9;for(const d of s.drops){const age=t-d[5];if(age>2)continue;const x=d[0]+d[2]*age,y=d[1]+d[3]*age+.5*MX.g*age*age;if(y>H+20)continue;c.drawImage(st.bsp[d[4]],x-d2,y-d2)}c.globalAlpha=1;
  s.drops=s.drops.filter(d=>t-d[5]<2);
- // Stäbe
- c.lineCap='round';for(const[a,l1,l2]of s.arms()){c.strokeStyle='#DDE3F5';c.lineWidth=16;c.beginPath();c.moveTo(CX+Math.cos(a)*l1,CY+Math.sin(a)*l1);c.lineTo(CX+Math.cos(a)*l2,CY+Math.sin(a)*l2);c.stroke()}
+ // Stäbe: dunkles Profil, helles Metall, Glanzlinie
+ c.lineCap='round';const arms=s.arms(),seg=(w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(const[a,l1,l2]of arms){c.moveTo(CX+Math.cos(a)*l1,CY+Math.sin(a)*l1);c.lineTo(CX+Math.cos(a)*l2,CY+Math.sin(a)*l2)}c.stroke()};
+ if(arms.length){seg(21,'#2B2036');seg(14,'#D9D0E3');seg(4,'rgba(255,255,255,.75)')}
  if(s.variant==='gear')drawGear(c,s.gearRot(t));else if(s.variant==='saw')for(const[bx,by]of s.saws(t))drawSaw(c,bx,by,t*14*s.dir);
- else{c.fillStyle='#fff';c.beginPath();c.arc(CX,CY,14,0,7);c.fill()}
+ else{const hg=c.createRadialGradient(CX-6,CY-6,2,CX,CY,22);hg.addColorStop(0,'#FFFFFF');hg.addColorStop(1,'#8F84A0');c.fillStyle=hg;c.beginPath();c.arc(CX,CY,22,0,7);c.fill();c.strokeStyle='#2B2036';c.lineWidth=3;c.stroke();c.fillStyle=T.acc;c.beginPath();c.arc(CX,CY,7,0,7);c.fill()}
  // Ring-Splitter
  if(bk)for(const q of s.shards){const px=CX+(R+13)*Math.cos(q.m),py=CY+(R+13)*Math.sin(q.m);c.save();c.translate(px+q.ox,py+q.oy);c.rotate(q.rot);c.translate(-px,-py);c.lineCap='butt';
-  c.strokeStyle='#2A3148';c.lineWidth=26;c.beginPath();c.arc(CX,CY,R+13,q.s0,q.s1);c.stroke();c.strokeStyle='#5B6585';c.lineWidth=6;c.beginPath();c.arc(CX,CY,R+26,q.s0,q.s1);c.stroke();c.restore()}
+  c.strokeStyle=MASS_BAND;c.lineWidth=26;c.beginPath();c.arc(CX,CY,R+13,q.s0,q.s1);c.stroke();c.strokeStyle=T.rim;c.lineWidth=4;c.beginPath();c.arc(CX,CY,R+26,q.s0,q.s1);c.stroke();c.restore()}
  c.restore();
- if(bk&&ft<.35){c.fillStyle=`rgba(255,255,255,${.55*(1-ft/.35)})`;c.fillRect(0,0,W,H)}
- // Zähler + Leiste
- const fill=Math.min(1,s.total/s.cap),ov=st.endFrame!==null&&s.result==='overflow';
- c.fillStyle='rgba(255,255,255,.1)';c.fillRect(120,1440,840,30);let x0=120;for(let k=0;k<s.n;k++){const w=840*s.cnt[k]/s.cap;c.fillStyle=rgba(st.scol[k]);c.fillRect(x0,1440,w,30);x0+=w}
- txt(c,`${s.total.toLocaleString('de-DE')} / ${s.cap.toLocaleString('de-DE')}`,W/2,1530,56,'#fff','center',900,1,6);
- const ord=[...Array(s.n).keys()].sort((a,b)=>s.cnt[b]-s.cnt[a]),cw=W/Math.min(s.n,3);
- ord.forEach((k,idx)=>{const col=idx%3,row=(idx/3)|0,x=cw*col+cw/2,y=1610+row*70;c.fillStyle=rgba(st.scol[k]);c.beginPath();c.arc(x-90,y-14,18,0,7);c.fill();txt(c,String(s.cnt[k]),x+10,y,48,s.cnt[k]?'#fff':'rgba(255,255,255,.35)','center',900,1,5)});
- if(st.endFrame!==null){const k=ease((st.frame-outroStart(st))/(.5*FPS));if(ov){if(!bk){c.save();c.globalAlpha=k*(.75+.25*Math.sin(t*18));c.strokeStyle='#FF3B30';c.lineWidth=14;c.beginPath();c.arc(CX,CY,R+26,0,7);c.stroke();c.restore()}txt(c,'OVERFLOW!',W/2,CY-R*.3,120,'#FF3B30','center',900,k,14)}
-  winText(c,st,ease((st.frame-outroStart(st)-.4*FPS)/(.6*FPS)),CY+70,`${s.cnt[s.winner].toLocaleString('de-DE')} ${st.de?'Bälle':'balls'}`)}
+ if(bk&&ft<.35){c.fillStyle=`rgba(255,240,250,${.25*(1-ft/.35)})`;c.fillRect(0,0,W,H)}
+ // Große Zahl oben (der Star), darunter Kapazität und Füllstand
+ const fill=Math.min(1,s.total/s.cap),ov=st.endFrame!==null&&s.result==='overflow',tot=s.total.toLocaleString('de-DE');
+ headText(c,tot,W/2,378,fitF(c,tot,112,W-200,T.num,800),ov?T.acc2:T.ink);
+ spacedLine(c,`${de?'VON':'OF'} ${s.cap.toLocaleString('de-DE')} · ${Math.round(fill*100)} %`,W/2,428,26,T.dim,'',T.acc,1,W-200,T.num,600);
+ // Füllstand-Leiste unter dem Ring, Farbanteile nebeneinander
+ const bx=120,bw=840,by=1404;c.fillStyle='rgba(244,238,247,.1)';c.beginPath();c.roundRect(bx,by,bw,14,7);c.fill();c.save();c.beginPath();c.roundRect(bx,by,bw,14,7);c.clip();let x0=bx;for(let k=0;k<s.n;k++){const w=bw*s.cnt[k]/s.cap;c.fillStyle=rgba(st.scol[k]);c.fillRect(x0,by,w,14);x0+=w}c.restore();
+ // Bälle je Farbe: bis 4 in einer Reihe, sonst 3 je Reihe
+ const ord=[...Array(s.n).keys()].sort((a,b)=>s.cnt[b]-s.cnt[a]),per=s.n<=4?s.n:3,cw=(W-120)/per;
+ ord.forEach((k,idx)=>{const col=idx%per,row=(idx/per)|0,cxk=60+cw*col+cw/2,y=1474+row*62,v=s.cnt[k].toLocaleString('de-DE'),a=s.cnt[k]?1:.35;c.font=`800 34px ${T.num}`;const tw=Math.min(cw-70,c.measureText(v).width);
+  drawR(c,st.bspS[k],cxk-tw/2-14,y-12,17,a);textF(c,v,cxk-tw/2+12,y,fitF(c,v,34,cw-70,T.num,800),T.ink,T.num,800,'left',a)});
+ stylePill(c,st.foot,st.pillY,footFade(st));
+ if(st.endFrame!==null){const k=ease((st.frame-outroStart(st))/(.5*FPS));
+  // dunkler Schleier über der Arena, damit der Text auch über Zahnrad und hellen Bällen lesbar ist
+  c.fillStyle=`rgba(6,4,10,${.62*k})`;c.beginPath();c.arc(CX,CY,R+2,0,7);c.fill();if(ov){if(!bk){c.save();c.globalAlpha=k*(.6+.25*Math.sin(t*18));c.strokeStyle=T.acc2;c.lineWidth=10;c.beginPath();c.arc(CX,CY,R+26,0,7);c.stroke();c.restore()}
+   headText(c,'OVERFLOW!',W/2,CY-R*.3,fitF(c,'OVERFLOW!',104,W-140,T.head,800),T.acc2,k)}
+  styleWin(c,st,ease((st.frame-outroStart(st)-.4*FPS)/(.6*FPS)),CY+70,`${s.cnt[s.winner].toLocaleString('de-DE')} ${de?'BÄLLE':'BALLS'}`)}
  st.frame++;return st.endFrame!==null&&st.frame>=st.endFrame}

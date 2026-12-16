@@ -32,7 +32,7 @@ function useTheme(game){THEME=themeOf(game);return THEME}
 const THEME_FONTS=['800 100px "Barlow Condensed"','700 100px "Barlow Condensed"','700 40px "JetBrains Mono"','600 40px "JetBrains Mono"',
  '800 100px Unbounded','600 40px Unbounded','800 100px "Bricolage Grotesque"','600 40px "Bricolage Grotesque"'];
 // Spiele, die schon im neuen Look gezeichnet werden (wird Spiel für Spiel erweitert)
-const STYLED=new Set(['flag']);
+const STYLED=new Set(['flag','mass']);
 const isStyled=g=>STYLED.has(g);
 
 // ============================================================ Basis: Schrift
