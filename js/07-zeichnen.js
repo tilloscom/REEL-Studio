@@ -19,7 +19,7 @@ const GAMES={
   hint:'Flaggen-Quadrate flitzen durch ein Labyrinth (jedes Video neu). ⚡ gibt kurz Tempo, 🔪 schickt das nächste berührte Quadrat zurück an den Start. Erster im Ziel gewinnt. Ca. 22–50 s.'},
  overflow:{tab:'Overflow',title:'WILL IT OVERFLOW?',sub:['Hits split balls','Treffer teilen Bälle'],win:['WINS!','GEWINNT!'],arena:false,
   hint:'Bälle fallen in einen Behälter mit Loch unten. Treffer vom rotierenden Stab teilen Bälle (nicht jeder Treffer, kleine Länder öfter). Läuft der Behälter über, gewinnt das Land mit den meisten Bällen. Wer vorher komplett rausfällt, ist raus. Ca. 25–45 s.'},
- flag:{tab:'Flag Wars',title:'FLAG WARS',sub:['Last flag with strings wins','Letzte Flagge mit Fäden gewinnt'],win:['WINS!','GEWINNT!'],arena:true,
+ flag:{tab:'Flag Wars',title:'FLAG WARS',sub:['Last flag with strings wins','Letzte Flagge mit Fäden gewinnt'],acc:['strings','Fäden'],win:['WINS!','GEWINNT!'],arena:true,
   hint:'Jeder Wandkontakt gibt neue Fäden, jeder berührte Faden reißt. Wer 0 Fäden hat, hat nur einen Wimpernschlag Zeit, die Wand zu erreichen. Letzte Flagge gewinnt. Ca. 25–55 s.'},
  escape:{tab:'Escape',title:'ESCAPE THE RINGS',sub:['First flag out wins','Wer zuerst draußen ist, gewinnt'],subMega:['Most rings broken wins','Wer die meisten Ringe bricht, gewinnt'],winMega:['WINS!','GEWINNT!'],win:['ESCAPED!','IST RAUS!'],arena:false,
   hint:'Alle starten in der Mitte, umgeben von fünf rotierenden Ringen mit je einer Lücke. Wer zuerst durch alle Ringe kommt, gewinnt. Ca. 20–50 s. Mega-Ringe (50/100/300): Trifft ein Ball die Lücke des innersten Rings, bricht er für alle, oft mehrere auf einmal. Wer die meisten Ringe bricht, gewinnt.'},
@@ -82,12 +82,14 @@ function makeRun(game,seed){const codes=fw.sel.slice(),n=codes.length,de=fw.lang
  const big={territory:TR.br+6,mass:10,square:20,overflow:OV.br,flag:BR,escape:ES.br,race:RC.br,grow:240,dup:DP.br}[game];st.spr=codes.map(c=>ballSprite(c,Math.max(big*3,90)));
  if(game==='grow')st.spr=codes.map(c=>ballSprite(c,260));
  st.bg=arenaBg(game,GAMES[game].arena);
+ // neuer Look: Bälle mit Material, eigener Hintergrund, Text unten als Pille (pro Frame gezeichnet)
+ if(isStyled(game)){st.styled=true;st.spr=codes.map(c=>ballSpriteT(c,Math.max(big*3,90)));st.sprS=codes.map(c=>ballSpriteT(c,30));st.bg=styleBg(game,n===2);st.foot=texts(game).foot;st.pillY=n===2?1470:1606}
  if(game==='escape')st.trail=codes.map(()=>[]);
  if(game==='race'){st.cam=0;st.onOver=()=>{};}
  st.onOver=st.onOver||(()=>{});return st}
 
 // ------------------------------------------------------------ Teilen-Aufforderung im Outro
 function ctaText(de){const v=($('f-cta').value||'').trim();if(v==='-')return'';return v||(de?'Markier jemanden, der falsch getippt hat 👇':'Tag a friend who picked wrong 👇')}
-function drawCTA(st){if(!st||st.endFrame===null)return;const s=ctaText(st.de);if(!s)return;const k=ease((st.frame-outroStart(st)-1.2*FPS)/(.5*FPS));if(k<=0)return;
+function drawCTA(st){if(!st||st.endFrame===null)return;if(st.styled)return styleCTA(st,st.pillY);const s=ctaText(st.de);if(!s)return;const k=ease((st.frame-outroStart(st)-1.2*FPS)/(.5*FPS));if(k<=0)return;
  const c=cx,fs=fit(c,s,50,W-140,900),y=1720,p=.5+.5*Math.sin(st.frame/FPS*6);c.save();c.globalAlpha=k;c.font=`900 ${fs}px ${FONT}`;const w=Math.min(W-60,c.measureText(s).width+70);
  c.fillStyle='#FF3B30';c.beginPath();c.roundRect(W/2-w/2,y-fs-14+(1-k)*30,w,fs+40,(fs+40)/2);c.fill();c.restore();txt(c,s,W/2,y+6+(1-k)*30,fs,'#fff','center',900,k*(.9+.1*p))}

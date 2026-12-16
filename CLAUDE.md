@@ -34,6 +34,7 @@ js/04-teams.js        Vereine (LEAGUES), eigene Teams, Kategorien (CATS), Intera
 js/05-audio.js        Soundeffekte (SND)
 js/06-musik.js        Musik (SONGS, STYLES, MUS)
 js/07-zeichnen.js     Spieltexte (GAMES), Hintergründe, Scoreboard, Sieger, Outro, Teilen-Aufforderung
+js/07b-stil.js        Neuer Look (Regeln: design-ref/README.md): Farben (THEME), Schriften, Hintergrund, HUD, Bälle mit Glanz; STYLED = Spiele, die ihn schon nutzen
 js/spiele/*.js        je ein Spiel: Einstellungen + Simulationsklasse + Zeichenfunktion (frameXxx)
 js/08-spiele-liste.js SIMS, FRAMES, TikTok-Länge (LONG), Dauer-Bereiche (RANGE), findSeed
 js/09-aufnahme.js     Vorschau, Aufnahme, Download-Knopf

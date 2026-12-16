@@ -4,7 +4,7 @@
 // ============================================================ Oberfläche
 function idle(){if(mode==='cups'){const st=makeCupsRun(4321);st.frame=FPS;frameCups(st,false);return}
  if(mode==='mass'){const st=makeMassRun(4321,-1);for(let k=0;k<330;k++)frameMass(st,false);frameMass(st,false);return}
- if(isArena(mode)){if(fw.sel.length<2){cx.drawImage(arenaBg(mode,GAMES[mode].arena),0,0);return}
+ if(isArena(mode)){if(fw.sel.length<2){cx.drawImage(isStyled(mode)?styleBg(mode,false):arenaBg(mode,GAMES[mode].arena),0,0);return}
   const st=makeRun(mode,4321);const pre={flag:0,escape:60,race:45,grow:240,dup:150,overflow:200,square:90,territory:150}[mode];for(let k=0;k<pre;k++)FRAMES[mode](st,false);FRAMES[mode](st,false)}
  else{if(!gs.base){const bg=guessBg(guessTitle());cx.drawImage(bg,0,0);cx.fillStyle='#2a2b38';cx.fillRect(BX,BY,S,S);txt(cx,gs.cat==='flag'?'Flagge auswählen':'Foto auswählen',W/2,BY+S/2,56,'#8a8ca0','center',600);return}
   gs.lv={};const st=makeGuessRun();st.frame=Math.round((st.plan[Math.min(5,st.plan.length-1)][0]+.9)*FPS);guessFrame(st,false)}}

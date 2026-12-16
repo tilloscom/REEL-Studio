@@ -11,7 +11,7 @@ function busy(b){$('b-preview').disabled=b;$('b-record').disabled=b;$('b-stop').
 async function start(record){
  if(isArena(mode)&&(fw.sel.length<2||fw.sel.length>maxSel(fw.sel))){status('Bitte 2 bis 8 Teilnehmer wählen (nur Monate oder nur Sternzeichen: bis 12).');return false}
  if(mode==='guess'&&!gs.base){status(gs.cat==='flag'?'Bitte zuerst eine Flagge auswählen.':'Bitte zuerst ein Foto auswählen.');return false}
- audio();await Promise.race([AC.resume().catch(()=>{}),new Promise(r=>setTimeout(r,400))]);await document.fonts.load('800 100px Archivo').catch(()=>{});
+ audio();await Promise.race([AC.resume().catch(()=>{}),new Promise(r=>setTimeout(r,400))]);await document.fonts.load('800 100px Archivo').catch(()=>{});if(typeof FONTS_READY!=='undefined')await FONTS_READY;
  $('b-dl').hidden=true;busy(true);prog(0);
  let total;
  if(isArena(mode)){status('Suche einen passenden Durchlauf …');await new Promise(r=>setTimeout(r,30));
