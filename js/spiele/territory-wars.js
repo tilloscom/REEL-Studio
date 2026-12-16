@@ -3,31 +3,61 @@
 
 // ------------------------------------------------------------ 9) Territory Wars
 const TR={n:24,tile:40,speed:560,br:17,time:45,y0:470};
+// Items (Option): every = alle x s ein neues Item, first = erstes nach x s, max = höchstens so viele gleichzeitig, stop = in den letzten x s keine neuen,
+// r = Radius, dur = Dauer Bohrer (s), tdur = Dauer Turbo (s), bomb = Bomben-Radius in Feldern (3 = 7×7), turbo = Tempo-Faktor
+// (abgestimmt: Bohrer holt im Schnitt ca. 35–40 Felder, Bombe und Turbo jeweils etwa 10–15, das Feld hat 576)
+const tro={items:false};
+const TRI={every:5.5,first:3,max:2,stop:6,r:38,dur:2,tdur:4,bomb:3,turbo:2.5,types:['drill','bomb','turbo'],pool:['drill','bomb','bomb','turbo','turbo']}; // pool: Bohrer ist der stärkste, daher seltener
 class TerritorySim{
  constructor(n,seed){const r=this.r=mulberry(seed);this.n=n;this.t=0;const N=TR.n;this.N=N;this.x0=(W-N*TR.tile)/2;this.y0=TR.y0;this.own=new Int8Array(N*N);
   const rot=n===2?0:(n===4?Math.PI/4:-Math.PI/2),bc=N/2;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const a=Math.atan2(y+.5-bc,x+.5-bc)-rot;this.own[y*N+x]=Math.floor(((a%(2*Math.PI)+2*Math.PI)%(2*Math.PI))/(2*Math.PI)*n)%n}
   this.px=[];this.py=[];this.vx=[];this.vy=[];
   for(let k=0;k<n;k++){const a=rot+(k+.5)*2*Math.PI/n,rad=N*TR.tile*.28;this.px[k]=this.x0+N*TR.tile/2+rad*Math.cos(a);this.py[k]=this.y0+N*TR.tile/2+rad*Math.sin(a);const d=r()*Math.PI*2;this.vx[k]=TR.speed*Math.cos(d);this.vy[k]=TR.speed*Math.sin(d)}
-  this.alive=Array(n).fill(true);this.cnt=Array(n).fill(0);for(const o of this.own)this.cnt[o]++;this.ev=[];this.winner=null;this.endT=0;this.over=false;this.flip=new Float32Array(N*N).fill(-9)}
+  this.alive=Array(n).fill(true);this.cnt=Array(n).fill(0);for(const o of this.own)this.cnt[o]++;this.ev=[];this.winner=null;this.endT=0;this.over=false;this.flip=new Float32Array(N*N).fill(-9);
+  // Items mit eigenem Zufallsgenerator: ohne Items läuft alles exakt wie bisher
+  this.items=tro.items;if(this.items){this.ri=mulberry((seed^0x5bd1e995)>>>0);this.it=[];this.nextIt=TRI.first;this.drill=Array(n).fill(-1);this.turbo=Array(n).fill(-1)}}
+ // Feld k geht an Team i (mit Ereignis und ggf. Ausscheiden des alten Besitzers)
+ take(k,i,t,x,y){const old=this.own[k];this.own[k]=i;this.cnt[old]--;this.cnt[i]++;this.flip[k]=t;this.ev.push([t,'flip',x,y,i,old]);
+  if(this.cnt[old]===0&&this.alive[old]){this.alive[old]=false;this.ev.push([t,'death',this.px[old],this.py[old],old])}}
+ itemStep(t){const r=this.ri,N=this.N,T=TR.tile;
+  if(t>=this.nextIt){this.nextIt+=TRI.every;if(this.it.length<TRI.max&&t<TR.time-TRI.stop){for(let tries=0;tries<12;tries++){const x=this.x0+(1+Math.floor(r()*(N-2))+.5)*T,y=this.y0+(1+Math.floor(r()*(N-2))+.5)*T;
+    if(this.px.every((px,i)=>!this.alive[i]||Math.hypot(px-x,this.py[i]-y)>160)&&this.it.every(o=>Math.hypot(o.x-x,o.y-y)>200)){const type=TRI.pool[Math.floor(r()*TRI.pool.length)];this.it.push({x,y,type,t0:t});this.ev.push([t,'spawn',x,y,-1,type]);break}}}}
+  for(let i=0;i<this.n;i++){if(!this.alive[i])continue;for(let q=this.it.length-1;q>=0;q--){const o=this.it[q];if(Math.hypot(this.px[i]-o.x,this.py[i]-o.y)>TR.br+TRI.r)continue;this.it.splice(q,1);this.ev.push([t,'item',o.x,o.y,i,o.type]);
+    if(o.type==='drill')this.drill[i]=t+TRI.dur;else if(o.type==='turbo')this.turbo[i]=t+TRI.tdur;
+    else{const cx0=Math.floor((o.x-this.x0)/T),cy0=Math.floor((o.y-this.y0)/T),B=TRI.bomb;for(let dy=-B;dy<=B;dy++)for(let dx=-B;dx<=B;dx++){const tx=cx0+dx,ty=cy0+dy;if(tx<0||ty<0||tx>=N||ty>=N)continue;const k=ty*N+tx;if(this.own[k]!==i)this.take(k,i,t,this.x0+(tx+.5)*T,this.y0+(ty+.5)*T)}}}}}
  tile(x,y){const tx=Math.floor((x-this.x0)/TR.tile),ty=Math.floor((y-this.y0)/TR.tile);return tx<0||ty<0||tx>=this.N||ty>=this.N?-1:ty*this.N+tx}
  step(){const t=this.t+=DT,r=this.r,br=TR.br,N=this.N,S=N*TR.tile;
   for(let i=0;i<this.n;i++){if(!this.alive[i])continue;
    for(const ax of[0,1]){const v=ax?this.vy[i]:this.vx[i],nx=this.px[i]+(ax?0:v*DT),ny=this.py[i]+(ax?v*DT:0),sgn=Math.sign(v)||1;
     const lx=nx+(ax?0:sgn*br),ly=ny+(ax?sgn*br:0);let bounce=false;
     if(lx<this.x0||lx>this.x0+S||ly<this.y0||ly>this.y0+S)bounce=true;
-    else{for(const off of[-.6,0,.6]){const k=this.tile(lx+(ax?off*br:0),ly+(ax?0:off*br));if(k>=0&&this.own[k]!==i){const old=this.own[k];this.own[k]=i;this.cnt[old]--;this.cnt[i]++;this.flip[k]=t;this.ev.push([t,'flip',lx,ly,i,old]);bounce=true;
-       if(this.cnt[old]===0&&this.alive[old]){this.alive[old]=false;this.ev.push([t,'death',this.px[old],this.py[old],old])}break}}}
+    // Bohrer: fremde Felder werden umgefärbt, ohne abzuprallen
+    else{const dr=this.items&&this.drill[i]>t;for(const off of[-.6,0,.6]){const k=this.tile(lx+(ax?off*br:0),ly+(ax?0:off*br));if(k>=0&&this.own[k]!==i){this.take(k,i,t,lx,ly);if(!dr){bounce=true;break}}}}
     if(bounce){if(ax)this.vy[i]=-this.vy[i];else this.vx[i]=-this.vx[i];[this.vx[i],this.vy[i]]=rotV(this.vx[i],this.vy[i],(r()-.5)*.08)}
     else{this.px[i]=nx;this.py[i]=ny}}
-   keepSpeed(this,i,TR.speed)}
+   keepSpeed(this,i,TR.speed*(this.items&&this.turbo[i]>t?TRI.turbo:1))}
+  if(this.items)this.itemStep(t);
   if(this.winner===null){const left=this.alive.filter(Boolean).length;if(t>=TR.time||left===1){const mx=Math.max(...this.cnt);this.winner=this.cnt.indexOf(mx);this.endT=t;this.over=true;this.ev.push([t,'win',CX,CY,this.winner])}}}
 }
 
 // ------------------------------------------------------------ Frame: Territory Wars
+// Item-Symbole einmal vorzeichnen: Bohrer (Spitze mit Rillen), Bombe (mit Zündschnur), Turbo (Blitz)
+let TRI_SPR=null;const TRI_TXT={drill:['DRILL!','BOHRER!','#FF9F1C'],bomb:['BOOM!','BOOM!','#FF4D4D'],turbo:['TURBO!','TURBO!','#FFE14D']};
+function itemSprites(){if(TRI_SPR)return TRI_SPR;TRI_SPR={};const Z=96,m=Z/2;
+ for(const type of TRI.types){const c=document.createElement('canvas');c.width=c.height=Z;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.beginPath();g.arc(m,m,44,0,7);g.fill();g.fillStyle=TRI_TXT[type][2];g.beginPath();g.arc(m,m,38,0,7);g.fill();g.lineJoin='round';g.lineCap='round';
+  if(type==='drill'){g.fillStyle='#4A4F63';g.fillRect(m-9,m-28,18,12);g.beginPath();g.moveTo(m-14,m-16);g.lineTo(m+14,m-16);g.lineTo(m,m+30);g.closePath();g.fillStyle='#E8ECF5';g.fill();g.strokeStyle='#4A4F63';g.lineWidth=3;g.stroke();
+   g.beginPath();for(const yy of[-8,2,12]){const hw=14*(1-(yy+16)/46);g.moveTo(m-hw,yy+m-3);g.lineTo(m+hw,yy+m+3)}g.stroke()}
+  else if(type==='bomb'){g.fillStyle='#1B1D27';g.beginPath();g.arc(m-2,m+6,22,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(m-10,m-2,6,0,7);g.fill();
+   g.strokeStyle='#6B5A3A';g.lineWidth=4;g.beginPath();g.moveTo(m+10,m-12);g.quadraticCurveTo(m+16,m-26,m+24,m-24);g.stroke();g.fillStyle='#FFF3A0';g.beginPath();g.arc(m+25,m-25,6,0,7);g.fill()}
+  else{g.fillStyle='#1B1D27';g.beginPath();g.moveTo(m+6,m-30);g.lineTo(m-16,m+4);g.lineTo(m-1,m+4);g.lineTo(m-8,m+30);g.lineTo(m+16,m-6);g.lineTo(m+1,m-6);g.closePath();g.fill()}
+  TRI_SPR[type]=c}return TRI_SPR}
 function frameTerritory(st,sound){const s=st.sim;stepSim(st);let fl=0;
  while(st.evp<s.ev.length){const [et,ty,x,y,b]=s.ev[st.evp++],col=st.scol[b];
-  if(ty==='flip'){if(sound&&fl++<2)snd(SND.peg,500)}else if(ty==='death'){burst(st,x,y,col,40,150,500,.9,7);sound&&SND.death()}else if(ty==='win'){sound&&SND.win()}}
+  if(ty==='flip'){if(sound&&fl++<2)snd(SND.peg,500)}else if(ty==='death'){burst(st,x,y,col,40,150,500,.9,7);sound&&SND.death()}else if(ty==='win'){sound&&SND.win()}
+  else if(ty==='item'){const type=s.ev[st.evp-1][5];st.pop=st.pop||[];st.pop.push({i:b,type,t:et});burst(st,x,y,hex(TRI_TXT[type][2].slice(1)),type==='bomb'?60:24,type==='bomb'?260:150,type==='bomb'?650:420,.7,type==='bomb'?9:6);
+   if(sound){if(type==='bomb')SND.whack();SND.boing()}}}
  const c=cx,t=s.t,T=TR.tile,N=s.N;c.drawImage(st.bg,0,0);
  // Spielfeld
  for(let k=0;k<N*N;k++){const o=s.own[k],x=s.x0+(k%N)*T,y=s.y0+((k/N)|0)*T,f=Math.max(0,1-(t-s.flip[k])/.25);c.fillStyle=rgba(st.scol[o]);c.fillRect(x,y,T,T);
@@ -35,8 +65,16 @@ function frameTerritory(st,sound){const s=st.sim;stepSim(st);let fl=0;
  c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=1;c.beginPath();for(let i=0;i<=N;i++){c.moveTo(s.x0+i*T,s.y0);c.lineTo(s.x0+i*T,s.y0+N*T);c.moveTo(s.x0,s.y0+i*T);c.lineTo(s.x0+N*T,s.y0+i*T)}c.stroke();
  c.strokeStyle='#fff';c.lineWidth=6;c.strokeRect(s.x0-3,s.y0-3,N*T+6,N*T+6);
  let k=0;if(st.endFrame!==null)k=ease((st.frame-outroStart(st))/(.8*FPS));
+ if(s.items){const sp=itemSprites();for(const o of s.it){const a=ease((t-o.t0)/.3),pul=1+.08*Math.sin(t*7),rr=TRI.r*a*pul;c.save();c.globalAlpha=.35*a;c.fillStyle='#fff';c.beginPath();c.arc(o.x,o.y,rr+10+6*Math.sin(t*7),0,7);c.fill();c.restore();c.drawImage(sp[o.type],o.x-rr,o.y-rr,2*rr,2*rr)}
+  // aktive Boni am Ball: Bohrer = rotierende Zacken, Turbo = Leuchtspur
+  for(let i=0;i<s.n;i++){if(!s.alive[i])continue;const R0=TR.br+6;
+   if(s.turbo[i]>t){const v=Math.hypot(s.vx[i],s.vy[i])||1,ux=s.vx[i]/v,uy=s.vy[i]/v;for(let q=1;q<=5;q++){c.save();c.globalAlpha=.4*(1-q/6);c.fillStyle='#FFE14D';c.beginPath();c.arc(s.px[i]-ux*q*14,s.py[i]-uy*q*14,R0*(1-q*.1),0,7);c.fill();c.restore()}}
+   if(s.drill[i]>t){c.save();c.translate(s.px[i],s.py[i]);c.rotate(t*14);c.fillStyle='#FF9F1C';c.beginPath();for(let q=0;q<8;q++){const a=q*Math.PI/4;c.moveTo(Math.cos(a-.22)*R0,Math.sin(a-.22)*R0);c.lineTo(Math.cos(a)*(R0+11),Math.sin(a)*(R0+11));c.lineTo(Math.cos(a+.22)*R0,Math.sin(a+.22)*R0)}c.fill();c.restore()}}}
  for(let i=0;i<s.n;i++){if(!s.alive[i])continue;drawR(c,st.spr[i],s.px[i],s.py[i],TR.br+6)}
  drawParts(st,c);
+ // Einblende-Text beim Einsammeln (1 s über dem Ball)
+ if(st.pop){st.pop=st.pop.filter(p=>t-p.t<1);for(const p of st.pop){const a=1-Math.max(0,(t-p.t-.6)/.4),sc=1+.3*(1-ease((t-p.t)/.25)),[en,de,col]=TRI_TXT[p.type];
+  const x=clamp(s.px[p.i],170,W-170);txt(c,st.de?de:en,x,s.py[p.i]-40-40*ease((t-p.t)/1),46*sc,col,'center',900,a,8)}}
  // Timer
  const left=Math.max(0,TR.time-t);if(st.endFrame===null)txt(c,`0:${String(Math.ceil(left)).padStart(2,'0')}`,W/2,s.y0-28,52,left<10?'#FF6B57':'#fff','center',900,1,6);
  const tot=N*N;scoreboard(c,st,[...Array(s.n).keys()].sort((a,b)=>s.cnt[b]-s.cnt[a]).map(i=>({i,label:st.names[i],val:s.cnt[i]?Math.round(100*s.cnt[i]/tot)+'%':'OUT',col:s.cnt[i]?rgba(st.scol[i]):'#fff',dim:!s.cnt[i]})),s.y0+N*T+70);

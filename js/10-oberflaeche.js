@@ -95,7 +95,7 @@ const TABS=['mass','flag','territory','escape','race','grow','dup','overflow','s
 $('tabs').innerHTML=TABS.map(k=>`<button role="tab" id="tab-${k}" data-m="${k}" aria-selected="false">${k==='guess'?'Guess the …':k==='plan'?'Wochenplan':GAMES[k].tab}</button>`).join('');
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)setMode(b.dataset.m)};
 function showPlan(){PLAN.view=true;TABS.forEach(k=>$('tab-'+k).setAttribute('aria-selected',k==='plan'));$('p-flag').hidden=true;$('p-guess').hidden=true;$('p-plan').hidden=false;$('b-dl').hidden=true}
-function setMode(m,keepPlan){if(m==='plan'){showPlan();renderPlan();return}if(!keepPlan){PLAN.view=false;$('p-plan').hidden=true}if(!TABS.includes(m))m='flag';mode=m;TABS.forEach(k=>$('tab-'+k).setAttribute('aria-selected',k===m));$('p-flag').hidden=m==='guess';$('mass-opts').hidden=m!=='mass';$('esc-opts').hidden=m!=='escape';$('cups-opts').hidden=m!=='cups';const noPick=m==='mass'||m==='cups';$('pick').hidden=noPick;$('f-sel').hidden=noPick;$('win-wrap').hidden=noPick;$('my-edit').hidden=noPick||cat!=='my';
+function setMode(m,keepPlan){if(m==='plan'){showPlan();renderPlan();return}if(!keepPlan){PLAN.view=false;$('p-plan').hidden=true}if(!TABS.includes(m))m='flag';mode=m;TABS.forEach(k=>$('tab-'+k).setAttribute('aria-selected',k===m));$('p-flag').hidden=m==='guess';$('mass-opts').hidden=m!=='mass';$('esc-opts').hidden=m!=='escape';$('cups-opts').hidden=m!=='cups';$('tr-opts').hidden=m!=='territory';const noPick=m==='mass'||m==='cups';$('pick').hidden=noPick;$('f-sel').hidden=noPick;$('win-wrap').hidden=noPick;$('my-edit').hidden=noPick||cat!=='my';
  if(m==='mass'){$('a-head').textContent=GAMES.mass.tab;$('a-hint').textContent=GAMES.mass.hint;$('f-title').placeholder='OVERFLOW?';$('f-footer').placeholder=fw.lang==='de'?'Welche Farbe gewinnt?':'Which colour wins?'}$('p-guess').hidden=m!=='guess';$('b-dl').hidden=true;prog(0);
  if(m==='cups'){$('a-head').textContent=GAMES.cups.tab;$('a-hint').textContent=GAMES.cups.hint;cupsPh()}
  if(isArena(m)){$('a-head').textContent=GAMES[m].tab;$('a-hint').textContent=GAMES[m].hint;const d=defaults(m);$('f-title').placeholder=d.title;$('f-footer').placeholder=d.foot}
@@ -108,6 +108,8 @@ $('e-rings').onchange=e=>{eso.rings=+e.target.value;escOpts();idle()};$('e-flash
 // Hütchenspiel: Becher, Schwierigkeit, Pause
 function cupsPh(){const de=fw.lang==='de';$('f-title').placeholder=de?'FOLGE DEM GOLD!':'FOLLOW THE GOLD!';$('f-footer').placeholder=de?'Welcher Becher? Schreib die Nummer in die Kommentare!':'Which cup? Comment the number!'}
 function cupsOpts(){$('c-n').value=String(cupo.n);$('c-diff').value=cupo.diff;const p=$('c-pause'),S=CUPD[cupo.diff].swaps;p.innerHTML='';p.add(new Option('keine Pause','0'));for(let k=2;k<S;k++)p.add(new Option('Tausch '+k,String(k)));if(cupo.pause>=S)cupo.pause=0;p.value=String(cupo.pause)}
+// Territory Wars: Items an/aus
+$('t-items').onchange=e=>{tro.items=e.target.checked;const d=defaults('territory');if(mode==='territory')$('f-title').placeholder=d.title;idle()};
 $('c-n').onchange=e=>{cupo.n=+e.target.value;idle()};$('c-diff').onchange=e=>{cupo.diff=e.target.value;cupsOpts();idle()};$('c-pause').onchange=e=>{cupo.pause=+e.target.value};cupsOpts();
 $('x-n').onchange=e=>{ms.n=+e.target.value;massOpts();idle()};$('x-var').onchange=e=>{ms.variant=e.target.value;idle()};$('x-win').onchange=e=>{ms.winner=e.target.value};massOpts();
 

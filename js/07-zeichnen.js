@@ -13,8 +13,8 @@ const GAMES={
   hint:'Hütchenspiel für den Guess-Kanal: Die Goldkugel liegt 2 s sichtbar unter einem Becher, dann wird getauscht, immer schneller. Die Becher fahren im Bogen aneinander vorbei, nichts springt und nichts wird verdeckt: fair lösbar. Danach „Wo ist das Gold?“ mit 10-s-Countdown und Auflösung. Ca. 25–35 s (Albtraum länger).'},
  mass:{tab:'Overflow XL',title:'OVERFLOW?',sub:['hits split balls','Treffer teilen Bälle'],win:['WINS!','GEWINNT!'],arena:false,
   hint:'Hunderte kleine Farbbälle statt Flaggen: das Prinzip der Millionen-Reels. Treffer am Stab, Kreuz, Zahnrad oder an den Sägeblättern teilen Bälle (nicht jeder Treffer), unten läuft ein Loch. Ist der Behälter voll (beim Stab rund 850 Bälle, beim Zahnrad weniger Platz), läuft er über, die Farbe mit den meisten Bällen gewinnt. Ca. 20–40 s.'},
- territory:{tab:'Territory Wars',title:'TERRITORY WARS',sub:['Biggest territory wins','Größtes Gebiet gewinnt'],win:['WINS!','GEWINNT!'],arena:false,
-  hint:'Jedes Land startet mit einem Gebiet. Sein Ball färbt jedes gegnerische Feld um, das er trifft, und prallt daran ab. Nach 45 Sekunden gewinnt das größte Gebiet. Wer 0 Felder hat, ist raus.'},
+ territory:{tab:'Territory Wars',title:'TERRITORY WARS',sub:['Biggest territory wins','Größtes Gebiet gewinnt'],subItems:['Biggest territory wins · grab the items!','Größtes Gebiet gewinnt · sammle Items!'],win:['WINS!','GEWINNT!'],arena:false,
+  hint:'Jedes Land startet mit einem Gebiet. Sein Ball färbt jedes gegnerische Feld um, das er trifft, und prallt daran ab. Nach 45 Sekunden gewinnt das größte Gebiet. Wer 0 Felder hat, ist raus. Mit Items: Bohrer (2 s ohne Abprallen durch fremde Felder), Bombe (7×7 Felder sofort) und Turbo (4 s deutlich schneller). Ab und zu erscheint ein Item, in den letzten 6 s keine neuen.'},
  square:{tab:'Square Race',title:'SQUARE RACE',sub:['First to the goal wins','Wer zuerst im Ziel ist, gewinnt'],win:['WINS!','GEWINNT!'],arena:false,
   hint:'Flaggen-Quadrate flitzen durch ein Labyrinth (jedes Video neu). ⚡ gibt kurz Tempo, 🔪 schickt das nächste berührte Quadrat zurück an den Start. Erster im Ziel gewinnt. Ca. 22–50 s.'},
  overflow:{tab:'Overflow',title:'WILL IT OVERFLOW?',sub:['Hits split balls','Treffer teilen Bälle'],win:['WINS!','GEWINNT!'],arena:false,
@@ -38,7 +38,7 @@ const WORD={flag:{en:'flag',EN:'FLAG',foot:['Drop your country below!','Schreib 
  zodiac:{en:'sign',EN:'ZODIAC',foot:['Drop your zodiac sign below!','Schreib dein Sternzeichen in die Kommentare!'],sub:'Letztes Sternzeichen mit Fäden gewinnt'}};
 function defaults(game){const de=fw.lang==='de',g=GAMES[game],w=WORD[selKind()];let sub=g.sub[de?1:0];
  if(!de)sub=sub.replace('flag',w.en);else if(game==='flag')sub=w.sub;
- let title=g.title.replace('FLAG',w.EN);if(game==='escape'&&eso.rings>5){sub=g.subMega[de?1:0];title=`${eso.rings} ${de?'RINGE':'RINGS'}`}
+ let title=g.title.replace('FLAG',w.EN);if(game==='territory'&&tro.items)sub=g.subItems[de?1:0];if(game==='escape'&&eso.rings>5){sub=g.subMega[de?1:0];title=`${eso.rings} ${de?'RINGE':'RINGS'}`}
  return{title,sub,foot:w.foot[de?1:0]}}
 // Text unten: bei Bedarf auf zwei Zeilen umbrechen („/“ = eigener Umbruch), notfalls kleiner
 function footTxt(g,s){s=(s||'').trim();if(!s)return;const maxW=W-100;let size=48,lines;
