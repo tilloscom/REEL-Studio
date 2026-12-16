@@ -38,13 +38,13 @@ class CupsSim{
 const CUP_Y=1060;
 function cupTexts(de){const tt=$('f-title').value.trim(),ft=$('f-footer').value.trim();
  return{title:(tt||(de?'FOLGE DEM GOLD!':'FOLLOW THE GOLD!')).toUpperCase(),sub:de?'Behalte die Goldkugel im Blick':'Keep your eyes on the gold ball',foot:ft||(de?'Welcher Becher? Schreib die Nummer in die Kommentare!':'Which cup? Comment the number!')}}
-function cupsBg(de){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),tx=cupTexts(de),lg=g.createLinearGradient(0,0,0,H);lg.addColorStop(0,'#0E1222');lg.addColorStop(1,'#24173A');g.fillStyle=lg;g.fillRect(0,0,W,H);
- g.save();g.font=`900 ${fit(g,tx.title,124,W-90,900)}px ${FONT}`;g.textAlign='center';g.lineJoin='round';g.lineWidth=16;g.strokeStyle='#000';g.strokeText(tx.title,W/2,250);
- const gr=g.createLinearGradient(0,140,0,260);gr.addColorStop(0,'#FFF3A0');gr.addColorStop(1,'#FFB800');g.fillStyle=gr;g.fillText(tx.title,W/2,250);g.restore();
- txt(g,tx.sub,W/2,322,fit(g,tx.sub,46,W-120),'#FFD23F','center',800,.95,6);
- // Tisch (Filz)
- const tg=g.createRadialGradient(W/2,CUP_Y+30,40,W/2,CUP_Y+30,560);tg.addColorStop(0,'#1F6B4A');tg.addColorStop(1,'#0F3A28');g.fillStyle=tg;g.beginPath();g.ellipse(W/2,CUP_Y+20,520,150,0,0,7);g.fill();
- g.strokeStyle='rgba(255,215,90,.35)';g.lineWidth=6;g.stroke();footTxt(g,tx.foot);return c}
+// Hintergrund im Kanal-Theme guess (Fotostudio); Akzent dieses Spiels ist Gold (dunkles Gold, auf Hell gut lesbar)
+const CUP_GOLD='#B98000';
+function cupsBg(de){useTheme('cups');const T=THEME,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),tx=cupTexts(de);styleBase(g);
+ headText(g,tx.title,W/2,250,fitF(g,tx.title,T.headSize*.9,W-100,T.head,800));spacedLine(g,tx.sub,W/2,312,32,T.dim,de?'Goldkugel':'gold',CUP_GOLD,1,W-120,T.num);
+ // Tisch: helle Platte mit weichem Schlagschatten und Lichtkante
+ g.save();g.shadowColor='rgba(40,36,30,.30)';g.shadowBlur=60;g.shadowOffsetY=26;const tg=g.createRadialGradient(W/2,CUP_Y-40,40,W/2,CUP_Y+20,560);tg.addColorStop(0,'#F6F4F0');tg.addColorStop(1,'#CBC8C2');g.fillStyle=tg;g.beginPath();g.ellipse(W/2,CUP_Y+20,520,150,0,0,7);g.fill();g.restore();
+ g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;g.beginPath();g.ellipse(W/2,CUP_Y+17,517,147,0,Math.PI*1.06,Math.PI*1.94);g.stroke();return c}
 // Sprites einmal zeichnen (flüssig bei 30 fps)
 let CUP_SPR=null;
 function cupSprites(){if(CUP_SPR)return CUP_SPR;const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c};
@@ -58,9 +58,9 @@ function cupSprites(){if(CUP_SPR)return CUP_SPR;const mk=(w,h,f)=>{const c=docum
  return CUP_SPR={cup,ball,glow,cw,ch,R0}}
 function makeCupsRun(seed){const de=fw.lang==='de',outro=longMode?OUTRO_LONG:3.5,sim=new CupsSim(cupo.n,seed,{diff:cupo.diff,pause:cupo.pause,long:longMode,outro});
  const st={game:'cups',de,seed,sim,frame:0,bg:cupsBg(de),fired:new Set(),total:sim.total,outro:sim.total-sim.revealT,names:[...Array(sim.n)].map((_,k)=>(de?'Becher ':'Cup ')+(k+1))};
- st.endFrame=Math.round(st.total*FPS);return st}
+ st.endFrame=Math.round(st.total*FPS);st.styled=true;st.pillY=1590;st.foot=cupTexts(de).foot;return st}
 function frameCups(st,sound){const s=st.sim,t=st.frame/FPS,c=cx,de=st.de,n=s.n,sp=n===3?300:n===4?235:192,X=k=>W/2+(k-(n-1)/2)*sp,SP=cupSprites(),sc=n===3?1.2:n===4?1.02:.88;
- c.drawImage(st.bg,0,0);
+ c.drawImage(st.bg,0,0);const T=useTheme('cups');
  // Sounds: Wusch pro Tausch, Tick im Countdown, Fanfare beim Aufdecken
  if(sound){for(let k=0;k<s.swaps.length;k++){const w=s.swaps[k];if(t>=w.t&&!st.fired.has('w'+k)){st.fired.add('w'+k);snd(SND.swoosh,w.d)}}
   if(t>=CUPT.show&&!st.fired.has('drop')){st.fired.add('drop');SND.thud(900)}
@@ -76,21 +76,22 @@ function frameCups(st,sound){const s=st.sim,t=st.frame/FPS,c=cx,de=st.de,n=s.n,s
  // Erst die ruhenden Becher, dann die zwei bewegten (hinterer, dann vorderer): bewegte Becher sind nie verdeckt
  const zk=k=>L.z[k]===0?-2:L.z[k],ord=[...Array(n).keys()].sort((a,b)=>zk(a)-zk(b));
  for(const k of ord){const z=L.z[k],f=sc*(1+.1*z),x=X(L.x[k]),y=CUP_Y+L.y[k]*sp-lift[k]*250,w=SP.cup.width*f,h=SP.cup.height*f;
-  c.save();c.globalAlpha=.35;c.fillStyle='#000';c.beginPath();c.ellipse(x,CUP_Y+12,SP.cw*f*.55*(1-.4*lift[k]),16,0,0,7);c.fill();c.restore();
+  c.save();c.globalAlpha=.22;c.fillStyle='#2A251E';c.beginPath();c.ellipse(x,CUP_Y+12,SP.cw*f*.55*(1-.4*lift[k]),16,0,0,7);c.fill();c.restore();
   c.drawImage(SP.cup,x-w/2,y-h+10*f,w,h)}
- // Nummern unter den Bechern (ab der Frage)
- if(t>=s.askT){const a=ease((t-s.askT)/.4);for(let q=0;q<n;q++){const x=X(q),y=CUP_Y+110;c.save();c.globalAlpha=a;c.fillStyle=t>=s.revealT&&q===s.winner?'#FFD23F':'#fff';c.beginPath();c.arc(x,y,40,0,7);c.fill();c.restore();txt(c,String(q+1),x,y+17,48,'#1A1430','center',900,a)}}
- // Texte je Phase
- const Y=1440;
- if(t<CUPT.show+CUPT.drop)txt(c,de?'HIER IST DAS GOLD …':'HERE IS THE GOLD …',W/2,Y,64,'#FFD23F','center',900,1-ease((t-CUPT.show-.3)/.3),10);
+ // Nummern unter den Bechern (ab der Frage): dunkle Plaketten, beim Aufdecken der richtige in Gold
+ if(t>=s.askT){const a=ease((t-s.askT)/.4);for(let q=0;q<n;q++){const x=X(q),y=CUP_Y+108,win=t>=s.revealT&&q===s.winner;c.save();c.globalAlpha=a;c.shadowColor='rgba(40,36,30,.3)';c.shadowBlur=12;c.shadowOffsetY=4;c.fillStyle=win?CUP_GOLD:T.ink;c.beginPath();c.arc(x,y,38,0,7);c.fill();c.restore();textF(c,String(q+1),x,y+15,44,GUESS_MAT,T.num,700,'center',a)}}
+ // Texte je Phase (alles oberhalb des unteren Bildschirmrands)
+ const Y=1340;
+ if(t<CUPT.show+CUPT.drop)headText(c,de?'HIER IST DAS GOLD …':'HERE IS THE GOLD …',W/2,Y,fitF(c,de?'HIER IST DAS GOLD …':'HERE IS THE GOLD …',72,W-120,T.head,800),CUP_GOLD,1-ease((t-CUPT.show-.3)/.3));
  else if(t<s.askT){const k=s.swaps.findIndex(w=>t<w.t+w.d*1.25);const done=k<0?s.S:k;
-  txt(c,`${de?'TAUSCH':'SWAP'} ${done} / ${s.S}`,W/2,Y-40,56,'#fff','center',900,.9,8);
+  headText(c,`${done} / ${s.S}`,W/2,Y,96,T.ink);spacedLine(c,de?'Tausche':'Swaps',W/2,Y+54,30,T.dim,'',CUP_GOLD,1,W-120,T.num);
   if(s.pause){const p=s.swaps[s.pause-1],t0=p.t+p.d*1.25;if(t>=t0&&t<t0+CUPT.pauseLen){const a=Math.min(ease((t-t0)/.25),ease((t0+CUPT.pauseLen-t)/.25));
-   fitLines(c,de?'NOCH DABEI? KOMMENTIER!':'STILL FOLLOWING? COMMENT!',W/2,Y+90,72,'#FF7878',a)}}}
- else if(t<s.revealT){const left=s.revealT-t,a=ease((t-s.askT)/.4);fitLines(c,de?'WO IST DAS GOLD?':'WHERE IS THE GOLD?',W/2,Y-30,96,'#FFD23F',a);
-  const sec=Math.ceil(left),fr=left-Math.floor(left),R2=78,cyy=Y+150;c.save();c.globalAlpha=a;c.lineWidth=12;c.strokeStyle='rgba(255,255,255,.15)';c.beginPath();c.arc(W/2,cyy,R2,0,7);c.stroke();
-  c.strokeStyle=sec<=3?'#FF5A5A':'#FFD23F';c.beginPath();c.arc(W/2,cyy,R2,-Math.PI/2,-Math.PI/2+2*Math.PI*(left/CUPT.ask));c.stroke();c.restore();
-  txt(c,String(sec),W/2,cyy+30,88*(1+.12*fr),sec<=3?'#FF5A5A':'#fff','center',900,a)}
- else{const a=ease((t-s.revealT-.2)/.5);fitLines(c,(de?'BECHER ':'CUP ')+(s.winner+1)+'!',W/2,Y,110,'#FFD23F',a);txt(c,de?'Hattest du recht?':'Did you get it right?',W/2,Y+110,52,'#ddd','center',800,a,6)}
+   stylePill(c,de?'Noch dabei? Kommentier!':'Still following? Comment!',Y+140,a,T.ink,CUP_GOLD,T.ctaFill)}}}
+ else if(t<s.revealT){const left=s.revealT-t,a=ease((t-s.askT)/.4),q=de?'WO IST DAS GOLD?':'WHERE IS THE GOLD?';headText(c,q,W/2,Y,fitF(c,q,92,W-110,T.head,800),T.ink,a);
+  const sec=Math.ceil(left),fr=left-Math.floor(left),R2=60,cyy=Y+112,hot=sec<=3;c.save();c.globalAlpha=a;c.lineWidth=10;c.lineCap='round';c.strokeStyle='rgba(29,29,33,.12)';c.beginPath();c.arc(W/2,cyy,R2,0,7);c.stroke();
+  c.strokeStyle=hot?T.acc:CUP_GOLD;c.beginPath();c.arc(W/2,cyy,R2,-Math.PI/2,-Math.PI/2+2*Math.PI*(left/CUPT.ask));c.stroke();c.restore();
+  textF(c,String(sec),W/2,cyy+22*(1+.12*fr),62*(1+.12*fr),hot?T.acc:T.ink,T.num,700,'center',a)}
+ else{const a=ease((t-s.revealT-.2)/.5),w=(de?'BECHER ':'CUP ')+(s.winner+1)+'!';headText(c,w,W/2,Y+10,fitF(c,w,120,W-120,T.head,800),CUP_GOLD,a);spacedLine(c,de?'Hattest du recht?':'Did you get it right?',W/2,Y+70,30,T.ink,'',CUP_GOLD,a*.85,W-120,T.num)}
+ stylePill(c,st.foot,st.pillY,footFade(st));
  if(sound&&!s.over)while(s.t<t)s.step();
  st.frame++;return st.frame>=st.endFrame}
