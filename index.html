@@ -105,8 +105,9 @@
     <div><div class="lbl">Sprache im Video</div><div class="seg" id="g-lang"><button data-v="en" aria-pressed="true">English</button><button data-v="de" aria-pressed="false">Deutsch</button></div></div>
   </div>
   <div class="row">
-    <div><label for="g-cuts">Schnitte</label><select id="g-cuts"></select></div>
-    <div><label for="g-pause">Pause „Schon erraten?“ nach Schnitt</label><select id="g-pause"></select></div>
+    <div><label for="g-look">Look</label><select id="g-look"><option value="pixel">Pixel (Schnitte)</option><option value="marbles">Murmeln (64 bis 8.192)</option></select></div>
+    <div><label for="g-cuts" id="g-cuts-l">Schnitte</label><select id="g-cuts"></select></div>
+    <div><label for="g-pause" id="g-pause-l">Pause „Schon erraten?“ nach Schnitt</label><select id="g-pause"></select></div>
   </div>
   <div><label for="g-title">Titel (/ = neue Zeile, leer = Standard)</label><input type="text" id="g-title" placeholder="CAN YOU GUESS/THE ANIMAL?"></div>
 </section>

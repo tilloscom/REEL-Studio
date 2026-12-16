@@ -54,7 +54,13 @@ $('r-12').onclick=()=>{fw.sel=CATS[cat].codes.slice(0,12);fw.winner='';sync();ch
 $('r-clear').onclick=()=>{fw.sel=[];fw.winner='';sync();chips();status('Alle abgewählt.')};
 $('f-search').oninput=chips;$('f-title').oninput=idle;$('f-footer').oninput=idle;$('g-title').oninput=idle;$('g-answer').oninput=idle;
 for(let k=6;k<=14;k++)$('g-cuts').add(new Option(`${k} (${(2**k).toLocaleString('de-DE')} Pixel)`,k));$('g-cuts').value=14;
-function pauseOpts(){const n=+$('g-cuts').value,p=$('g-pause'),v=p.value;p.innerHTML='';p.add(new Option('keine Pause','0'));for(let k=3;k<n;k++)p.add(new Option('Schnitt '+k,k));p.value=v&&+v<n?v:String(Math.min(10,n-2))}
+// Murmeln: dieselbe Auswahl bestimmt die Zahl der Runden (6 Schnitte = 1 Runde mit 64 Murmeln … ab 13 = 8 Runden bis 8.192)
+function cutOpts(){const mb=gs.look==='marbles';[...$('g-cuts').options].forEach(o=>{const k=+o.value,r=clamp(k-5,1,8);o.text=mb?`${r} ${r===1?'Runde':'Runden'} (bis ${(2**(5+r)).toLocaleString('de-DE')} Murmeln)`:`${k} (${(2**k).toLocaleString('de-DE')} Pixel)`});
+ $('g-cuts-l').textContent=mb?'Runden':'Schnitte';$('g-pause-l').textContent=mb?'Pause „Schon erraten?“ nach Runde':'Pause „Schon erraten?“ nach Schnitt'}
+function pauseOpts(){const n=+$('g-cuts').value,p=$('g-pause'),v=p.value;p.innerHTML='';p.add(new Option('keine Pause','0'));
+ if(gs.look==='marbles'){const r=clamp(n-5,1,8);for(let k=1;k<r;k++)p.add(new Option('Runde '+k,k));p.value=v&&+v<r?v:String(Math.max(0,r-2));return}
+ for(let k=3;k<n;k++)p.add(new Option('Schnitt '+k,k));p.value=v&&+v<n?v:String(Math.min(10,n-2))}
+$('g-look').onchange=e=>{gs.look=e.target.value;$('g-pause').value='';cutOpts();pauseOpts();idle()};
 pauseOpts();$('g-cuts').onchange=()=>{pauseOpts();idle()};$('g-pause').onchange=idle;
 function loadFile(f){if(!f||!f.type.startsWith('image/')){status('Bitte eine Bilddatei wählen.');return}const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{gs.base=prepImage(img);gs.lv={};$('g-thumb').src=url;$('g-thumb').hidden=false;status('Foto geladen. Lösung eintragen, dann „Video erstellen“.');idle()};img.onerror=()=>status('Bild konnte nicht gelesen werden.');img.src=url}
 $('g-file').onchange=e=>loadFile(e.target.files[0]);

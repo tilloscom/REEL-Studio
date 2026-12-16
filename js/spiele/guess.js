@@ -3,7 +3,7 @@
 
 // ============================================================ Guess the …
 const S=896,BX=(W-S)/2,BY=520;
-const gs={img:null,base:null,lang:'en',cat:'animal',flag:null};
+const gs={img:null,base:null,lang:'en',cat:'animal',flag:null,look:'pixel'}; // look: 'pixel' = Schnitte, 'marbles' = Murmeln
 const GCAT={animal:['Tier','THE ANIMAL','DAS TIER',1],flag:['Flagge (aus der Liste)','THE FLAG','DIE FLAGGE',0],fruit:['Obst & Gemüse','THE FRUIT','DAS OBST',1],food:['Essen','THE FOOD','DAS ESSEN',0],place:['Ort / Sehenswürdigkeit','THE PLACE','DEN ORT',0],car:['Auto','THE CAR','DAS AUTO',0],object:['Gegenstand','THE OBJECT','DEN GEGENSTAND',1],other:['Sonstiges','IT','ES',0]};
 function guessTitle(){const c=GCAT[gs.cat],de=gs.lang==='de';return($('g-title').value||(de?`ERRÄTST DU/${c[2]}?`:`CAN YOU GUESS/${c[1]}?`)).toUpperCase()}
 function flagImage(code){const c=document.createElement('canvas');c.width=c.height=1200;const g=c.getContext('2d');g.fillStyle='#1b1c26';g.fillRect(0,0,1200,1200);const w=1120,h=w/1.6;g.save();g.translate((1200-w)/2,(1200-h)/2);g.beginPath();g.rect(0,0,w,h);g.clip();F[code][4](g,w,h);g.restore();return c}
@@ -21,7 +21,11 @@ function guessBg(title){const c=document.createElement('canvas');c.width=W;c.hei
  g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=50;g.shadowOffsetY=20;g.fillStyle='#000';g.fillRect(BX,BY,S,S);g.restore();
  const lines=title.split(/[\/|]/).map(x=>x.trim()).filter(Boolean),y0=lines.length>1?270:340;lines.forEach((l,i)=>txt(g,l,W/2,y0+i*118,l.length>16?80:100,'#fff','center',800,1,12));return c}
 function makeGuessRun(){const de=gs.lang==='de',cuts=+$('g-cuts').value,pause=+$('g-pause').value,title=guessTitle();
- const plan=[];let t=1;for(let k=1;k<=cuts;k++){const dur=1.25-.6*(k-1)/Math.max(cuts-1,1);plan.push([t,dur,k]);t+=dur;if(pause&&k===pause)t+=2.2}
+ const plan=[];let t=1;
+ // Murmeln: Stufe 1 = 64 Murmeln, jede Stufe doppelt so viele, höchstens 8 Stufen (8.192); die Schnitte-Einstellung bestimmt die Stufenzahl
+ if(gs.look==='marbles'){const stages=clamp(cuts-5,1,8);for(let k=1;k<=stages;k++){const dur=1.75-.55*(k-1)/Math.max(stages-1,1);plan.push([t,dur,k]);t+=dur;if(pause&&k===pause)t+=2.2;marbleLevel(5+k)}
+  return{look:'marbles',de,cuts:stages,pause,plan,reveal:t+.6,total:t+.6+3.2,bg:guessBg(title),answer:$('g-answer').value.trim(),art:GCAT[gs.cat][3],frame:0,fired:new Set()}}
+ for(let k=1;k<=cuts;k++){const dur=1.25-.6*(k-1)/Math.max(cuts-1,1);plan.push([t,dur,k]);t+=dur;if(pause&&k===pause)t+=2.2}
  return{de,cuts,pause,plan,reveal:t+.6,total:t+.6+3.2,bg:guessBg(title),answer:$('g-answer').value.trim(),art:GCAT[gs.cat][3],frame:0,fired:new Set()}}
 // Lösungstext: so groß wie möglich, sonst kleiner, notfalls zweizeilig – nie über den Rand
 function fitLines(c,s,x,y,max,col,a){const maxW=W-90,w=z=>{c.font=`800 ${z}px ${FONT}`;return c.measureText(s).width};let z=max;while(z>60&&w(z)>maxW)z-=2;
@@ -30,7 +34,7 @@ function fitLines(c,s,x,y,max,col,a){const maxW=W-90,w=z=>{c.font=`800 ${z}px ${
  if(!best){while(z>30&&w(z)>maxW)z-=2;txt(c,s,x,y,z,col,'center',800,a,12);return 1}
  while(z>36){c.font=`800 ${z}px ${FONT}`;if(Math.max(c.measureText(best[1]).width,c.measureText(best[2]).width)<=maxW)break;z-=2}
  txt(c,best[1],x,y-z*.55,z,col,'center',800,a,12);txt(c,best[2],x,y+z*.6,z,col,'center',800,a,12);return 2}
-function guessFrame(st,sound){const t=st.frame/FPS,c=cx;
+function guessFrame(st,sound){if(st.look==='marbles')return marbleFrame(st,sound);const t=st.frame/FPS,c=cx;
  let kd=0,cur=null;for(const p of st.plan){if(t>=p[0]+p[1]*.55)kd=p[2];if(t>=p[0]&&t<p[0]+p[1])cur=p}
  if(sound)for(const[s0,du,k]of st.plan){if(t>=s0&&!st.fired.has('s'+k)){st.fired.add('s'+k);SND.swish()}if(t>=s0+du*.55&&!st.fired.has('c'+k)){st.fired.add('c'+k);SND.chop(k,st.cuts)}}
  if(sound&&t>=st.reveal&&!st.fired.has('r')){st.fired.add('r');SND.reveal()}
@@ -48,5 +52,44 @@ function guessFrame(st,sound){const t=st.frame/FPS,c=cx;
   txt(c,`${kd} ${cw2}`,W/2,BY+S+130,64,'#fff','center',800,1,8);txt(c,`${npx.toLocaleString(de?'de-DE':'en-US')} ${pw}`,W/2,BY+S+230,84,'#FFD64A','center',800,1,10);
   for(const[s0,du,k]of st.plan)if(st.pause&&k===st.pause&&t>=s0+du&&t<s0+du+2.2)txt(c,de?'SCHON ERRATEN? KOMMENTIER!':'GOT IT? COMMENT NOW!',W/2,BY+S+330,52,'#FF7878','center',800,1,8)}
  else{const a=ease((t-st.reveal)/.5);if(st.answer){const an=st.answer.toUpperCase(),w=de?`ES IST: ${an}!`:st.art?`IT'S ${/^[aeiou]/i.test(st.answer)?'AN':'A'} ${an}!`:`IT'S ${an}!`;var nl=fitLines(c,w,W/2,BY+S+170,96,'#FFD64A',a)}
+  txt(c,de?"Hattest du's richtig?":'Did you guess it right?',W/2,BY+S+(nl===2?320:280),52,'#ddd','center',800,a,6)}
+ st.frame++;return st.frame>=Math.round(st.total*FPS)}
+
+// ------------------------------------------------------------ Look „Murmeln“: Murmeln fallen von oben und stapeln sich zum Bild
+// Stufe L hat genau 2^L Murmeln: gerade L im Quadrat-Raster (8×8 … 64×64), ungerade L versetzt im Schachbrett (128 … 8.192).
+// Jede Murmel hat die Durchschnittsfarbe ihrer Bildstelle. Jede Reihe wird einmal als Bild vorgezeichnet (flüssig bei 30 fps).
+let MB_SHADE=null;
+function marbleShade(){if(MB_SHADE)return MB_SHADE;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+ let gr=g.createRadialGradient(32,32,18,32,32,32);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.42)');g.fillStyle=gr;g.beginPath();g.arc(32,32,32,0,7);g.fill();
+ gr=g.createRadialGradient(21,19,1,23,22,22);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(.35,'rgba(255,255,255,.3)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(32,32,32,0,7);g.fill();return MB_SHADE=c}
+function marbleStage(L){const even=L%2===0,n=even?2**(L/2):2**((L+1)/2),p=S/n,d=even?p*.94:p*1.4,q=128/n,h=even?q/2:q*.7071,data=gs.base.data,sh=marbleShade(),rows=[];
+ const avg=(cx0,cy0)=>{const x0=Math.max(0,Math.floor(cx0-h)),x1=Math.min(128,Math.ceil(cx0+h)),y0=Math.max(0,Math.floor(cy0-h)),y1=Math.min(128,Math.ceil(cy0+h));let a=0,b=0,e=0,m=0;
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const o=(y*128+x)*4;a+=data[o];b+=data[o+1];e+=data[o+2];m++}return`rgb(${a/m|0},${b/m|0},${e/m|0})`};
+ const full=document.createElement('canvas');full.width=full.height=S;const fg=full.getContext('2d'),ht=Math.ceil(d)+2;
+ for(let r=0;r<n;r++){const cv=document.createElement('canvas');cv.width=S;cv.height=ht;const g=cv.getContext('2d');let cnt=0;
+  for(let k=0;k<n;k++){if(!even&&(r+k)%2)continue;const x=(k+.5)*p;g.fillStyle=avg((k+.5)*q,(r+.5)*q);g.beginPath();g.arc(x,ht/2,d/2,0,7);g.fill();g.drawImage(sh,x-d/2,ht/2-d/2,d,d);cnt++}
+  const y=(r+.5)*p;rows.push({y,cv,cnt});fg.drawImage(cv,0,y-ht/2)}
+ return{N:2**L,rows,full,ht}}
+function marbleLevel(L){if(!gs.mb||gs.mb.base!==gs.base)gs.mb={base:gs.base,st:{}};return gs.mb.st[L]||(gs.mb.st[L]=marbleStage(L))}
+const MB={g:11000,start:.08,stack:.72}; // Fallbeschleunigung (px/s²); Reihen landen zwischen 8 % und 80 % der Stufendauer, unterste zuerst
+function marbleFrame(st,sound){const t=st.frame/FPS,c=cx,de=st.de;
+ c.drawImage(st.bg,0,0);c.fillStyle='#0E0F18';c.fillRect(BX,BY,S,S);
+ let cur=null;for(const p of st.plan){if(t>=p[0])cur=p}
+ let count=0,landedNow=false;
+ if(cur){const[s0,du,k]=cur,M=marbleLevel(5+k),R=M.rows.length,rel=t-s0;
+  // vorherige Stufe bleibt liegen, die neue Stufe deckt sie von unten nach oben zu
+  const pk=st.plan.find(p=>p[2]===k-1);if(pk)c.drawImage(marbleLevel(4+k).full,BX,BY);
+  c.save();c.beginPath();c.rect(BX,BY,S,S);c.clip();let landed=0;
+  for(let b=0;b<R;b++){const row=M.rows[R-1-b],tl=du*(MB.start+MB.stack*b/Math.max(1,R-1)),dist=row.y+M.ht,tf=Math.sqrt(2*dist/MB.g),ts=tl-tf;
+   if(rel<ts)continue;let y=row.y;if(rel<tl){const dt=rel-ts;y=row.y-dist+.5*MB.g*dt*dt}else{landed+=row.cnt;if(rel-1/FPS<tl)landedNow=true}
+   c.drawImage(row.cv,BX,BY+y-M.ht/2)}
+  c.restore();const pN=pk?M.N/2:0;count=Math.round(pN+(M.N-pN)*landed/M.N)}
+ if(sound){for(const[s0,du,k]of st.plan){if(t>=s0&&!st.fired.has('s'+k)){st.fired.add('s'+k);SND.swish()}if(t>=s0+du*(MB.start+MB.stack)&&!st.fired.has('c'+k)){st.fired.add('c'+k);SND.chop(k,st.cuts)}}
+  if(landedNow&&t<st.reveal)SND.peg(260);if(t>=st.reveal&&!st.fired.has('r')){st.fired.add('r');SND.reveal()}}
+ if(t>=st.reveal){c.globalAlpha=ease((t-st.reveal)/.6);c.drawImage(gs.base.photo,BX,BY,S,S);c.globalAlpha=1}
+ if(t<st.reveal){if(cur){const k=cur[2];txt(c,`${de?'RUNDE':'ROUND'} ${k}/${st.cuts}`,W/2,BY+S+130,64,'#fff','center',800,1,8);
+   txt(c,`${count.toLocaleString(de?'de-DE':'en-US')} ${de?'MURMELN':'MARBLES'}`,W/2,BY+S+230,84,'#FFD64A','center',800,1,10)}
+  for(const[s0,du,k]of st.plan)if(st.pause&&k===st.pause&&t>=s0+du&&t<s0+du+2.2)txt(c,de?'SCHON ERRATEN? KOMMENTIER!':'GOT IT? COMMENT NOW!',W/2,BY+S+330,52,'#FF7878','center',800,1,8)}
+ else{const a=ease((t-st.reveal)/.5);let nl=1;if(st.answer){const an=st.answer.toUpperCase(),w=de?`ES IST: ${an}!`:st.art?`IT'S ${/^[aeiou]/i.test(st.answer)?'AN':'A'} ${an}!`:`IT'S ${an}!`;nl=fitLines(c,w,W/2,BY+S+170,96,'#FFD64A',a)}
   txt(c,de?"Hattest du's richtig?":'Did you guess it right?',W/2,BY+S+(nl===2?320:280),52,'#ddd','center',800,a,6)}
  st.frame++;return st.frame>=Math.round(st.total*FPS)}
