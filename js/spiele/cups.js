@@ -1,0 +1,96 @@
+// Reel-Studio – Spiel: Hütchenspiel (Wo ist das Gold?) für den Guess-Kanal
+// Alle Dateien teilen sich einen gemeinsamen Bereich; die Reihenfolge steht in index.html.
+
+// ============================================================ Hütchenspiel
+// Optionen (Oberfläche + Wochenplan): n = Anzahl Becher (3–5), diff = Schwierigkeit, pause = Pause nach Tausch Nr. X (0 = keine)
+const cupo={n:3,diff:'medium',pause:0};
+// Schwierigkeit: swaps = Anzahl Tausche, d0/d1 = Dauer des ersten/letzten Tauschs (s), ball = wie oft der Gold-Becher beteiligt ist
+const CUPD={easy:{swaps:8,d0:.9,d1:.55,ball:.7,de:'Leicht'},medium:{swaps:14,d0:.75,d1:.36,ball:.6,de:'Mittel'},nightmare:{swaps:22,d0:.6,d1:.21,ball:.5,de:'Albtraum'}};
+// Zeitplan (s): show = Kugel zeigen, drop = Becher senken, ask = Countdown, pauseLen = „Noch dabei?“-Pause, longT = Mindestlänge mit TikTok-Länge
+const CUPT={show:2,drop:.6,wait:.5,ask:10,pauseLen:2.6,lift:.5,longT:62};
+const cupDur=(k,S,D)=>D.d0+(D.d1-D.d0)*Math.pow(k/Math.max(1,S-1),.8);
+class CupsSim{
+ constructor(n,seed,opt={}){const r=mulberry(seed),D=CUPD[opt.diff]||CUPD.medium,outro=opt.outro??3.5;this.n=n=clamp(n|0,3,5);this.t=0;this.over=false;this.winner=null;
+  // So viele Tausche wie die Schwierigkeit vorgibt; mit TikTok-Länge so viele, bis das Video lang genug ist (Tempo steigt trotzdem bis zum Schluss)
+  const fixed=CUPT.show+CUPT.drop+CUPT.wait+CUPT.ask+CUPT.lift+outro+(opt.pause?CUPT.pauseLen:0);let S=D.swaps;
+  if(opt.long){const sum=s=>{let a=0;for(let k=0;k<s;k++)a+=cupDur(k,s,D)*1.25;return a};while(fixed+sum(S)<CUPT.longT)S++}
+  this.S=S;this.pause=opt.pause>0&&opt.pause<S?opt.pause:0;
+  // Tausche auslosen: ab und zu ist der Gold-Becher dabei, sonst zwei andere Plätze
+  let ball=Math.floor(r()*n);this.start=ball;const sw=[];let t=CUPT.show+CUPT.drop+CUPT.wait,prev='';
+  for(let k=0;k<S;k++){let a,b;do{if(r()<D.ball){a=ball;b=Math.floor(r()*(n-1));if(b>=a)b++}else{a=Math.floor(r()*n);b=Math.floor(r()*(n-1));if(b>=a)b++}}while(a+'-'+b===prev||b+'-'+a===prev);
+   if(a>b)[a,b]=[b,a];prev=a+'-'+b;// weite Tausche dauern etwas länger, damit man sie mit den Augen verfolgen kann
+   const d=Math.max(cupDur(k,S,D),.11*(b-a));sw.push({t,d,a,b,up:r()<.5});t+=d*1.25;if(ball===a)ball=b;else if(ball===b)ball=a;if(this.pause&&k+1===this.pause)t+=CUPT.pauseLen}
+  this.swaps=sw;this.askT=t+.3;this.revealT=this.askT+CUPT.ask;this.winner=ball;this.total=this.revealT+CUPT.lift+outro}
+ step(){this.t+=DT;if(this.t>=this.revealT)this.over=true}
+ // Wo steht welcher Becher gerade (x-Versatz in Plätzen, y-Bogen, Tiefe)? cup = ursprünglicher Platz
+ slotAt(t){const n=this.n,pos=[...Array(n).keys()],arc=Array(n).fill(0);let moving=null;
+  for(const s of this.swaps){if(t<s.t)break;const ca=pos.indexOf(s.a),cb=pos.indexOf(s.b);
+   if(t>=s.t+s.d){pos[ca]=s.b;pos[cb]=s.a;continue}
+   const p=(t-s.t)/s.d,e=p*p*(3-2*p),sn=Math.sin(Math.PI*e);moving={ca,cb,e,sn,up:s.up,s}}
+  const x=pos.slice(),y=Array(n).fill(0),z=Array(n).fill(0);
+  if(moving){const{ca,cb,e,sn,up,s}=moving,dist=s.b-s.a;x[ca]=s.a+dist*e;x[cb]=s.b-dist*e;
+   // Ein Becher fährt im Bogen nach hinten (höher, kleiner), der andere nach vorn: nie verdeckt, kein Springen
+   const back=up?ca:cb,front=up?cb:ca;y[back]=-(.55+.12*dist)*sn;z[back]=-sn;y[front]=(.22+.05*dist)*sn;z[front]=sn}
+  return{x,y,z,pos}}
+}
+
+// ------------------------------------------------------------ Frame: Hütchenspiel
+const CUP_Y=1060;
+function cupTexts(de){const tt=$('f-title').value.trim(),ft=$('f-footer').value.trim();
+ return{title:(tt||(de?'FOLGE DEM GOLD!':'FOLLOW THE GOLD!')).toUpperCase(),sub:de?'Behalte die Goldkugel im Blick':'Keep your eyes on the gold ball',foot:ft||(de?'Welcher Becher? Schreib die Nummer in die Kommentare!':'Which cup? Comment the number!')}}
+function cupsBg(de){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),tx=cupTexts(de),lg=g.createLinearGradient(0,0,0,H);lg.addColorStop(0,'#0E1222');lg.addColorStop(1,'#24173A');g.fillStyle=lg;g.fillRect(0,0,W,H);
+ g.save();g.font=`900 ${fit(g,tx.title,124,W-90,900)}px ${FONT}`;g.textAlign='center';g.lineJoin='round';g.lineWidth=16;g.strokeStyle='#000';g.strokeText(tx.title,W/2,250);
+ const gr=g.createLinearGradient(0,140,0,260);gr.addColorStop(0,'#FFF3A0');gr.addColorStop(1,'#FFB800');g.fillStyle=gr;g.fillText(tx.title,W/2,250);g.restore();
+ txt(g,tx.sub,W/2,322,fit(g,tx.sub,46,W-120),'#FFD23F','center',800,.95,6);
+ // Tisch (Filz)
+ const tg=g.createRadialGradient(W/2,CUP_Y+30,40,W/2,CUP_Y+30,560);tg.addColorStop(0,'#1F6B4A');tg.addColorStop(1,'#0F3A28');g.fillStyle=tg;g.beginPath();g.ellipse(W/2,CUP_Y+20,520,150,0,0,7);g.fill();
+ g.strokeStyle='rgba(255,215,90,.35)';g.lineWidth=6;g.stroke();footTxt(g,tx.foot);return c}
+// Sprites einmal zeichnen (flüssig bei 30 fps)
+let CUP_SPR=null;
+function cupSprites(){if(CUP_SPR)return CUP_SPR;const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c};
+ const cw=170,ch=200,cup=mk(cw+20,ch+20,g=>{const x0=10,y0=10,top=cw*.56;g.beginPath();g.moveTo(x0,y0+ch);g.lineTo(x0+(cw-top)/2,y0+18);g.quadraticCurveTo(x0+cw/2,y0-6,x0+(cw+top)/2,y0+18);g.lineTo(x0+cw,y0+ch);g.closePath();
+  const lg=g.createLinearGradient(x0,0,x0+cw,0);lg.addColorStop(0,'#7A0F12');lg.addColorStop(.3,'#E8343A');lg.addColorStop(.45,'#FF8A8C');lg.addColorStop(.6,'#D42A30');lg.addColorStop(1,'#5E0A0D');g.fillStyle=lg;g.fill();
+  // zwei helle Streifen
+  for(const f of[.3,.6]){const yy=y0+18+(ch-18)*f,half=top/2+(cw-top)/2*f;g.fillStyle='rgba(255,240,240,.85)';g.beginPath();g.moveTo(x0+cw/2-half,yy);g.lineTo(x0+cw/2+half,yy);g.lineTo(x0+cw/2+half+(cw-top)/2*.08,yy+14);g.lineTo(x0+cw/2-half-(cw-top)/2*.08,yy+14);g.closePath();g.fill()}
+  g.fillStyle='#4A070A';g.beginPath();g.ellipse(x0+cw/2,y0+ch,cw/2,12,0,0,7);g.fill()});
+ const R0=38,ball=mk(R0*2+8,R0*2+8,g=>{const c0=R0+4,gg=g.createRadialGradient(c0-12,c0-14,4,c0,c0,R0);gg.addColorStop(0,'#FFFBE0');gg.addColorStop(.35,'#FFD54A');gg.addColorStop(.8,'#C98A00');gg.addColorStop(1,'#7A5200');g.fillStyle=gg;g.beginPath();g.arc(c0,c0,R0,0,7);g.fill()});
+ const glow=mk(240,240,g=>{const gg=g.createRadialGradient(120,120,10,120,120,120);gg.addColorStop(0,'rgba(255,220,90,.75)');gg.addColorStop(1,'rgba(255,200,60,0)');g.fillStyle=gg;g.fillRect(0,0,240,240)});
+ return CUP_SPR={cup,ball,glow,cw,ch,R0}}
+function makeCupsRun(seed){const de=fw.lang==='de',outro=longMode?OUTRO_LONG:3.5,sim=new CupsSim(cupo.n,seed,{diff:cupo.diff,pause:cupo.pause,long:longMode,outro});
+ const st={game:'cups',de,seed,sim,frame:0,bg:cupsBg(de),fired:new Set(),total:sim.total,outro:sim.total-sim.revealT,names:[...Array(sim.n)].map((_,k)=>(de?'Becher ':'Cup ')+(k+1))};
+ st.endFrame=Math.round(st.total*FPS);return st}
+function frameCups(st,sound){const s=st.sim,t=st.frame/FPS,c=cx,de=st.de,n=s.n,sp=n===3?300:n===4?235:192,X=k=>W/2+(k-(n-1)/2)*sp,SP=cupSprites(),sc=n===3?1.2:n===4?1.02:.88;
+ c.drawImage(st.bg,0,0);
+ // Sounds: Wusch pro Tausch, Tick im Countdown, Fanfare beim Aufdecken
+ if(sound){for(let k=0;k<s.swaps.length;k++){const w=s.swaps[k];if(t>=w.t&&!st.fired.has('w'+k)){st.fired.add('w'+k);snd(SND.swoosh,w.d)}}
+  if(t>=CUPT.show&&!st.fired.has('drop')){st.fired.add('drop');SND.thud(900)}
+  for(let q=0;q<CUPT.ask;q++)if(t>=s.askT+q&&!st.fired.has('c'+q)){st.fired.add('c'+q);SND.tick(q>=CUPT.ask-3)}
+  if(t>=s.revealT&&!st.fired.has('r')){st.fired.add('r');SND.reveal();MUS.win()}}
+ const L=s.slotAt(t),lift=[];
+ // Becher heben: am Anfang alle (Kugel zeigen), beim Aufdecken erst der richtige, dann die anderen
+ for(let k=0;k<n;k++){let h=0;if(t<CUPT.show)h=1;else if(t<CUPT.show+CUPT.drop)h=1-ease((t-CUPT.show)/CUPT.drop);
+  if(t>=s.revealT){const own=L.pos[k]===s.winner;h=Math.max(h,ease((t-s.revealT-(own?0:.7))/CUPT.lift))}lift.push(h)}
+ // Kugel: liegt unter ihrem Becher (sichtbar nur, wenn er gehoben ist)
+ const bc=L.pos.indexOf(t<s.revealT?(t<CUPT.show+CUPT.drop?s.start:s.winner):s.winner),bx=X(L.x[bc]),bh=lift[bc];
+ if(bh>.05){const pul=t>=s.revealT?1+.15*Math.sin(t*8):1;c.save();c.globalAlpha=bh*(t>=s.revealT?1:.8);c.drawImage(SP.glow,bx-120*pul,CUP_Y-SP.R0-120*pul,240*pul,240*pul);c.restore();c.drawImage(SP.ball,bx-SP.R0-4,CUP_Y-2*SP.R0-4)}
+ // Erst die ruhenden Becher, dann die zwei bewegten (hinterer, dann vorderer): bewegte Becher sind nie verdeckt
+ const zk=k=>L.z[k]===0?-2:L.z[k],ord=[...Array(n).keys()].sort((a,b)=>zk(a)-zk(b));
+ for(const k of ord){const z=L.z[k],f=sc*(1+.1*z),x=X(L.x[k]),y=CUP_Y+L.y[k]*sp-lift[k]*250,w=SP.cup.width*f,h=SP.cup.height*f;
+  c.save();c.globalAlpha=.35;c.fillStyle='#000';c.beginPath();c.ellipse(x,CUP_Y+12,SP.cw*f*.55*(1-.4*lift[k]),16,0,0,7);c.fill();c.restore();
+  c.drawImage(SP.cup,x-w/2,y-h+10*f,w,h)}
+ // Nummern unter den Bechern (ab der Frage)
+ if(t>=s.askT){const a=ease((t-s.askT)/.4);for(let q=0;q<n;q++){const x=X(q),y=CUP_Y+110;c.save();c.globalAlpha=a;c.fillStyle=t>=s.revealT&&q===s.winner?'#FFD23F':'#fff';c.beginPath();c.arc(x,y,40,0,7);c.fill();c.restore();txt(c,String(q+1),x,y+17,48,'#1A1430','center',900,a)}}
+ // Texte je Phase
+ const Y=1440;
+ if(t<CUPT.show+CUPT.drop)txt(c,de?'HIER IST DAS GOLD …':'HERE IS THE GOLD …',W/2,Y,64,'#FFD23F','center',900,1-ease((t-CUPT.show-.3)/.3),10);
+ else if(t<s.askT){const k=s.swaps.findIndex(w=>t<w.t+w.d*1.25);const done=k<0?s.S:k;
+  txt(c,`${de?'TAUSCH':'SWAP'} ${done} / ${s.S}`,W/2,Y-40,56,'#fff','center',900,.9,8);
+  if(s.pause){const p=s.swaps[s.pause-1],t0=p.t+p.d*1.25;if(t>=t0&&t<t0+CUPT.pauseLen){const a=Math.min(ease((t-t0)/.25),ease((t0+CUPT.pauseLen-t)/.25));
+   fitLines(c,de?'NOCH DABEI? KOMMENTIER!':'STILL FOLLOWING? COMMENT!',W/2,Y+90,72,'#FF7878',a)}}}
+ else if(t<s.revealT){const left=s.revealT-t,a=ease((t-s.askT)/.4);fitLines(c,de?'WO IST DAS GOLD?':'WHERE IS THE GOLD?',W/2,Y-30,96,'#FFD23F',a);
+  const sec=Math.ceil(left),fr=left-Math.floor(left),R2=78,cyy=Y+150;c.save();c.globalAlpha=a;c.lineWidth=12;c.strokeStyle='rgba(255,255,255,.15)';c.beginPath();c.arc(W/2,cyy,R2,0,7);c.stroke();
+  c.strokeStyle=sec<=3?'#FF5A5A':'#FFD23F';c.beginPath();c.arc(W/2,cyy,R2,-Math.PI/2,-Math.PI/2+2*Math.PI*(left/CUPT.ask));c.stroke();c.restore();
+  txt(c,String(sec),W/2,cyy+30,88*(1+.12*fr),sec<=3?'#FF5A5A':'#fff','center',900,a)}
+ else{const a=ease((t-s.revealT-.2)/.5);fitLines(c,(de?'BECHER ':'CUP ')+(s.winner+1)+'!',W/2,Y,110,'#FFD23F',a);txt(c,de?'Hattest du recht?':'Did you get it right?',W/2,Y+110,52,'#ddd','center',800,a,6)}
+ if(sound&&!s.over)while(s.t<t)s.step();
+ st.frame++;return st.frame>=st.endFrame}

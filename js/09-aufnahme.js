@@ -5,7 +5,7 @@
 let onRecDone=null;const PLAN={items:[],view:false,abort:false,running:false};
 let mode='flag',run=null,loopId=0,rec=null,chunks=[],lastBlob=null,lastName='',dl=null;
 const status=m=>$('status').textContent=m,prog=v=>$('prog').style.width=(v*100).toFixed(1)+'%';
-const isArena=m=>m!=='guess'&&m!=='mass';
+const isArena=m=>m!=='guess'&&m!=='mass'&&m!=='cups';
 function pickMime(){if(!window.MediaRecorder)return null;for(const m of['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'])if(MediaRecorder.isTypeSupported(m))return m;return''}
 function busy(b){$('b-preview').disabled=b;$('b-record').disabled=b;$('b-stop').hidden=!b;document.querySelectorAll('.tabs button').forEach(x=>x.disabled=b)}
 async function start(record){
@@ -28,8 +28,9 @@ async function start(record){
   if(!ok)win=-1;
   if(win<0){status('Kein Durchlauf gefunden, bitte nochmal.');busy(false);return false}
   run=makeMassRun(seed,fav);total=dur+run.outro;run.info=`Overflow XL · Sieger: ${run.names[win]} · ca. ${Math.round(total)} s`}
+ else if(mode==='cups'){const seed=(Math.random()*1e9)|0;run=makeCupsRun(seed);total=run.total;run.info=`Hütchenspiel · ${run.sim.n} Becher · ${CUPD[cupo.diff].de} · Lösung: Becher ${run.sim.winner+1} · ca. ${Math.round(total)} s`}
  else{gs.lv={};run=makeGuessRun();total=run.total;run.info=`${Math.round(total)} s`}
- lastName=mode==='mass'?'overflow_'+ms.n+'farben':isArena(mode)?mode+'_'+fw.sel.join('_'):'guess_'+gs.cat+'_'+(run.answer||'x').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'_');
+ lastName=mode==='mass'?'overflow_'+ms.n+'farben':mode==='cups'?'cups_'+cupo.n+'becher_'+cupo.diff:isArena(mode)?mode+'_'+fw.sel.join('_'):'guess_'+gs.cat+'_'+(run.answer||'x').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'_');
  if(MUS.mode==='swell'&&MUS.style==='file'&&!MUS.buf){status('Bitte zuerst eine Musikdatei wählen oder einen anderen Stil nehmen.');busy(false);return false}
  MUS.start();
  if(record){const mime=pickMime();if(mime===null){status('Dein Browser kann keine Videos aufnehmen. Nimm Chrome, Edge oder Safari.');MUS.stop();busy(false);return false}

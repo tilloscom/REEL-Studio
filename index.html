@@ -28,6 +28,11 @@
     <label class="chk" id="e-flash-w" hidden><input type="checkbox" id="e-flash" checked> <span>Aufblitzen bei Durchbruch (gedämpft, max. 3 pro Sekunde)</span></label>
     <label class="chk" id="e-gold-w" hidden><input type="checkbox" id="e-gold"> <span>Gold-Finale nach dem letzten Ring</span></label>
   </div>
+  <div id="cups-opts" class="row" hidden>
+    <div><label for="c-n">Becher</label><select id="c-n"><option>3</option><option>4</option><option>5</option></select></div>
+    <div><label for="c-diff">Schwierigkeit</label><select id="c-diff"><option value="easy">Leicht (8 Tausche, langsam)</option><option value="medium" selected>Mittel (14 Tausche)</option><option value="nightmare">Albtraum (22 Tausche, sehr schnell)</option></select></div>
+    <div><label for="c-pause">Pause „Noch dabei?“ nach Tausch</label><select id="c-pause"></select></div>
+  </div>
   <div id="pick">
     <div class="row" style="align-items:end">
       <div><label for="f-cat">Kategorie</label><select id="f-cat"></select></div>
@@ -145,6 +150,7 @@
 <script src="js/spiele/overflow-xl.js"></script>
 <script src="js/spiele/territory-wars.js"></script>
 <script src="js/spiele/guess.js"></script>
+<script src="js/spiele/cups.js"></script>
 <script src="js/08-spiele-liste.js"></script>
 <script src="js/09-aufnahme.js"></script>
 <script src="js/10-oberflaeche.js"></script>

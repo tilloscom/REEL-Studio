@@ -9,6 +9,8 @@ function txt(c,s,x,y,size,col='#fff',align='center',weight=800,alpha=1,stroke=0)
 // ============================================================ Arena-Spiele: Texte, Hintergrund, Zeichnen
 const fw={sel:['usa','philippines','france','germany'],winner:'',lang:'en'};
 const GAMES={
+ cups:{tab:'Hütchenspiel',title:'FOLLOW THE GOLD!',sub:['Keep your eyes on the gold ball','Behalte die Goldkugel im Blick'],win:['WINS!','GEWINNT!'],arena:false,
+  hint:'Hütchenspiel für den Guess-Kanal: Die Goldkugel liegt 2 s sichtbar unter einem Becher, dann wird getauscht, immer schneller. Die Becher fahren im Bogen aneinander vorbei, nichts springt und nichts wird verdeckt: fair lösbar. Danach „Wo ist das Gold?“ mit 10-s-Countdown und Auflösung. Ca. 25–35 s (Albtraum länger).'},
  mass:{tab:'Overflow XL',title:'OVERFLOW?',sub:['hits split balls','Treffer teilen Bälle'],win:['WINS!','GEWINNT!'],arena:false,
   hint:'Hunderte kleine Farbbälle statt Flaggen: das Prinzip der Millionen-Reels. Treffer am Stab, Kreuz, Zahnrad oder an den Sägeblättern teilen Bälle (nicht jeder Treffer), unten läuft ein Loch. Ist der Behälter voll (beim Stab rund 850 Bälle, beim Zahnrad weniger Platz), läuft er über, die Farbe mit den meisten Bällen gewinnt. Ca. 20–40 s.'},
  territory:{tab:'Territory Wars',title:'TERRITORY WARS',sub:['Biggest territory wins','Größtes Gebiet gewinnt'],win:['WINS!','GEWINNT!'],arena:false,

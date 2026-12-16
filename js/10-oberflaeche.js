@@ -2,7 +2,8 @@
 // Alle Dateien teilen sich einen gemeinsamen Bereich; die Reihenfolge steht in index.html.
 
 // ============================================================ Oberfläche
-function idle(){if(mode==='mass'){const st=makeMassRun(4321,-1);for(let k=0;k<330;k++)frameMass(st,false);frameMass(st,false);return}
+function idle(){if(mode==='cups'){const st=makeCupsRun(4321);st.frame=FPS;frameCups(st,false);return}
+ if(mode==='mass'){const st=makeMassRun(4321,-1);for(let k=0;k<330;k++)frameMass(st,false);frameMass(st,false);return}
  if(isArena(mode)){if(fw.sel.length<2){cx.drawImage(arenaBg(mode,GAMES[mode].arena),0,0);return}
   const st=makeRun(mode,4321);const pre={flag:0,escape:60,race:45,grow:240,dup:150,overflow:200,square:90,territory:150}[mode];for(let k=0;k<pre;k++)FRAMES[mode](st,false);FRAMES[mode](st,false)}
  else{if(!gs.base){const bg=guessBg(guessTitle());cx.drawImage(bg,0,0);cx.fillStyle='#2a2b38';cx.fillRect(BX,BY,S,S);txt(cx,gs.cat==='flag'?'Flagge auswählen':'Foto auswählen',W/2,BY+S/2,56,'#8a8ca0','center',600);return}
@@ -15,7 +16,7 @@ function chips(){const q=$('f-search').value.trim().toLowerCase();$('f-chips').i
   const c=ballSprite(k,26);b.appendChild(c);b.appendChild(document.createTextNode(v[1]));b.onclick=()=>{const i=fw.sel.indexOf(k);if(i>=0)fw.sel.splice(i,1);else if(fw.sel.length<8)fw.sel.push(k);else status('Maximal 8 Länder.');sync();chips()};$('f-chips').appendChild(b)}}
 function save(){try{localStorage.setItem('reelstudio',JSON.stringify({sel:fw.sel,lang:fw.lang,glang:gs.lang,mode,cat,long:$('o-long').checked,mus:MUS.mode,song:MUS.song,style:MUS.style}))}catch(e){}}
 function sync(){const s=$('f-sel');s.innerHTML='';fw.sel.forEach(k=>{const e=document.createElement('span');e.textContent=F[k][1];s.appendChild(e)});if(!fw.sel.length)s.textContent='Noch keine Länder gewählt';
- const w=$('f-winner'),cur=fw.winner;w.innerHTML='';w.add(new Option('Zufall',''));fw.sel.forEach(k=>w.add(new Option(F[k][1],k)));if(!fw.sel.includes(cur))fw.winner='';w.value=fw.winner;const d=defaults(isArena(mode)?mode:'flag');$('f-title').placeholder=d.title;$('f-footer').placeholder=d.foot;save();idle()}
+ const w=$('f-winner'),cur=fw.winner;w.innerHTML='';w.add(new Option('Zufall',''));fw.sel.forEach(k=>w.add(new Option(F[k][1],k)));if(!fw.sel.includes(cur))fw.winner='';w.value=fw.winner;const d=defaults(isArena(mode)?mode:'flag');$('f-title').placeholder=d.title;$('f-footer').placeholder=d.foot;if(mode==='cups')cupsPh();save();idle()}
 function seg(id,get,set){const el=$(id);const upd=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===get()));el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);upd();sync()};upd()}
 let saved=null;try{saved=JSON.parse(localStorage.getItem('reelstudio')||'null');if(saved){if(Array.isArray(saved.sel))fw.sel=saved.sel.filter(k=>F[k]).slice(0,8);if(saved.lang)fw.lang=saved.lang;if(saved.glang)gs.lang=saved.glang}}catch(e){}
 if(saved&&CATS[saved.cat])cat=saved.cat;
@@ -82,19 +83,24 @@ $('o-song').onchange=e=>{MUS.song=e.target.value;save();MUS.demo()};
 $('o-style').onchange=e=>{MUS.style=e.target.value;musUI();save();if(MUS.style!=='file'||MUS.buf)MUS.demo()};
 $('o-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await MUS.load(f);status('Musik geladen: '+f.name);MUS.demo()}catch(err){status('Diese Datei konnte nicht gelesen werden. Bitte MP3 oder WAV nehmen.')}};
 $('o-demo').onclick=()=>{if(MUS.mode==='swell'&&MUS.style==='file'&&!MUS.buf){status('Bitte zuerst eine Musikdatei wählen.');return}MUS.demo()};
-const TABS=['mass','flag','territory','escape','race','grow','dup','overflow','square','guess','plan'];
+const TABS=['mass','flag','territory','escape','race','grow','dup','overflow','square','guess','cups','plan'];
 $('tabs').innerHTML=TABS.map(k=>`<button role="tab" id="tab-${k}" data-m="${k}" aria-selected="false">${k==='guess'?'Guess the …':k==='plan'?'Wochenplan':GAMES[k].tab}</button>`).join('');
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)setMode(b.dataset.m)};
 function showPlan(){PLAN.view=true;TABS.forEach(k=>$('tab-'+k).setAttribute('aria-selected',k==='plan'));$('p-flag').hidden=true;$('p-guess').hidden=true;$('p-plan').hidden=false;$('b-dl').hidden=true}
-function setMode(m,keepPlan){if(m==='plan'){showPlan();renderPlan();return}if(!keepPlan){PLAN.view=false;$('p-plan').hidden=true}if(!TABS.includes(m))m='flag';mode=m;TABS.forEach(k=>$('tab-'+k).setAttribute('aria-selected',k===m));$('p-flag').hidden=m==='guess';$('mass-opts').hidden=m!=='mass';$('esc-opts').hidden=m!=='escape';$('pick').hidden=m==='mass';$('f-sel').hidden=m==='mass';$('win-wrap').hidden=m==='mass';
+function setMode(m,keepPlan){if(m==='plan'){showPlan();renderPlan();return}if(!keepPlan){PLAN.view=false;$('p-plan').hidden=true}if(!TABS.includes(m))m='flag';mode=m;TABS.forEach(k=>$('tab-'+k).setAttribute('aria-selected',k===m));$('p-flag').hidden=m==='guess';$('mass-opts').hidden=m!=='mass';$('esc-opts').hidden=m!=='escape';$('cups-opts').hidden=m!=='cups';const noPick=m==='mass'||m==='cups';$('pick').hidden=noPick;$('f-sel').hidden=noPick;$('win-wrap').hidden=noPick;$('my-edit').hidden=noPick||cat!=='my';
  if(m==='mass'){$('a-head').textContent=GAMES.mass.tab;$('a-hint').textContent=GAMES.mass.hint;$('f-title').placeholder='OVERFLOW?';$('f-footer').placeholder=fw.lang==='de'?'Welche Farbe gewinnt?':'Which colour wins?'}$('p-guess').hidden=m!=='guess';$('b-dl').hidden=true;prog(0);
+ if(m==='cups'){$('a-head').textContent=GAMES.cups.tab;$('a-hint').textContent=GAMES.cups.hint;cupsPh()}
  if(isArena(m)){$('a-head').textContent=GAMES[m].tab;$('a-hint').textContent=GAMES[m].hint;const d=defaults(m);$('f-title').placeholder=d.title;$('f-footer').placeholder=d.foot}
- if(!keepPlan)status(m==='mass'?'Farben und Behälter wählen, dann „Video erstellen“.':isArena(m)?'Länder wählen, dann „Video erstellen“.':(gs.base?'Bereit.':'Foto auswählen, dann „Video erstellen“.'));save();idle();if(keepPlan)showPlan()}
+ if(!keepPlan)status(m==='mass'?'Farben und Behälter wählen, dann „Video erstellen“.':m==='cups'?'Becher und Schwierigkeit wählen, dann „Video erstellen“.':isArena(m)?'Länder wählen, dann „Video erstellen“.':(gs.base?'Bereit.':'Foto auswählen, dann „Video erstellen“.'));save();idle();if(keepPlan)showPlan()}
 function massOpts(){const w=$('x-win'),v=ms.winner;w.innerHTML='';w.add(new Option('Zufall',''));MASS_COLORS.slice(0,ms.n).forEach((c,i)=>w.add(new Option(c[1][0]+c[1].slice(1).toLowerCase(),String(i))));if(+v<ms.n)w.value=v;else{ms.winner='';w.value=''}}
 // Escape: Ringanzahl, Aufblitzen, Gold-Finale
 function escOpts(){$('e-rings').value=String(eso.rings);$('e-flash').checked=eso.flash;$('e-gold').checked=eso.gold;$('e-flash-w').hidden=$('e-gold-w').hidden=eso.rings<=5;
  if(mode==='escape'){const d=defaults('escape');$('f-title').placeholder=d.title}}
 $('e-rings').onchange=e=>{eso.rings=+e.target.value;escOpts();idle()};$('e-flash').onchange=e=>{eso.flash=e.target.checked};$('e-gold').onchange=e=>{eso.gold=e.target.checked;idle()};escOpts();
+// Hütchenspiel: Becher, Schwierigkeit, Pause
+function cupsPh(){const de=fw.lang==='de';$('f-title').placeholder=de?'FOLGE DEM GOLD!':'FOLLOW THE GOLD!';$('f-footer').placeholder=de?'Welcher Becher? Schreib die Nummer in die Kommentare!':'Which cup? Comment the number!'}
+function cupsOpts(){$('c-n').value=String(cupo.n);$('c-diff').value=cupo.diff;const p=$('c-pause'),S=CUPD[cupo.diff].swaps;p.innerHTML='';p.add(new Option('keine Pause','0'));for(let k=2;k<S;k++)p.add(new Option('Tausch '+k,String(k)));if(cupo.pause>=S)cupo.pause=0;p.value=String(cupo.pause)}
+$('c-n').onchange=e=>{cupo.n=+e.target.value;idle()};$('c-diff').onchange=e=>{cupo.diff=e.target.value;cupsOpts();idle()};$('c-pause').onchange=e=>{cupo.pause=+e.target.value};cupsOpts();
 $('x-n').onchange=e=>{ms.n=+e.target.value;massOpts();idle()};$('x-var').onchange=e=>{ms.variant=e.target.value;idle()};$('x-win').onchange=e=>{ms.winner=e.target.value};massOpts();
 
 // ZIP ohne Kompression (Videos sind schon komprimiert): eine Datei, eine Speicher-Abfrage

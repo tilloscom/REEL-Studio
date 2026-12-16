@@ -1,7 +1,7 @@
 // Reel-Studio – Liste aller Spiele, TikTok-Länge, Dauer-Bereiche
 // Alle Dateien teilen sich einen gemeinsamen Bereich; die Reihenfolge steht in index.html.
 
-const SIMS={mass:MassSim,territory:TerritorySim,square:SquareSim,overflow:OverflowSim,flag:FlagSim,escape:EscapeSim,race:RaceSim,grow:GrowSim,dup:DupSim};
+const SIMS={cups:CupsSim,mass:MassSim,territory:TerritorySim,square:SquareSim,overflow:OverflowSim,flag:FlagSim,escape:EscapeSim,race:RaceSim,grow:GrowSim,dup:DupSim};
 // TikTok-Länge: Spiele dauern mind. ~58 s (+ Outro = über 60 s)
 const LONG={flag:[T,{accel:120}],escape:[ES,{gap:.12,gapN:.16,speed:320}],race:[RC,{sections:20}],
  grow:[GR,{wall:1.05,eat:1.2}],dup:[DP,{limit:62,stop:66,peace:12}],overflow:[OV,{cap:480,p:.36}],square:[SQ,{acc:28,speed:250,vmax:330,extra:4}],territory:[TR,{time:62}],mass:[MX,{acc:95,p:.37}],massx:[MXV.x,{p:.11}],massgear:[MXV.gear,{p:.4}],masssaw:[MXV.saw,{p:.55}],escmega:[EM,{T:48,nf2:.875}]};
@@ -17,4 +17,4 @@ function findSeed(game,n,winner){const[tmin,tmax]=(longMode?RANGE_LONG:RANGE)[ga
  return null}
 if(typeof module!=='undefined')module.exports={OUTRO_LONG,setLong,SIMS,findSeed,RANGE,ES,RC,GR,DP,T,OV,SQ,MX,TR,MassSim};
 
-const FRAMES={mass:frameMass,territory:frameTerritory,square:frameSquare,overflow:frameOverflow,flag:frameFlag,escape:frameEscape,race:frameRace,grow:frameGrow,dup:frameDup};
+const FRAMES={cups:frameCups,mass:frameMass,territory:frameTerritory,square:frameSquare,overflow:frameOverflow,flag:frameFlag,escape:frameEscape,race:frameRace,grow:frameGrow,dup:frameDup};

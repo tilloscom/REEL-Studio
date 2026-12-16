@@ -20,4 +20,6 @@ const SND={cut(){tone(700+Math.random()*600,.18,.04,.22,'triangle')},string(){to
  ring(L){tone(220*2**(L/4),.12,.03,.12,'triangle')},pass(L){tone(440*2**(L/3),.3,.08,.25,'triangle');tone(660*2**(L/3),.3,.08,.15,'sine',.05)},
  peg(v){tone(900+Math.random()*500,.06,.015,Math.min(.12,v/4000))},thud(v){tone(110,.12,.03,Math.min(.25,v/2500))},whack(){noise(.08,.2,600);tone(180,.1,.03,.15)},
  boing(){tone(220,.3,.08,.25,'sine',0,520)},ding(p){tone(1320/Math.sqrt(p),.5,.15,.25,'triangle')},grow(r){tone(clamp(900-r*3,180,900),.1,.025,.12)},dup(){tone(700+Math.random()*300,.07,.02,.08,'sine',0,1200)},
- crash(){noise(.7,.55,150);noise(.25,.35,2500);tone(90,.8,.25,.55,'sine',0,30);tone(55,1,.35,.4,'triangle')}, swish(){noise(.25,.18,2500,0,'swell')},chop(k,n){tone(300*2**(k/n*1.5),.22,.05,.4);noise(.06,.3,1500)},reveal(){[523.25,659.25,783.99,1046.5].forEach((f,k)=>tone(f,2,.45,.2,'triangle',k*.09))}};
+ crash(){noise(.7,.55,150);noise(.25,.35,2500);tone(90,.8,.25,.55,'sine',0,30);tone(55,1,.35,.4,'triangle')}, swish(){noise(.25,.18,2500,0,'swell')},
+ // Hütchenspiel: Wusch pro Tausch (so lang wie der Tausch), Tick im Countdown (letzte 3 Sekunden höher)
+ swoosh(d=.4){noise(Math.min(.6,Math.max(.15,d)),.16,1800,0,'swell')},tick(hi){tone(hi?1320:880,.08,.02,.18,'triangle')},chop(k,n){tone(300*2**(k/n*1.5),.22,.05,.4);noise(.06,.3,1500)},reveal(){[523.25,659.25,783.99,1046.5].forEach((f,k)=>tone(f,2,.45,.2,'triangle',k*.09))}};
