@@ -10,7 +10,7 @@ function txt(c,s,x,y,size,col='#fff',align='center',weight=800,alpha=1,stroke=0)
 const fw={sel:['usa','philippines','france','germany'],winner:'',lang:'en'};
 const GAMES={
  mass:{tab:'Overflow XL',title:'OVERFLOW?',sub:['hits split balls','Treffer teilen Bälle'],win:['WINS!','GEWINNT!'],arena:false,
-  hint:'Hunderte kleine Farbbälle statt Flaggen: das Prinzip der Millionen-Reels. Stab-Treffer teilen Bälle (nicht jeder Treffer), unten läuft ein Loch. Bei rund 850 Bällen läuft der Behälter über, die Farbe mit den meisten Bällen gewinnt. Ca. 20–35 s.'},
+  hint:'Hunderte kleine Farbbälle statt Flaggen: das Prinzip der Millionen-Reels. Treffer am Stab, Kreuz, Zahnrad oder an den Sägeblättern teilen Bälle (nicht jeder Treffer), unten läuft ein Loch. Ist der Behälter voll (beim Stab rund 850 Bälle, beim Zahnrad weniger Platz), läuft er über, die Farbe mit den meisten Bällen gewinnt. Ca. 20–40 s.'},
  territory:{tab:'Territory Wars',title:'TERRITORY WARS',sub:['Biggest territory wins','Größtes Gebiet gewinnt'],win:['WINS!','GEWINNT!'],arena:false,
   hint:'Jedes Land startet mit einem Gebiet. Sein Ball färbt jedes gegnerische Feld um, das er trifft, und prallt daran ab. Nach 45 Sekunden gewinnt das größte Gebiet. Wer 0 Felder hat, ist raus.'},
  square:{tab:'Square Race',title:'SQUARE RACE',sub:['First to the goal wins','Wer zuerst im Ziel ist, gewinnt'],win:['WINS!','GEWINNT!'],arena:false,

@@ -19,7 +19,7 @@ async function start(record){
   if(!found){status('Kein passender Durchlauf gefunden, bitte nochmal versuchen.');busy(false);return false}
   run=makeRun(mode,found.seed);total=found.dur+run.outro;run.info=`${GAMES[mode].tab} · Sieger: ${run.names[found.win]} · ca. ${Math.round(total)} s`}
  else if(mode==='mass'){status('Berechne einen Durchlauf …');await new Promise(r=>setTimeout(r,30));const fav=ms.winner===''?-1:+ms.winner;let seed=0,dur=0,win=-1;
-  const[mn,mx]=(longMode?RANGE_LONG:RANGE).mass;let ok=false;
+  const RG=longMode?RANGE_LONG:RANGE,[mn,mx]=RG['mass'+ms.variant]||RG.mass;let ok=false;
   let best=null;
   for(let k=0;k<14&&!ok;k++){seed=(Math.random()*1e9)|0;const s=new MassSim(ms.n,seed,{variant:ms.variant,fav});while(!s.over&&s.t<mx)s.step();
    if(s.over&&(fav<0||s.winner===fav)){const miss=s.endT<mn?mn-s.endT:0;if(!miss){ok=true;dur=s.endT;win=s.winner}else if(!best||miss<best.miss)best={miss,seed,dur:s.endT,win:s.winner}}

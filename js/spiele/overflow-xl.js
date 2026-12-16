@@ -3,11 +3,19 @@
 
 // ------------------------------------------------------------ 8) Overflow XL (Masse)
 const MX={acc:60,start:4,br:13,fill:.74,pass:6,g:1000,gap:.12,arm:.99,om:1.6,p:.6,cool:.4,cap:0,eW:.35,eB:.15,fav:.12,variant:'arm'};
-const MXV={arm:{p:1,gap:1,arm:1},x:{p:.22,gap:1,arm:1},funnel:{p:1.25,gap:.6,arm:1.45}};
+const MXV={arm:{p:1,gap:1,arm:1},x:{p:.22,gap:1,arm:1},funnel:{p:1.25,gap:.6,arm:1.45},
+ // gear: rotierendes Zahnrad in der Mitte (r = Radius, teeth = Zähne, h = Zahnhöhe, om = Drehtempo relativ zum Stab, fr = wie stark es Bälle mitreißt)
+ gear:{p:.8,gap:1,arm:1,r:290,teeth:12,h:55,om:2,fr:.9},
+ // saw: Sägeblätter laufen am Rand im Kreis (orbit = Bahnradius, rb = Blattradius, om = Umlauftempo, spin = Eigendrehung, fr = Mitreißen)
+ saw:{p:.7,gap:1,arm:1,n:3,orbit:378,rb:56,om:.9,spin:8,fr:.6}};
 MX.cap=Math.floor(MX.fill*R*R/(MX.br*MX.br)); // so viele Bälle füllen den Kreis wirklich
+// Zahnrad und Sägen nehmen Platz weg: dann passen weniger Bälle hinein
+const massCap=v=>{const V=MXV[v];if(v==='gear')return Math.floor(MX.fill*(R*R-(V.r+V.h/2)**2)/(MX.br*MX.br));if(v==='saw')return Math.floor(MX.fill*(R*R-V.n*V.rb*V.rb)/(MX.br*MX.br));return MX.cap};
 const MASS_COLORS=[['RED','ROT','FF3B30'],['BLUE','BLAU','2F80FF'],['GREEN','GRÜN','34C759'],['YELLOW','GELB','FFCC00'],['PURPLE','LILA','AF52DE'],['ORANGE','ORANGE','FF9500']];
+// Drehende Teile reißen Bälle seitlich mit (Anteil fr der Relativgeschwindigkeit entlang der Oberfläche)
+function mitreissen(s,i,enx,eny,svx,svy,fr){const tx=-eny,ty=enx,vt=(s.vx[i]-svx)*tx+(s.vy[i]-svy)*ty;s.vx[i]-=fr*vt*tx;s.vy[i]-=fr*vt*ty}
 class MassSim{
- constructor(n,seed,opt={}){const r=this.r=mulberry(seed);this.n=n;this.t=0;this.variant=opt.variant||MX.variant;this.fav=opt.fav??-1;const C=MX.cap+50;
+ constructor(n,seed,opt={}){const r=this.r=mulberry(seed);this.n=n;this.t=0;this.variant=opt.variant||MX.variant;this.fav=opt.fav??-1;this.cap=massCap(this.variant);const C=MX.cap+50;
   this.px=new Float32Array(C);this.py=new Float32Array(C);this.vx=new Float32Array(C);this.vy=new Float32Array(C);this.team=new Int8Array(C);this.last=new Float32Array(C);this.born=new Float32Array(C);this.alive=new Uint8Array(C);this.m=0;this.free=[];
   this.drops=[];for(let q=0;q<MX.start;q++)for(let k=0;k<n;k++){const a=-Math.PI/2+(k-(n-1)/2)*.35+(r()-.5)*.2;this.add(CX+R*(.3+.25*r())*Math.cos(a),CY+R*(.3+.25*r())*Math.sin(a),(r()-.5)*200,0,k)}
   this.ph=r()*6;this.dir=r()<.5?1:-1;this.cnt=Array(n).fill(MX.start);this.total=n*MX.start;this.ev=[];this.winner=null;this.endT=0;this.over=false;this.result='';this.sub=0;
@@ -22,7 +30,14 @@ class MassSim{
   for(let i=0;i<this.m;i++){if(!this.alive[i])continue;this.vy[i]+=g*dt;this.px[i]+=this.vx[i]*dt;this.py[i]+=this.vy[i]*dt;if(this.py[i]>H+60||this.px[i]<-60||this.px[i]>W+60)this.alive[i]=0}
   for(const q of this.shards){q.vy+=g*.8*dt;q.ox+=q.vx*dt;q.oy+=q.vy*dt;q.rot+=q.vr*dt}}
  add(x,y,vx,vy,tm){const i=this.free.length?this.free.pop():this.m++;this.px[i]=x;this.py[i]=y;this.vx[i]=vx;this.vy[i]=vy;this.team[i]=tm;this.last[i]=this.t;this.born[i]=this.t;this.alive[i]=1;return i}
- arms(t=this.t){const a=this.ph+this.dir*MX.om*(t+t*t/MX.acc),L=R*MX.arm;if(this.variant==='x')return[[a,-L,L],[a+Math.PI/2,-L,L]];if(this.variant==='funnel')return[[a,-L*.55*MXV.funnel.arm,L*.55*MXV.funnel.arm]];return[[a,0,L]]}
+ arms(t=this.t){const a=this.ph+this.dir*MX.om*(t+t*t/MX.acc),L=R*MX.arm;if(this.variant==='x')return[[a,-L,L],[a+Math.PI/2,-L,L]];if(this.variant==='funnel')return[[a,-L*.55*MXV.funnel.arm,L*.55*MXV.funnel.arm]];if(this.variant==='gear'||this.variant==='saw')return[];return[[a,0,L]]}
+ // Drehwinkel des Zahnrads (wie der Stab: wird mit der Zeit schneller)
+ gearRot(t=this.t){return this.ph+this.dir*MX.om*MXV.gear.om*(t+t*t/MX.acc)}
+ // Mittelpunkte der Sägeblätter auf ihrer Kreisbahn
+ saws(t=this.t){const V=MXV.saw,a0=this.ph+this.dir*V.om*(t+t*t/MX.acc),out=[];for(let k=0;k<V.n;k++){const a=a0+k*2*Math.PI/V.n;out.push([CX+V.orbit*Math.cos(a),CY+V.orbit*Math.sin(a),a])}return out}
+ // Treffer teilt den Ball (gleiche Regel wie beim Stab)
+ hitSplit(i,enx,eny,t){const r=this.r,br=MX.br,tm=this.team[i];
+  if(t-this.last[i]>MX.cool&&this.total<this.cap&&r()<MX.p*MXV[this.variant].p*(tm===this.fav?1+MX.fav:1)){this.last[i]=t;const j=this.add(this.px[i]+enx*br,this.py[i]+eny*br,this.vx[i]+(r()-.5)*200,this.vy[i]+(r()-.5)*200,tm);this.last[j]=t;this.cnt[tm]++;this.total++;this.ev.push([t,'split',0,0,tm])}}
  step(){if((this.sub^=1))return;const dt=2*DT,t=this.t+=dt,r=this.r,br=MX.br,gapC=Math.PI/2,om=this.dir*MX.om*(1+2*t/MX.acc),arms=this.arms(t),M=this.m;
   for(let i=0;i<M;i++){if(!this.alive[i])continue;this.vy[i]+=MX.g*dt;let v=Math.hypot(this.vx[i],this.vy[i]);if(v>1300){this.vx[i]*=1300/v;this.vy[i]*=1300/v}
    this.px[i]+=this.vx[i]*dt;this.py[i]+=this.vy[i]*dt;
@@ -36,7 +51,13 @@ class MassSim{
    for(const[a,l1,l2]of arms){const ax=Math.cos(a),ay=Math.sin(a),pr=(this.px[i]-CX)*ax+(this.py[i]-CY)*ay;if(pr<l1||pr>l2)continue;const qx=CX+ax*pr,qy=CY+ay*pr,ex=this.px[i]-qx,ey=this.py[i]-qy,ed=Math.hypot(ex,ey);
     if(ed<br+8&&ed>0){const enx=ex/ed,eny=ey/ed;this.px[i]=qx+enx*(br+8);this.py[i]=qy+eny*(br+8);const svx=-om*(qy-CY),svy=om*(qx-CX),vn=(this.vx[i]-svx)*enx+(this.vy[i]-svy)*eny;
      if(vn<0){this.vx[i]-=1.5*vn*enx;this.vy[i]-=1.5*vn*eny;const tm=this.team[i];
-      if(t-this.last[i]>MX.cool&&this.total<MX.cap&&r()<MX.p*MXV[this.variant].p*(tm===this.fav?1+MX.fav:1)){this.last[i]=t;const j=this.add(this.px[i]+enx*br,this.py[i]+eny*br,this.vx[i]+(r()-.5)*200,this.vy[i]+(r()-.5)*200,tm);this.last[j]=t;this.cnt[tm]++;this.total++;this.ev.push([t,'split',0,0,tm])}}}}}
+      if(t-this.last[i]>MX.cool&&this.total<this.cap&&r()<MX.p*MXV[this.variant].p*(tm===this.fav?1+MX.fav:1)){this.last[i]=t;const j=this.add(this.px[i]+enx*br,this.py[i]+eny*br,this.vx[i]+(r()-.5)*200,this.vy[i]+(r()-.5)*200,tm);this.last[j]=t;this.cnt[tm]++;this.total++;this.ev.push([t,'split',0,0,tm])}}}}
+   if(this.variant==='gear'){const V=MXV.gear,ex=this.px[i]-CX,ey=this.py[i]-CY,ed=Math.hypot(ex,ey)||1e-6,th=Math.atan2(ey,ex)-this.gearRot(t),fr=((th/(2*Math.PI)*V.teeth)%1+1)%1,rr=V.r+(fr<.5?V.h:0);
+    if(ed<rr+br){const enx=ex/ed,eny=ey/ed;this.px[i]=CX+enx*(rr+br);this.py[i]=CY+eny*(rr+br);const wg=om*V.om,svx=-wg*eny*rr,svy=wg*enx*rr,vn=(this.vx[i]-svx)*enx+(this.vy[i]-svy)*eny;
+     if(vn<0){this.vx[i]-=1.5*vn*enx;this.vy[i]-=1.5*vn*eny;mitreissen(this,i,enx,eny,svx,svy,V.fr);this.hitSplit(i,enx,eny,t)}}}
+   else if(this.variant==='saw'){const V=MXV.saw,w=this.dir*V.om*(1+2*t/MX.acc)*V.orbit;for(const[bx,by,a]of this.saws(t)){const ex=this.px[i]-bx,ey=this.py[i]-by,ed=Math.hypot(ex,ey);
+     if(ed<V.rb+br&&ed>0){const enx=ex/ed,eny=ey/ed;this.px[i]=bx+enx*(V.rb+br);this.py[i]=by+eny*(V.rb+br);const ws=this.dir*V.spin*V.rb,svx=-w*Math.sin(a)-ws*eny,svy=w*Math.cos(a)+ws*enx,vn=(this.vx[i]-svx)*enx+(this.vy[i]-svy)*eny;
+      if(vn<0){this.vx[i]-=1.5*vn*enx;this.vy[i]-=1.5*vn*eny;mitreissen(this,i,enx,eny,svx,svy,V.fr);this.hitSplit(i,enx,eny,t)}}}}}
   // Kollisionen über Raster (2 Durchgänge)
   const cell=br*2,G=new Map();
   for(let pass=0;pass<(MX.pass||2);pass++){G.clear();for(let i=0;i<M;i++){if(!this.alive[i])continue;const k=((this.px[i]/cell)|0)*4096+((this.py[i]/cell)|0);let g=G.get(k);if(!g)G.set(k,g=[]);g.push(i)}
@@ -45,7 +66,7 @@ class MassSim{
      const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,ov=(2*br-d)/2;this.px[i]-=nx*ov;this.py[i]-=ny*ov;this.px[j]+=nx*ov;this.py[j]+=ny*ov;
      if(pass===0){const rel=(this.vx[i]-this.vx[j])*nx+(this.vy[i]-this.vy[j])*ny;if(rel>0){const q=(1+MX.eB)/2*rel;this.vx[i]-=q*nx;this.vy[i]-=q*ny;this.vx[j]+=q*nx;this.vy[j]+=q*ny}}}}}}}
   if(this.winner===null){const left=this.cnt.map((c,k)=>c>0?k:-1).filter(k=>k>=0);let w=-1;
-   if(this.total>=MX.cap){const mx=Math.max(...this.cnt);w=this.cnt.indexOf(mx);this.result='overflow'}else if(left.length===1&&this.n>1){w=left[0];this.result='last'}
+   if(this.total>=this.cap){const mx=Math.max(...this.cnt);w=this.cnt.indexOf(mx);this.result='overflow'}else if(left.length===1&&this.n>1){w=left[0];this.result='last'}
    if(w>=0){this.winner=w;this.endT=t;this.over=true;if(this.result==='overflow')this.breakUp(t);this.ev.push([t,'win',CX,CY,w])}}}
 }
 
@@ -61,6 +82,14 @@ function massBg(de,noRing){const c=document.createElement('canvas');c.width=W;c.
  const gh=MX.gap*MXV.arm.gap/2;g.fillStyle='#0A0D1A';g.beginPath();g.moveTo(CX,CY);g.arc(CX,CY,R+30,Math.PI/2-gh,Math.PI/2+gh);g.closePath();g.fill();
  g.strokeStyle='#5B6585';g.lineWidth=6;g.beginPath();g.arc(CX,CY,R+26,Math.PI/2+gh,Math.PI/2-gh+Math.PI*2);g.stroke();}
  const foot=$('f-footer').value||(de?'Welche Farbe gewinnt?':'Which colour wins?');footTxt(g,foot);return c}
+// Zahnrad (Mitte) und Sägeblatt zeichnen
+function drawGear(c,rot){const V=MXV.gear,T=V.teeth;c.beginPath();for(let q=0;q<T;q++){const a0=rot+q*2*Math.PI/T,a1=a0+Math.PI/T,a2=a0+2*Math.PI/T;
+  c.lineTo(CX+(V.r+V.h)*Math.cos(a0),CY+(V.r+V.h)*Math.sin(a0));c.arc(CX,CY,V.r+V.h,a0,a1);c.lineTo(CX+V.r*Math.cos(a1),CY+V.r*Math.sin(a1));c.arc(CX,CY,V.r,a1,a2)}c.closePath();
+ const g=c.createRadialGradient(CX-30,CY-30,10,CX,CY,V.r+V.h);g.addColorStop(0,'#F2F5FF');g.addColorStop(1,'#8C96B4');c.fillStyle=g;c.fill();c.strokeStyle='#4A5270';c.lineWidth=4;c.stroke();
+ c.fillStyle='#2A3148';c.beginPath();c.arc(CX,CY,V.r*.32,0,7);c.fill();c.fillStyle='#DDE3F5';c.beginPath();c.arc(CX,CY,V.r*.14,0,7);c.fill()}
+function drawSaw(c,x,y,spin){const V=MXV.saw,n=16,r0=V.rb-4,r1=V.rb+6;c.beginPath();for(let q=0;q<n;q++){const a=spin+q*2*Math.PI/n;c.lineTo(x+r0*Math.cos(a),y+r0*Math.sin(a));c.lineTo(x+r1*Math.cos(a+.18),y+r1*Math.sin(a+.18))}c.closePath();
+ const g=c.createRadialGradient(x-12,y-12,4,x,y,r1);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,'#9AA3BD');c.fillStyle=g;c.fill();c.strokeStyle='#4A5270';c.lineWidth=3;c.stroke();
+ c.fillStyle='#FF3B30';c.beginPath();c.arc(x,y,V.rb*.3,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x,y,V.rb*.1,0,7);c.fill()}
 function frameMass(st,sound){const s=st.sim;stepSim(st);let sp=0;
  while(st.evp<s.ev.length){const [et,ty,x,y,b]=s.ev[st.evp++];if(ty==='split'){if(sound&&sp++<2)snd(SND.dup)}else if(ty==='drain'){sound&&MUS.hit()}else if(ty==='break'){sound&&SND.crash()}else if(ty==='death'){sound&&SND.death()}else if(ty==='win'){sound&&SND.win()}}
  const c=cx,t=s.t,br=MX.br,bk=s.broken,ft=bk?s.ft:0;c.drawImage(bk?st.bg2:st.bg,0,0);
@@ -72,16 +101,17 @@ function frameMass(st,sound){const s=st.sim;stepSim(st);let sp=0;
  s.drops=s.drops.filter(d=>t-d[5]<2);
  // Stäbe
  c.lineCap='round';for(const[a,l1,l2]of s.arms()){c.strokeStyle='#DDE3F5';c.lineWidth=16;c.beginPath();c.moveTo(CX+Math.cos(a)*l1,CY+Math.sin(a)*l1);c.lineTo(CX+Math.cos(a)*l2,CY+Math.sin(a)*l2);c.stroke()}
- c.fillStyle='#fff';c.beginPath();c.arc(CX,CY,14,0,7);c.fill();
+ if(s.variant==='gear')drawGear(c,s.gearRot(t));else if(s.variant==='saw')for(const[bx,by]of s.saws(t))drawSaw(c,bx,by,t*14*s.dir);
+ else{c.fillStyle='#fff';c.beginPath();c.arc(CX,CY,14,0,7);c.fill()}
  // Ring-Splitter
  if(bk)for(const q of s.shards){const px=CX+(R+13)*Math.cos(q.m),py=CY+(R+13)*Math.sin(q.m);c.save();c.translate(px+q.ox,py+q.oy);c.rotate(q.rot);c.translate(-px,-py);c.lineCap='butt';
   c.strokeStyle='#2A3148';c.lineWidth=26;c.beginPath();c.arc(CX,CY,R+13,q.s0,q.s1);c.stroke();c.strokeStyle='#5B6585';c.lineWidth=6;c.beginPath();c.arc(CX,CY,R+26,q.s0,q.s1);c.stroke();c.restore()}
  c.restore();
  if(bk&&ft<.35){c.fillStyle=`rgba(255,255,255,${.55*(1-ft/.35)})`;c.fillRect(0,0,W,H)}
  // Zähler + Leiste
- const fill=Math.min(1,s.total/MX.cap),ov=st.endFrame!==null&&s.result==='overflow';
- c.fillStyle='rgba(255,255,255,.1)';c.fillRect(120,1440,840,30);let x0=120;for(let k=0;k<s.n;k++){const w=840*s.cnt[k]/MX.cap;c.fillStyle=rgba(st.scol[k]);c.fillRect(x0,1440,w,30);x0+=w}
- txt(c,`${s.total.toLocaleString('de-DE')} / ${MX.cap.toLocaleString('de-DE')}`,W/2,1530,56,'#fff','center',900,1,6);
+ const fill=Math.min(1,s.total/s.cap),ov=st.endFrame!==null&&s.result==='overflow';
+ c.fillStyle='rgba(255,255,255,.1)';c.fillRect(120,1440,840,30);let x0=120;for(let k=0;k<s.n;k++){const w=840*s.cnt[k]/s.cap;c.fillStyle=rgba(st.scol[k]);c.fillRect(x0,1440,w,30);x0+=w}
+ txt(c,`${s.total.toLocaleString('de-DE')} / ${s.cap.toLocaleString('de-DE')}`,W/2,1530,56,'#fff','center',900,1,6);
  const ord=[...Array(s.n).keys()].sort((a,b)=>s.cnt[b]-s.cnt[a]),cw=W/Math.min(s.n,3);
  ord.forEach((k,idx)=>{const col=idx%3,row=(idx/3)|0,x=cw*col+cw/2,y=1610+row*70;c.fillStyle=rgba(st.scol[k]);c.beginPath();c.arc(x-90,y-14,18,0,7);c.fill();txt(c,String(s.cnt[k]),x+10,y,48,s.cnt[k]?'#fff':'rgba(255,255,255,.35)','center',900,1,5)});
  if(st.endFrame!==null){const k=ease((st.frame-outroStart(st))/(.5*FPS));if(ov){if(!bk){c.save();c.globalAlpha=k*(.75+.25*Math.sin(t*18));c.strokeStyle='#FF3B30';c.lineWidth=14;c.beginPath();c.arc(CX,CY,R+26,0,7);c.stroke();c.restore()}txt(c,'OVERFLOW!',W/2,CY-R*.3,120,'#FF3B30','center',900,k,14)}

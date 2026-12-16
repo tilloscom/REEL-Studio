@@ -15,7 +15,7 @@ function parsePlan(txt){const a=txt.indexOf('['),b=txt.lastIndexOf(']');if(a<0||
   o.key=k;return o})}
 function descr(o){const g=GNAME[o.game]||(GAMES[o.game]&&GAMES[o.game].tab)||o.game;let d=g;
  if(isArena(o.game))d+=' · '+o.teams.map(c=>F[c][1]).join(', ')+(o.winner&&F[o.winner]?' · Sieger '+F[o.winner][1]:'');
- if(o.game==='mass')d+=' · '+(o.colors||4)+' Farben · '+(o.container==='x'?'Kreuz':'Stab')+(o.winnerColor?' · Sieger '+o.winnerColor:'');
+ if(o.game==='mass')d+=' · '+(o.colors||4)+' Farben · '+({x:'Kreuz',gear:'Zahnrad',saw:'Sägeblätter'}[o.container]||'Stab')+(o.winnerColor?' · Sieger '+o.winnerColor:'');
  if(o.game==='guess')d+=' · '+GCAT[o.category][0]+(o.category==='flag'?': '+F[String(o.flag).toLowerCase()][1]:o.answer?': '+o.answer:'');
  if(o.game==='escape'&&+o.rings>5)d+=' · '+o.rings+' Mega-Ringe'+(o.gold?' · Gold-Finale':'');
  if(o.long)d+=' · TikTok-Länge';const mu=o.music==='melody'?'Melodie '+(SONGS[o.song]?SONGS[o.song][0].split(' (')[0]:''):o.music==='beat'?'Beat '+(STYLES[o.style]||'').split(' (')[0]:'';if(mu&&!o.sound)d+=' · '+mu;return d}
@@ -52,7 +52,7 @@ function applyItem(o){const lang=o.lang==='de'?'de':'en';fw.lang=lang;gs.lang=la
  $('f-title').value=o.game==='guess'?'':(o.title||'');$('f-footer').value=o.footer||'';$('f-cta').value=o.cta||'';
  if(isArena(o.game)){fw.sel=o.teams.slice(0,8);fw.winner=o.winner&&fw.sel.includes(String(o.winner).toLowerCase())?String(o.winner).toLowerCase():''}
  if(o.game==='escape'){eso.rings=[5,50,100,300].includes(+o.rings)?+o.rings:5;eso.flash=o.flash!==false;eso.gold=!!o.gold;escOpts()}
- if(o.game==='mass'){ms.n=clamp(+o.colors||4,2,6);$('x-n').value=String(ms.n);ms.variant=o.container==='x'?'x':'arm';$('x-var').value=ms.variant;const wi=MASS_COLORS.slice(0,ms.n).findIndex(c=>c[0].toLowerCase()===String(o.winnerColor||'').toLowerCase());ms.winner=wi>=0?String(wi):'';massOpts();$('x-win').value=ms.winner}
+ if(o.game==='mass'){ms.n=clamp(+o.colors||4,2,6);$('x-n').value=String(ms.n);ms.variant=['x','gear','saw'].includes(o.container)?o.container:'arm';$('x-var').value=ms.variant;const wi=MASS_COLORS.slice(0,ms.n).findIndex(c=>c[0].toLowerCase()===String(o.winnerColor||'').toLowerCase());ms.winner=wi>=0?String(wi):'';massOpts();$('x-win').value=ms.winner}
  if(o.game==='guess'){$('g-title').value=o.title||'';gs.cat=o.category;$('g-cat').value=gs.cat;const fl=gs.cat==='flag';$('g-flagrow').hidden=!fl;$('g-drop').hidden=fl;
   const cu=clamp(+o.cuts||14,6,14);$('g-cuts').value=String(cu);pauseOpts();if(o.pause!==undefined){const pv=+o.pause;$('g-pause').value=pv>=3&&pv<cu?String(pv):'0'}
   if(fl)setFlag(String(o.flag).toLowerCase());else{gs.flag=null;gs.base=o._base||null;gs.lv={};$('g-answer').value=o.answer||''}gtPh()}
