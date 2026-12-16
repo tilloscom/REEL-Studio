@@ -19,8 +19,8 @@ const GAMES={
   hint:'Bälle fallen in einen Behälter mit Loch unten. Treffer vom rotierenden Stab teilen Bälle (nicht jeder Treffer, kleine Länder öfter). Läuft der Behälter über, gewinnt das Land mit den meisten Bällen. Wer vorher komplett rausfällt, ist raus. Ca. 25–45 s.'},
  flag:{tab:'Flag Wars',title:'FLAG WARS',sub:['Last flag with strings wins','Letzte Flagge mit Fäden gewinnt'],win:['WINS!','GEWINNT!'],arena:true,
   hint:'Jeder Wandkontakt gibt neue Fäden, jeder berührte Faden reißt. Wer 0 Fäden hat, hat nur einen Wimpernschlag Zeit, die Wand zu erreichen. Letzte Flagge gewinnt. Ca. 25–55 s.'},
- escape:{tab:'Escape',title:'ESCAPE THE RINGS',sub:['First flag out wins','Wer zuerst draußen ist, gewinnt'],win:['ESCAPED!','IST RAUS!'],arena:false,
-  hint:'Alle starten in der Mitte, umgeben von fünf rotierenden Ringen mit je einer Lücke. Wer zuerst durch alle Ringe kommt, gewinnt. Ca. 20–50 s.'},
+ escape:{tab:'Escape',title:'ESCAPE THE RINGS',sub:['First flag out wins','Wer zuerst draußen ist, gewinnt'],subMega:['Most rings broken wins','Wer die meisten Ringe bricht, gewinnt'],winMega:['WINS!','GEWINNT!'],win:['ESCAPED!','IST RAUS!'],arena:false,
+  hint:'Alle starten in der Mitte, umgeben von fünf rotierenden Ringen mit je einer Lücke. Wer zuerst durch alle Ringe kommt, gewinnt. Ca. 20–50 s. Mega-Ringe (50/100/300): Trifft ein Ball die Lücke des innersten Rings, bricht er für alle, oft mehrere auf einmal. Wer die meisten Ringe bricht, gewinnt.'},
  race:{tab:'Murmel-Rennen',title:'MARBLE RACE',sub:['First to the finish wins','Wer zuerst im Ziel ist, gewinnt'],win:['WINS!','GEWINNT!'],arena:false,
   hint:'Flaggen-Murmeln fallen durch Pins, Rampen, Trichter, Drehbalken und Bumper. Die Kamera folgt dem Führenden. Erster im Ziel gewinnt. Ca. 30–50 s.'},
  grow:{tab:'Wachsen',title:'GROW WARS',sub:['Every wall hit makes you bigger','Jeder Wandtreffer macht dich größer'],win:['WINS!','GEWINNT!'],arena:true,
@@ -34,7 +34,8 @@ const WORD={flag:{en:'flag',EN:'FLAG',foot:['Drop your country below!','Schreib 
  team:{en:'team',EN:'TEAM',foot:['Drop your team below!','Schreib dein Team in die Kommentare!'],sub:'Letztes Team mit Fäden gewinnt'}};
 function defaults(game){const de=fw.lang==='de',g=GAMES[game],w=WORD[selKind()];let sub=g.sub[de?1:0];
  if(!de)sub=sub.replace('flag',w.en);else if(game==='flag')sub=w.sub;
- return{title:g.title.replace('FLAG',w.EN),sub,foot:w.foot[de?1:0]}}
+ let title=g.title.replace('FLAG',w.EN);if(game==='escape'&&eso.rings>5){sub=g.subMega[de?1:0];title=`${eso.rings} ${de?'RINGE':'RINGS'}`}
+ return{title,sub,foot:w.foot[de?1:0]}}
 // Text unten: bei Bedarf auf zwei Zeilen umbrechen („/“ = eigener Umbruch), notfalls kleiner
 function footTxt(g,s){s=(s||'').trim();if(!s)return;const maxW=W-100;let size=48,lines;
  const w=(t,z)=>{g.font=`800 ${z}px ${FONT}`;return g.measureText(t).width};
@@ -62,7 +63,7 @@ function scoreboard(c,st,rows,top){// rows: [{i,label,val,col,dim}]
   drawR(c,st.sprS[r.i],bx,by,24,a);txt(c,r.label,bx+42,by+fs*.35,fit(c,r.label,fs,300),'#fff','left',800,a);txt(c,r.val,bx+405,by+fs*.35,fs,r.col||'#fff','center',800,a)})}
 // Siegerfarbe, bei dunklen Farben aufgehellt, damit sie auf dem dunklen Hintergrund lesbar bleibt
 function winCol(st){const sc=st.scol&&st.scol[st.sim.winner];if(!sc)return'#FFD54A';let[r,g,b]=sc;for(let i=0;i<12&&(.2126*r+.7152*g+.0722*b)/255<.5;i++){r+=(255-r)*.18;g+=(255-g)*.18;b+=(255-b)*.18}return`rgb(${r|0},${g|0},${b|0})`}
-function winText(c,st,k,y=CY+175,extra=''){const g=GAMES[st.game],nm=st.names[st.sim.winner].toUpperCase(),w=nm+' '+g.win[st.de?1:0];
+function winText(c,st,k,y=CY+175,extra=''){const g=GAMES[st.game],nm=st.names[st.sim.winner].toUpperCase(),w=nm+' '+((st.sim.mega&&g.winMega)||g.win)[st.de?1:0];
  c.save();c.translate(CX,y);const sc=.6+.4*k;c.scale(sc,sc);const fs=w.length<16?86:w.length<22?66:54;c.font=`800 ${fs}px ${FONT}`;const tw=Math.min(W-60,c.measureText(w).width+70),bh=extra?fs+100:fs+44;
  c.fillStyle=`rgba(8,10,18,${.78*k})`;c.beginPath();c.roundRect(-tw/2,-fs*.82-12,tw,bh,26);c.fill();txt(c,w,3,3,fs,'rgba(0,0,0,.5)','center',800,k);txt(c,w,0,0,fs,winCol(st),'center',800,k);
  if(extra)txt(c,extra,0,64,40,'#fff','center',600,k*.9);c.restore()}

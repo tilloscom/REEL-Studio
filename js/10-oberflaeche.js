@@ -86,11 +86,15 @@ const TABS=['mass','flag','territory','escape','race','grow','dup','overflow','s
 $('tabs').innerHTML=TABS.map(k=>`<button role="tab" id="tab-${k}" data-m="${k}" aria-selected="false">${k==='guess'?'Guess the …':k==='plan'?'Wochenplan':GAMES[k].tab}</button>`).join('');
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)setMode(b.dataset.m)};
 function showPlan(){PLAN.view=true;TABS.forEach(k=>$('tab-'+k).setAttribute('aria-selected',k==='plan'));$('p-flag').hidden=true;$('p-guess').hidden=true;$('p-plan').hidden=false;$('b-dl').hidden=true}
-function setMode(m,keepPlan){if(m==='plan'){showPlan();renderPlan();return}if(!keepPlan){PLAN.view=false;$('p-plan').hidden=true}if(!TABS.includes(m))m='flag';mode=m;TABS.forEach(k=>$('tab-'+k).setAttribute('aria-selected',k===m));$('p-flag').hidden=m==='guess';$('mass-opts').hidden=m!=='mass';$('pick').hidden=m==='mass';$('f-sel').hidden=m==='mass';$('win-wrap').hidden=m==='mass';
+function setMode(m,keepPlan){if(m==='plan'){showPlan();renderPlan();return}if(!keepPlan){PLAN.view=false;$('p-plan').hidden=true}if(!TABS.includes(m))m='flag';mode=m;TABS.forEach(k=>$('tab-'+k).setAttribute('aria-selected',k===m));$('p-flag').hidden=m==='guess';$('mass-opts').hidden=m!=='mass';$('esc-opts').hidden=m!=='escape';$('pick').hidden=m==='mass';$('f-sel').hidden=m==='mass';$('win-wrap').hidden=m==='mass';
  if(m==='mass'){$('a-head').textContent=GAMES.mass.tab;$('a-hint').textContent=GAMES.mass.hint;$('f-title').placeholder='OVERFLOW?';$('f-footer').placeholder=fw.lang==='de'?'Welche Farbe gewinnt?':'Which colour wins?'}$('p-guess').hidden=m!=='guess';$('b-dl').hidden=true;prog(0);
  if(isArena(m)){$('a-head').textContent=GAMES[m].tab;$('a-hint').textContent=GAMES[m].hint;const d=defaults(m);$('f-title').placeholder=d.title;$('f-footer').placeholder=d.foot}
  if(!keepPlan)status(m==='mass'?'Farben und Behälter wählen, dann „Video erstellen“.':isArena(m)?'Länder wählen, dann „Video erstellen“.':(gs.base?'Bereit.':'Foto auswählen, dann „Video erstellen“.'));save();idle();if(keepPlan)showPlan()}
 function massOpts(){const w=$('x-win'),v=ms.winner;w.innerHTML='';w.add(new Option('Zufall',''));MASS_COLORS.slice(0,ms.n).forEach((c,i)=>w.add(new Option(c[1][0]+c[1].slice(1).toLowerCase(),String(i))));if(+v<ms.n)w.value=v;else{ms.winner='';w.value=''}}
+// Escape: Ringanzahl, Aufblitzen, Gold-Finale
+function escOpts(){$('e-rings').value=String(eso.rings);$('e-flash').checked=eso.flash;$('e-gold').checked=eso.gold;$('e-flash-w').hidden=$('e-gold-w').hidden=eso.rings<=5;
+ if(mode==='escape'){const d=defaults('escape');$('f-title').placeholder=d.title}}
+$('e-rings').onchange=e=>{eso.rings=+e.target.value;escOpts();idle()};$('e-flash').onchange=e=>{eso.flash=e.target.checked};$('e-gold').onchange=e=>{eso.gold=e.target.checked;idle()};escOpts();
 $('x-n').onchange=e=>{ms.n=+e.target.value;massOpts();idle()};$('x-var').onchange=e=>{ms.variant=e.target.value;idle()};$('x-win').onchange=e=>{ms.winner=e.target.value};massOpts();
 
 // ZIP ohne Kompression (Videos sind schon komprimiert): eine Datei, eine Speicher-Abfrage

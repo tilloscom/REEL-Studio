@@ -4,7 +4,7 @@
 const SIMS={mass:MassSim,territory:TerritorySim,square:SquareSim,overflow:OverflowSim,flag:FlagSim,escape:EscapeSim,race:RaceSim,grow:GrowSim,dup:DupSim};
 // TikTok-Länge: Spiele dauern mind. ~58 s (+ Outro = über 60 s)
 const LONG={flag:[T,{accel:120}],escape:[ES,{gap:.12,gapN:.16,speed:320}],race:[RC,{sections:20}],
- grow:[GR,{wall:1.05,eat:1.2}],dup:[DP,{limit:62,stop:66,peace:12}],overflow:[OV,{cap:480,p:.36}],square:[SQ,{acc:28,speed:250,vmax:330,extra:4}],territory:[TR,{time:62}],mass:[MX,{acc:95,p:.37}],massx:[MXV.x,{p:.11}]};
+ grow:[GR,{wall:1.05,eat:1.2}],dup:[DP,{limit:62,stop:66,peace:12}],overflow:[OV,{cap:480,p:.36}],square:[SQ,{acc:28,speed:250,vmax:330,extra:4}],territory:[TR,{time:62}],mass:[MX,{acc:95,p:.37}],massx:[MXV.x,{p:.11}],escmega:[EM,{T:48,nf2:.875}]};
 const LONG_BASE={};for(const[g,[o,v]]of Object.entries(LONG)){LONG_BASE[g]={};for(const k of Object.keys(v))LONG_BASE[g][k]=Array.isArray(o[k])?o[k].slice():o[k]}
 let longMode=false;
 function setLong(on){longMode=on;for(const[g,[o,v]]of Object.entries(LONG))Object.assign(o,on?v:LONG_BASE[g])}
