@@ -66,12 +66,14 @@ function styleArena(g,x=CX,y=CY,r=R){const T=THEME;g.save();
  const fl=g.createRadialGradient(x,y-r*.35,r*.1,x,y,r);fl.addColorStop(0,T.floor0);fl.addColorStop(1,T.floor1);g.fillStyle=fl;g.beginPath();g.arc(x,y,r,0,7);g.fill();
  if(T.dark){g.shadowColor=rgba(hex(T.rim.slice(1)),.45);g.shadowBlur=22}g.strokeStyle=T.rim;g.lineWidth=4;g.beginPath();g.arc(x,y,r+1,0,7);g.stroke();g.shadowBlur=0;
  g.strokeStyle=rgba(hex(T.rim.slice(1)),.12);g.lineWidth=10;g.beginPath();g.arc(x,y,r+12,0,7);g.stroke();g.restore()}
+// Nur der Boden (ohne Kante) für Spiele, die ihren Behälter selbst zeichnen (Escape-Ringe, Overflow-Ring mit Lücke)
+function styleFloor(g,x=CX,y=CY,r=R){const T=THEME,fl=g.createRadialGradient(x,y-r*.35,r*.1,x,y,r);fl.addColorStop(0,T.floor0);fl.addColorStop(1,T.floor1);g.fillStyle=fl;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 // Titel-Block: großes Wort (Theme-Schrift, Schatten) + kleine gesperrte Zeile mit einem Akzentwort
 function styleTitle(g,title,sub,acc,y=250){const T=THEME,fs=fitF(g,title,title.length>12?T.headSize*.85:T.headSize,W-110,T.head,800);headText(g,title,W/2,y,fs);
  spacedLine(g,sub,W/2,y+58,30,T.dim,acc,T.acc,1,W-120,T.num)}
 // Kompletter Hintergrund für Arena-Spiele
 function styleBg(game,duel){useTheme(game);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),tx=texts(game),gm=GAMES[game];
- styleBase(g);if(gm.arena)styleArena(g);if(game!=='race')styleTitle(g,tx.title,tx.sub,(gm.acc||[]).find(w=>tx.sub.toUpperCase().includes(w.toUpperCase()))||'',duel?172:250);return c}
+ styleBase(g);if(gm.arena)styleArena(g);else if(gm.floor)styleFloor(g);if(game!=='race')styleTitle(g,tx.title,tx.sub,(gm.acc||[]).find(w=>tx.sub.toUpperCase().includes(w.toUpperCase()))||'',duel?172:250);return c}
 
 // ============================================================ Basis: Ball mit Material
 // Fahne/Muster, Glanzpunkt, Innenschatten, feine helle Kante, weicher Schlagschatten
