@@ -32,7 +32,7 @@ function useTheme(game){THEME=themeOf(game);return THEME}
 const THEME_FONTS=['800 100px "Barlow Condensed"','700 100px "Barlow Condensed"','700 40px "JetBrains Mono"','600 40px "JetBrains Mono"',
  '800 100px Unbounded','600 40px Unbounded','800 100px "Bricolage Grotesque"','600 40px "Bricolage Grotesque"'];
 // Spiele, die schon im neuen Look gezeichnet werden (wird Spiel für Spiel erweitert)
-const STYLED=new Set(['flag','mass','guess','cups']);
+const STYLED=new Set(['flag','mass','guess','cups','territory','escape','race','grow','dup','overflow','square']);
 const isStyled=g=>STYLED.has(g);
 
 // ============================================================ Basis: Schrift
@@ -71,7 +71,7 @@ function styleTitle(g,title,sub,acc,y=250){const T=THEME,fs=fitF(g,title,title.l
  spacedLine(g,sub,W/2,y+58,30,T.dim,acc,T.acc,1,W-120,T.num)}
 // Kompletter Hintergrund für Arena-Spiele
 function styleBg(game,duel){useTheme(game);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),tx=texts(game),gm=GAMES[game];
- styleBase(g);styleArena(g);styleTitle(g,tx.title,tx.sub,(gm.acc||['',''])[tx.de?1:0],duel?172:250);return c}
+ styleBase(g);if(gm.arena)styleArena(g);if(game!=='race')styleTitle(g,tx.title,tx.sub,(gm.acc||[]).find(w=>tx.sub.toUpperCase().includes(w.toUpperCase()))||'',duel?172:250);return c}
 
 // ============================================================ Basis: Ball mit Material
 // Fahne/Muster, Glanzpunkt, Innenschatten, feine helle Kante, weicher Schlagschatten
@@ -86,21 +86,26 @@ function shadeBall(g,x,y,r,edge=true){let gr=g.createRadialGradient(x,y,r*.55,x,
 
 // ============================================================ Basis: HUD-Bausteine
 // Anzeigetafel unter der Arena (3+ Teilnehmer): Spalten mit Farbmarke, Ball, Name, Wert
-function styleBoard(c,st,rows,top=CY+R+44,bottom=1562){const T=THEME,n=rows.length,cols=n<=8?2:3,nr=Math.ceil(n/cols),rh=Math.min(66,(bottom-top)/nr),cw=(W-120)/cols,fs=Math.min(42,rh*.7);
+function styleBoard(c,st,rows,top=CY+R+44,bottom=1562){const T=THEME,n=rows.length;let cols=2;while(cols<4&&Math.ceil(n/cols)*40>bottom-top)cols++;const nr=Math.ceil(n/cols),rh=Math.min(66,(bottom-top)/nr),cw=(W-120)/cols,fs=Math.min(42,rh*.7);
  rows.forEach((r,idx)=>{const col=idx%cols,row=Math.floor(idx/cols),x=60+col*cw,y=top+row*rh,a=r.dim?.35:1,mid=y+rh/2;
   c.save();c.globalAlpha=a;c.fillStyle=r.col||T.ink;c.fillRect(x,mid-rh*.32,5,rh*.64);c.restore();
   drawR(c,st.sprS[r.i],x+34,mid,rh*.32,a);
-  const nm=r.label.toUpperCase(),vw=cols===3?70:96;textF(c,nm,x+64,mid+fs*.36,fitF(c,nm,fs,cw-64-vw-16,T.head,700),T.ink,T.head,700,'left',a);
+  const nm=r.label.toUpperCase(),vw=cols>=3?70:96;textF(c,nm,x+64,mid+fs*.36,fitF(c,nm,fs,cw-64-vw-16,T.head,700),T.ink,T.head,700,'left',a);
   textF(c,r.val,x+cw-14,mid+fs*.34,fs*.82,r.dim?T.dim:(r.col||T.ink),T.num,700,'right',a)})}
 // Duell-HUD (2 Teilnehmer): zwei Karten mit Ball, Name und Wert, VS in der Mitte, darunter Kräfte-Leiste mit Mittelmarke
-function styleDuel(c,st,vals,unit,y=268){const T=THEME,cw=430,ch=118,xs=[54,W-54-cw],tot=Math.max(1,vals[0]+vals[1]);
- for(let k=0;k<2;k++){const x=xs[k],col=rgba(st.scol[k]),left=k===0;c.save();c.fillStyle=T.panel;c.strokeStyle=rgba(st.scol[k],.85);c.lineWidth=3;c.beginPath();c.roundRect(x,y,cw,ch,14);c.fill();c.stroke();
+function styleDuel(c,st,vals,unit,y=268){styleCards(c,st,vals.map(v=>`${v} ${unit}`),vals,y)}
+function styleCards(c,st,labels,nums,y=268,dims=[0,0]){const T=THEME,cw=430,ch=118,xs=[54,W-54-cw],tot=nums?Math.max(0,nums[0])+Math.max(0,nums[1]):0;
+ for(let k=0;k<2;k++){const x=xs[k],col=rgba(st.scol[k]),left=k===0,a=dims[k]?.45:1;c.save();c.globalAlpha=a;c.fillStyle=T.panel;c.strokeStyle=rgba(st.scol[k],.85);c.lineWidth=3;c.beginPath();c.roundRect(x,y,cw,ch,14);c.fill();c.stroke();
   c.fillStyle=col;c.fillRect(left?x:x+cw-8,y+14,8,ch-28);c.restore();
-  const bx=left?x+70:x+cw-70;drawR(c,st.sprS[k],bx,y+ch/2,40);const nm=st.names[k].toUpperCase(),tx=left?x+128:x+cw-128,al=left?'left':'right';
-  textF(c,nm,tx,y+56,fitF(c,nm,50,cw-150,T.head,800),T.ink,T.head,800,al);textF(c,`${vals[k]} ${unit}`,tx,y+96,28,col,T.num,700,al)}
+  const bx=left?x+70:x+cw-70;drawR(c,st.sprS[k],bx,y+ch/2,40,a);const nm=st.names[k].toUpperCase(),tx=left?x+128:x+cw-128,al=left?'left':'right';
+  textF(c,nm,tx,y+56,fitF(c,nm,50,cw-150,T.head,800),T.ink,T.head,800,al,a);if(labels[k])textF(c,labels[k],tx,y+96,fitF(c,labels[k],28,cw-150,T.num,700),col,T.num,700,al,a)}
  c.save();c.fillStyle=T.dark?'#0B0D12':'#F4F2EE';c.strokeStyle=T.rim;c.lineWidth=3;c.beginPath();c.arc(W/2,y+ch/2,40,0,7);c.fill();c.stroke();c.restore();textF(c,'VS',W/2,y+ch/2+11,30,T.ink,T.num,700);
- const bx=54,bw=W-108,by=y+ch+22,f=vals[0]/tot;c.fillStyle=rgba(st.scol[0]);c.fillRect(bx,by,bw*f,12);c.fillStyle=rgba(st.scol[1]);c.fillRect(bx+bw*f,by,bw*(1-f),12);
- c.fillStyle=T.ink;c.fillRect(W/2-2,by-6,4,24)}
+ if(tot>0&&!st.noBar){const bx=54,bw=W-108,by=y+ch+22,f=Math.max(0,nums[0])/tot;c.fillStyle=rgba(st.scol[0]);c.fillRect(bx,by,bw*f,12);c.fillStyle=rgba(st.scol[1]);c.fillRect(bx+bw*f,by,bw*(1-f),12);
+  c.fillStyle=T.ink;c.fillRect(W/2-2,by-6,4,24)}}
+// Anzeige aus den Tafel-Zeilen eines Spiels: bei 2 Teilnehmern Duell-Karten oben, sonst Tafel unter dem Spielfeld
+function styleRows(c,st,rows,top){useTheme(st.game);if(st.n===2&&!st.noDuel){const r=[0,1].map(k=>rows.find(q=>q.i===k)||{val:''});
+  styleCards(c,st,r.map(q=>q.val),r.map(q=>parseFloat(q.val)||0),268,r.map(q=>q.dim?1:0));return}
+ styleBoard(c,st,rows,top-40,1566)}
 // Frage-Pille (Text unten), oberhalb der App-Oberfläche; „/“ = zweite Zeile
 function stylePill(c,s,y,alpha=1,col=THEME.ink,border=null,fill=null){const T=THEME;border=border||rgba(hex(T.ink.slice(1)),.45);fill=fill||T.panel;s=(s||'').trim();if(!s||alpha<=0)return;
  let lines=s.includes('/')?s.split('/').map(x=>x.trim()).filter(Boolean).slice(0,2):[s];let fs=T.id==='overflow'?34:42;const maxW=W-200,wt=T.id==='overflow'?600:700,mw=z=>Math.max(...lines.map(l=>{c.font=`${wt} ${z}px ${T.head}`;return c.measureText(l.toUpperCase()).width}));

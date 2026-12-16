@@ -51,20 +51,21 @@ function frameOverflow(st,sound){const s=st.sim;stepSim(st);
  const c=cx,t=s.t,br=OV.br;c.drawImage(st.bg,0,0);
  // Füllstand-Anzeige
  const fill=Math.min(1,s.total/OV.cap),ov=st.endFrame!==null&&s.result==='overflow';
- c.fillStyle='rgba(255,255,255,.08)';c.fillRect(140,330,800,26);c.fillStyle=fill>.85?'#FF4B2B':fill>.6?'#FFB020':'#3DDC84';c.fillRect(140,330,800*fill,26);
- txt(c,`${s.total} / ${OV.cap}`,W/2,410,48,'#fff','center',800,.95);
+ // Füllstand-Leiste (bei 2 Ländern stehen dort die Duell-Karten, dann nur die Zahl)
+ if(s.n>2){c.fillStyle='rgba(236,231,220,.1)';c.beginPath();c.roundRect(240,392,600,12,6);c.fill();if(fill>0){c.fillStyle=fill>.85?THEME.danger:THEME.acc;c.beginPath();c.roundRect(240,392,Math.max(12,600*fill),12,6);c.fill()}}
+ spacedLine(c,`${s.total} / ${OV.cap}`,W/2,452,30,THEME.ink);
  // Behälter
- const gc=Math.PI/2,gh=OV.gap/2;c.lineCap='round';c.strokeStyle=ov?`rgba(255,75,43,${.6+.4*Math.sin(t*20)})`:'rgba(255,255,255,.9)';c.lineWidth=10;
- c.beginPath();c.arc(CX,CY,R+5,gc+gh,gc-gh+Math.PI*2);c.stroke();
+ const gc=Math.PI/2,gh=OV.gap/2;c.lineCap='round';c.save();c.shadowColor='rgba(230,223,208,.45)';c.shadowBlur=ov?0:20;c.strokeStyle=ov?`rgba(255,90,78,${.6+.4*Math.sin(t*20)})`:THEME.rim;c.lineWidth=10;
+ c.beginPath();c.arc(CX,CY,R+5,gc+gh,gc-gh+Math.PI*2);c.stroke();c.restore();
  // Bälle
  for(let i=0;i<s.px.length;i++){const tm=s.team[i];if(!s.alive[i]&&s.outT[i]<0)continue;if(s.py[i]>H+40)continue;
   const g=Math.min(1,.4+(t-s.born[i])/.15);drawR(c,st.spr[tm],s.px[i],s.py[i],br*g,s.alive[i]?1:.75)}
  // Stab
- const a=s.armAngle(),L=R*OV.arm;c.strokeStyle='#FFD23F';c.lineWidth=14;c.beginPath();c.moveTo(CX,CY);c.lineTo(CX+Math.cos(a)*L,CY+Math.sin(a)*L);c.stroke();
- c.fillStyle='#fff';c.beginPath();c.arc(CX,CY,12,0,7);c.fill();
+ const a=s.armAngle(),L=R*OV.arm;c.lineCap='round';for(const[w,col]of[[19,'#2A2F3A'],[12,'#D8D2C6'],[3,'rgba(255,255,255,.75)']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(CX,CY);c.lineTo(CX+Math.cos(a)*L,CY+Math.sin(a)*L);c.stroke()}
+ {const hg=c.createRadialGradient(CX-5,CY-5,2,CX,CY,18);hg.addColorStop(0,'#FFFFFF');hg.addColorStop(1,'#8D929E');c.fillStyle=hg;c.beginPath();c.arc(CX,CY,18,0,7);c.fill();c.fillStyle=THEME.acc;c.beginPath();c.arc(CX,CY,6,0,7);c.fill()}
  drawParts(st,c);
  const cnt=s.cnt.slice();
  scoreboard(c,st,[...Array(s.n).keys()].sort((x,y)=>cnt[y]-cnt[x]).map(i=>({i,label:st.names[i],val:cnt[i]>0?String(cnt[i]):'OUT',col:cnt[i]>0?rgba(st.scol[i]):'#fff',dim:cnt[i]===0})),CY+R+90);
- if(st.endFrame!==null){const k=ease((st.frame-outroStart(st))/(.6*FPS));if(ov)txt(c,'OVERFLOW!',W/2,CY-R*.35,96,'#FF4B2B','center',800,k,12);
+ if(st.endFrame!==null){const k=ease((st.frame-outroStart(st))/(.6*FPS));if(ov)headText(c,'OVERFLOW!',W/2,CY-R*.35,110,THEME.danger,k);
   winText(c,st,ease((st.frame-outroStart(st)-.4*FPS)/(.6*FPS)),CY+60,`${cnt[s.winner]} ${st.de?'Bälle':'balls'}`)}
  st.frame++;return st.endFrame!==null&&st.frame>=st.endFrame}

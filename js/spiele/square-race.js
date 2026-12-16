@@ -62,16 +62,17 @@ class SquareSim{
 function squareSprite(code,S){const pad=S*.12,sz=Math.ceil(S+2*pad),c=document.createElement('canvas');c.width=c.height=sz;c._s=S;const g=c.getContext('2d');
  g.save();g.beginPath();g.roundRect(pad,pad,S,S,S*.18);g.clip();const fw=S*1.6;g.translate(pad+S/2-fw*F[code][3],pad);F[code][4](g,fw,S);g.restore();
  g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=S*.07;g.beginPath();g.roundRect(pad,pad,S,S,S*.18);g.stroke();return c}
-function sqBoard(s){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(arenaBg('square',false),0,0);const T=SQ.tile;
- g.fillStyle='#1A2032';g.fillRect(s.x0,s.y0,s.TW*T,s.TH*T);
- for(let y=0;y<s.TH;y++)for(let x=0;x<s.TW;x++)if(s.wall[y*s.TW+x]){g.fillStyle='#E6E9F2';g.fillRect(s.x0+x*T,s.y0+y*T,T,T)}
+function sqBoard(s,st){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(st.bg,0,0);const T=SQ.tile;
+ g.fillStyle=THEME.floor1;g.fillRect(s.x0,s.y0,s.TW*T,s.TH*T);
+ // Wände: helles Material mit Lichtkante oben und Schattenkante unten
+ for(let y=0;y<s.TH;y++)for(let x=0;x<s.TW;x++)if(s.wall[y*s.TW+x]){const X=s.x0+x*T,Y=s.y0+y*T;g.fillStyle=THEME.rim;g.fillRect(X,Y,T,T);if(!s.wall[(y+1)*s.TW+x]||y===s.TH-1){g.fillStyle='rgba(0,0,0,.28)';g.fillRect(X,Y+T-5,T,5)}if(y===0||!s.wall[(y-1)*s.TW+x]){g.fillStyle='rgba(255,255,255,.55)';g.fillRect(X,Y,T,3)}}
  const gx=s.x0+(s.goal.i*4+1)*T,gy=s.y0+(s.goal.j*4+1)*T,q=T/2;for(let a=0;a<6;a++)for(let b=0;b<6;b++){g.fillStyle=(a+b)%2?'#fff':'#222';g.fillRect(gx+a*q,gy+b*q,q,q)}
  return c}
 function drawItem(c,type,x,y,a){c.save();c.globalAlpha=a;c.translate(x,y);c.fillStyle=type==='boost'?'#FFD23F':'#E9ECF5';c.beginPath();c.arc(0,0,17,0,7);c.fill();
  if(type==='boost'){c.fillStyle='#1A2032';c.beginPath();c.moveTo(3,-12);c.lineTo(-7,2);c.lineTo(0,2);c.lineTo(-3,12);c.lineTo(7,-2);c.lineTo(0,-2);c.closePath();c.fill()}
  else{c.rotate(-.7);c.fillStyle='#8A93A8';c.beginPath();c.moveTo(-2,-13);c.lineTo(4,-13);c.lineTo(4,3);c.lineTo(-2,3);c.closePath();c.fill();c.fillStyle='#6B3E1E';c.fillRect(-3,3,8,10)}
  c.restore()}
-function frameSquare(st,sound){const s=st.sim;stepSim(st);if(!st.board){st.board=sqBoard(s);st.sq=st.codes.map(c=>squareSprite(c,SQ.half*2*2.5))}
+function frameSquare(st,sound){const s=st.sim;stepSim(st);if(!st.board){st.board=sqBoard(s,st);st.sq=st.codes.map(c=>squareSprite(c,SQ.half*2*2.5))}
  if(st.endFrame!==null&&!st.winPos)st.winPos=[s.px[s.winner],s.py[s.winner]];
  let wl=0;
  while(st.evp<s.ev.length){const [et,ty,x,y,b]=s.ev[st.evp++],col=st.scol[b];
@@ -94,6 +95,6 @@ function frameSquare(st,sound){const s=st.sim;stepSim(st);if(!st.board){st.board
   if(s.knife[i]&&st.endFrame===null)drawItem(c,'knife',x+h,y-h,1)}
  drawParts(st,c);
  const rank=[...Array(s.n).keys()].sort((a,b)=>(s.winner===a?-1:s.winner===b?1:s.progress(a)-s.progress(b)));
- scoreboard(c,st,rank.map((i,idx)=>({i,label:`${idx+1}. ${st.names[i]}`,val:i===s.winner?(st.de?'ZIEL':'GOAL'):(s.knife[i]?'🔪':''),col:'#FFD54A'})),s.y0+s.TH*T+60);
+ scoreboard(c,st,rank.map((i,idx)=>({i,label:`${idx+1}. ${st.names[i]}`,val:i===s.winner?(st.de?'ZIEL':'GOAL'):(s.knife[i]?'🔪':''),col:rgba(st.scol[i])})),s.y0+s.TH*T+60);
  if(st.endFrame!==null){c.fillStyle=`rgba(0,0,0,${.45*k})`;c.fillRect(0,0,W,H);const sp=st.sq[s.winner],d=sp.width*(2*h*(1+2.4*k))/sp._s;c.drawImage(sp,CX-d/2,CY-60-d/2,d,d);winText(c,st,ease((st.frame-outroStart(st))/(.6*FPS)),CY+150)}
  st.frame++;return st.endFrame!==null&&st.frame>=st.endFrame}

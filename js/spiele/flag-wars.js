@@ -52,7 +52,6 @@ function frameFlag(st,sound){const s=st.sim;stepSim(st);if(st.endFrame!==null&&!
   if(s.n===2)styleDuel(c,st,[cnt[0],cnt[1]],unit);
   else{spacedLine(c,`${s.aliveN()} / ${s.n} ${de?'IM SPIEL':'LEFT'}`,W/2,452,28,THEME.ink);
    styleBoard(c,st,[...Array(s.n).keys()].sort((a,b)=>(s.alive[b]-s.alive[a])||(cnt[b]-cnt[a])||(a-b)).map(i=>({i,label:st.names[i],val:s.alive[i]?String(cnt[i]):'OUT',col:rgba(st.scol[i]),dim:!s.alive[i]})),CY+R+30,1566)}
-  stylePill(c,st.foot,st.pillY,footFade(st));
   if(st.endFrame!==null)styleWin(c,st,ease((st.frame-outroStart(st))/(.6*FPS)),CY+215,`${cnt[s.winner]} ${de?'FÄDEN ÜBRIG':'STRINGS LEFT'}`);
   st.frame++;return st.endFrame!==null&&st.frame>=st.endFrame}
  scoreboard(c,st,[...Array(s.n).keys()].sort((a,b)=>(s.alive[b]-s.alive[a])||(cnt[b]-cnt[a])||(a-b)).map(i=>({i,label:st.names[i],val:s.alive[i]?String(cnt[i]):'OUT',col:s.alive[i]?rgba(st.scol[i]):'#fff',dim:!s.alive[i]})),CY+R+70);
