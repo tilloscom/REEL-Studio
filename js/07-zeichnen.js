@@ -33,7 +33,9 @@ const GAMES={
 function selKind(){const ks=new Set(fw.sel.map(kindOf));return ks.size===1?[...ks][0]:(ks.has('flag')?'team':(ks.has('team')?'team':'club'))}
 const WORD={flag:{en:'flag',EN:'FLAG',foot:['Drop your country below!','Schreib dein Land in die Kommentare!'],sub:'Letzte Flagge mit Fäden gewinnt'},
  club:{en:'club',EN:'CLUB',foot:['Drop your club below!','Schreib deinen Verein in die Kommentare!'],sub:'Letzter Verein mit Fäden gewinnt'},
- team:{en:'team',EN:'TEAM',foot:['Drop your team below!','Schreib dein Team in die Kommentare!'],sub:'Letztes Team mit Fäden gewinnt'}};
+ team:{en:'team',EN:'TEAM',foot:['Drop your team below!','Schreib dein Team in die Kommentare!'],sub:'Letztes Team mit Fäden gewinnt'},
+ month:{en:'month',EN:'MONTH',foot:['Drop your birth month below!','Schreib deinen Geburtsmonat in die Kommentare!'],sub:'Letzter Monat mit Fäden gewinnt'},
+ zodiac:{en:'sign',EN:'ZODIAC',foot:['Drop your zodiac sign below!','Schreib dein Sternzeichen in die Kommentare!'],sub:'Letztes Sternzeichen mit Fäden gewinnt'}};
 function defaults(game){const de=fw.lang==='de',g=GAMES[game],w=WORD[selKind()];let sub=g.sub[de?1:0];
  if(!de)sub=sub.replace('flag',w.en);else if(game==='flag')sub=w.sub;
  let title=g.title.replace('FLAG',w.EN);if(game==='escape'&&eso.rings>5){sub=g.subMega[de?1:0];title=`${eso.rings} ${de?'RINGE':'RINGS'}`}

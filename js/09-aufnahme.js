@@ -9,7 +9,7 @@ const isArena=m=>m!=='guess'&&m!=='mass'&&m!=='cups';
 function pickMime(){if(!window.MediaRecorder)return null;for(const m of['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'])if(MediaRecorder.isTypeSupported(m))return m;return''}
 function busy(b){$('b-preview').disabled=b;$('b-record').disabled=b;$('b-stop').hidden=!b;document.querySelectorAll('.tabs button').forEach(x=>x.disabled=b)}
 async function start(record){
- if(isArena(mode)&&(fw.sel.length<2||fw.sel.length>8)){status('Bitte 2 bis 8 Länder wählen.');return false}
+ if(isArena(mode)&&(fw.sel.length<2||fw.sel.length>maxSel(fw.sel))){status('Bitte 2 bis 8 Teilnehmer wählen (nur Monate oder nur Sternzeichen: bis 12).');return false}
  if(mode==='guess'&&!gs.base){status(gs.cat==='flag'?'Bitte zuerst eine Flagge auswählen.':'Bitte zuerst ein Foto auswählen.');return false}
  audio();await Promise.race([AC.resume().catch(()=>{}),new Promise(r=>setTimeout(r,400))]);await document.fonts.load('800 100px Archivo').catch(()=>{});
  $('b-dl').hidden=true;busy(true);prog(0);

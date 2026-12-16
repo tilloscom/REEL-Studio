@@ -38,12 +38,13 @@
       <div><label for="f-cat">Kategorie</label><select id="f-cat"></select></div>
       <div><label for="f-search">Suchen (alle Kategorien)</label><input type="search" id="f-search" placeholder="z. B. Schalke, Japan …"></div>
     </div>
-    <div class="lbl" style="margin-top:12px">Teilnehmer wählen (2–8, Kategorien mischbar)</div>
+    <div class="lbl" style="margin-top:12px">Teilnehmer wählen (2–8, Kategorien mischbar; nur Monate oder nur Sternzeichen: bis 12)</div>
     <div class="actions quick">
       <select id="r-n" aria-label="Anzahl zufälliger Teilnehmer"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
       <select id="r-tier" aria-label="Zufall filtern"><option value="all">aus allen</option><option value="gy">nur Grün + Gelb</option><option value="g">nur Grün</option></select>
       <button class="btn" id="r-cat" type="button">🎲 Zufällig aus Kategorie</button>
       <button class="btn" id="r-all" type="button">🎲 Zufällig aus allem</button>
+      <button class="btn" id="r-12" type="button" hidden>Alle 12</button>
       <button class="btn" id="r-clear" type="button">Alle abwählen</button>
     </div>
     <p class="legend"><span class="dot g"></span>viel <span class="dot y"></span>mittel <span class="dot r"></span>wenig Interaktion <span class="hint">(Schätzung nach Publikumsgröße bzw. Vereins-Followern)</span></p>

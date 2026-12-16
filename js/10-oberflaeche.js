@@ -9,16 +9,16 @@ function idle(){if(mode==='cups'){const st=makeCupsRun(4321);st.frame=FPS;frameC
  else{if(!gs.base){const bg=guessBg(guessTitle());cx.drawImage(bg,0,0);cx.fillStyle='#2a2b38';cx.fillRect(BX,BY,S,S);txt(cx,gs.cat==='flag'?'Flagge auswählen':'Foto auswählen',W/2,BY+S/2,56,'#8a8ca0','center',600);return}
   gs.lv={};const st=makeGuessRun();st.frame=Math.round((st.plan[Math.min(5,st.plan.length-1)][0]+.9)*FPS);guessFrame(st,false)}}
 let cat='world';
-function chips(){const q=$('f-search').value.trim().toLowerCase();$('f-chips').innerHTML='';$('my-edit').hidden=cat!=='my';
+function chips(){const q=$('f-search').value.trim().toLowerCase();$('f-chips').innerHTML='';$('my-edit').hidden=cat!=='my';$('r-12').hidden=cat!=='months'&&cat!=='zodiac';
  const list=q?Object.keys(F):CATS[cat].codes;
  if(!list.length){$('f-chips').innerHTML='<p class="hint">Noch keine eigenen Teams. Leg unten eins an.</p>'}
  for(const k of list){const v=F[k];if(q&&!(v[0]+' '+v[1]).toLowerCase().includes(q))continue;const b=document.createElement('button');b.className='chip';b.type='button';b.setAttribute('aria-pressed',fw.sel.includes(k));if(TIER[k]){b.dataset.tier=TIER[k];b.title={g:'Viel Interaktion (geschätzt)',y:'Mittlere Interaktion (geschätzt)',r:'Wenig Interaktion (geschätzt)'}[TIER[k]]}
-  const c=ballSprite(k,26);b.appendChild(c);b.appendChild(document.createTextNode(v[1]));b.onclick=()=>{const i=fw.sel.indexOf(k);if(i>=0)fw.sel.splice(i,1);else if(fw.sel.length<8)fw.sel.push(k);else status('Maximal 8 Länder.');sync();chips()};$('f-chips').appendChild(b)}}
+  const c=ballSprite(k,26);b.appendChild(c);b.appendChild(document.createTextNode(v[1]));b.onclick=()=>{const i=fw.sel.indexOf(k);if(i>=0)fw.sel.splice(i,1);else if(fw.sel.length<maxSel([...fw.sel,k]))fw.sel.push(k);else status(maxSel(fw.sel)===12?'Maximal 12.':'Maximal 8 Teilnehmer (nur Monate oder nur Sternzeichen: bis 12).');sync();chips()};$('f-chips').appendChild(b)}}
 function save(){try{localStorage.setItem('reelstudio',JSON.stringify({sel:fw.sel,lang:fw.lang,glang:gs.lang,mode,cat,long:$('o-long').checked,mus:MUS.mode,song:MUS.song,style:MUS.style}))}catch(e){}}
 function sync(){const s=$('f-sel');s.innerHTML='';fw.sel.forEach(k=>{const e=document.createElement('span');e.textContent=F[k][1];s.appendChild(e)});if(!fw.sel.length)s.textContent='Noch keine Länder gewählt';
  const w=$('f-winner'),cur=fw.winner;w.innerHTML='';w.add(new Option('Zufall',''));fw.sel.forEach(k=>w.add(new Option(F[k][1],k)));if(!fw.sel.includes(cur))fw.winner='';w.value=fw.winner;const d=defaults(isArena(mode)?mode:'flag');$('f-title').placeholder=d.title;$('f-footer').placeholder=d.foot;if(mode==='cups')cupsPh();save();idle()}
 function seg(id,get,set){const el=$(id);const upd=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===get()));el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);upd();sync()};upd()}
-let saved=null;try{saved=JSON.parse(localStorage.getItem('reelstudio')||'null');if(saved){if(Array.isArray(saved.sel))fw.sel=saved.sel.filter(k=>F[k]).slice(0,8);if(saved.lang)fw.lang=saved.lang;if(saved.glang)gs.lang=saved.glang}}catch(e){}
+let saved=null;try{saved=JSON.parse(localStorage.getItem('reelstudio')||'null');if(saved){if(Array.isArray(saved.sel)){const ok=saved.sel.filter(k=>F[k]);fw.sel=ok.slice(0,maxSel(ok))}if(saved.lang)fw.lang=saved.lang;if(saved.glang)gs.lang=saved.glang}}catch(e){}
 if(saved&&CATS[saved.cat])cat=saved.cat;
 $('f-cat').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');$('f-cat').value=cat;
 $('f-cat').onchange=e=>{cat=e.target.value;$('f-search').value='';save();chips()};
@@ -48,7 +48,9 @@ function pickRandom(pool){const n=Math.min(+$('r-n').value,pool.length);if(n<2){
  const a=pool.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}fw.sel=a.slice(0,n);fw.winner='';sync();chips();status('Zufällig gewählt: '+fw.sel.map(k=>F[k][1]).join(', '))}
 const tierOk=k=>{const f=$('r-tier').value;return f==='all'||!TIER[k]||(f==='gy'?TIER[k]!=='r':TIER[k]==='g')};
 $('r-cat').onclick=()=>pickRandom(CATS[cat].codes.filter(tierOk));
-$('r-all').onclick=()=>pickRandom(Object.values(CATS).flatMap(c=>c.codes).filter(tierOk));
+$('r-all').onclick=()=>pickRandom(Object.entries(CATS).filter(([k])=>k!=='months'&&k!=='zodiac').flatMap(([,c])=>c.codes).filter(tierOk));
+// Monate / Sternzeichen: alle 12 auf einmal
+$('r-12').onclick=()=>{fw.sel=CATS[cat].codes.slice(0,12);fw.winner='';sync();chips();status('Alle 12 gewählt.')};
 $('r-clear').onclick=()=>{fw.sel=[];fw.winner='';sync();chips();status('Alle abgewählt.')};
 $('f-search').oninput=chips;$('f-title').oninput=idle;$('f-footer').oninput=idle;$('g-title').oninput=idle;$('g-answer').oninput=idle;
 for(let k=6;k<=14;k++)$('g-cuts').add(new Option(`${k} (${(2**k).toLocaleString('de-DE')} Pixel)`,k));$('g-cuts').value=14;

@@ -10,7 +10,8 @@ function parsePlan(txt){const a=txt.indexOf('['),b=txt.lastIndexOf(']');if(a<0||
   // sound: Trend-Sound, der erst beim Hochladen in der App dazukommt ("-" = keiner)
   o.sound=String(o.sound||'').trim();if(o.sound==='-')o.sound='';
   if(!TABS.includes(o.game)||o.game==='plan')o.err='Unbekanntes Spiel „'+it.game+'“';
-  if(isArena(o.game)){o.teams=(o.teams||[]).map(x=>String(x).toLowerCase()).filter(x=>F[x]);if(o.teams.length<2)o.err='Zu wenige gültige Teilnehmer'}
+  // "month:all" / "zodiac:all" = alle 12
+  if(isArena(o.game)){o.teams=(o.teams||[]).flatMap(x=>{x=String(x).toLowerCase().trim();const m=x.match(/^(month|zodiac)s?:(all|alle)$/);return m?CATS[SET12[m[1]].cat].codes:[x]}).filter(x=>F[x]);if(o.teams.length<2)o.err='Zu wenige gültige Teilnehmer'}
   if(o.game==='guess'){o.category=String(o.category||'animal').toLowerCase();if(!GCAT[o.category])o.category='other';if(o.category==='flag'&&!F[String(o.flag||'').toLowerCase()])o.err='Unbekannte Flagge „'+o.flag+'“'}
   o.key=k;return o})}
 function descr(o){const g=GNAME[o.game]||(GAMES[o.game]&&GAMES[o.game].tab)||o.game;let d=g;
@@ -51,7 +52,7 @@ function applyItem(o){const lang=o.lang==='de'?'de':'en';fw.lang=lang;gs.lang=la
  // Trend-Sound kommt beim Hochladen dazu: dann keine eingebaute Musik, sonst überlagern sich zwei Musiken
  if(o.sound)MUS.mode='off';musUI();
  $('f-title').value=o.game==='guess'?'':(o.title||'');$('f-footer').value=o.footer||'';$('f-cta').value=o.cta||'';
- if(isArena(o.game)){fw.sel=o.teams.slice(0,8);fw.winner=o.winner&&fw.sel.includes(String(o.winner).toLowerCase())?String(o.winner).toLowerCase():''}
+ if(isArena(o.game)){fw.sel=o.teams.slice(0,maxSel(o.teams));fw.winner=o.winner&&fw.sel.includes(String(o.winner).toLowerCase())?String(o.winner).toLowerCase():''}
  if(o.game==='cups'){cupo.n=clamp(+o.cups||3,3,5);cupo.diff=CUPD[o.difficulty]?o.difficulty:'medium';const pv=+o.pause||0;cupo.pause=pv>=2&&pv<CUPD[cupo.diff].swaps?pv:0;cupsOpts()}
  if(o.game==='escape'){eso.rings=[5,50,100,300].includes(+o.rings)?+o.rings:5;eso.flash=o.flash!==false;eso.gold=!!o.gold;escOpts()}
  if(o.game==='mass'){ms.n=clamp(+o.colors||4,2,6);$('x-n').value=String(ms.n);ms.variant=['x','gear','saw'].includes(o.container)?o.container:'arm';$('x-var').value=ms.variant;const wi=MASS_COLORS.slice(0,ms.n).findIndex(c=>c[0].toLowerCase()===String(o.winnerColor||'').toLowerCase());ms.winner=wi>=0?String(wi):'';massOpts();$('x-win').value=ms.winner}

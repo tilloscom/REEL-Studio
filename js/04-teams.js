@@ -82,4 +82,20 @@ const TIER={};
 'sa:NAP sa:ROM l1:OM l1:OL pl:NEW pl:AVL bl:B04 bl:S04 bl:SGE ll:SEV ll:BET ll:VAL sa:LAZ ll:ATH ll:RSO bl:RBL bl:BMG bl:HSV bl:KOE sa:FIO l1:ASM l1:LIL l1:RCL pl:EVE pl:LEE pl:NFO pl:SUN ll:VIL bl:SVW bl:VFB sa:ATA'.split(' ').forEach(k=>TIER[k]='y');
 for(const k of Object.keys(F))if(!TIER[k]&&!k.startsWith('my:'))TIER[k]='r';
 function kindOf(code){return F[code]&&F[code].kind||'flag'}
+// ---- Monate und Sternzeichen: je 12 Teilnehmer mit klar unterscheidbaren Farben (nur diese Sets erlauben bis zu 12)
+// Eintrag: [id, Englisch, Deutsch, Farbe, Beschriftung EN, Beschriftung DE]; Sternzeichen mit Unicode-Symbol
+const SET12={
+ month:{cat:'months',name:'Monate (bis 12)',list:[['january','January','Januar','00E5FF','JAN','JAN'],['february','February','Februar','FF7AC8','FEB','FEB'],['march','March','März','7CB342','MAR','MÄR'],['april','April','April','FDD835','APR','APR'],
+  ['may','May','Mai','00897B','MAY','MAI'],['june','June','Juni','FB8C00','JUN','JUN'],['july','July','Juli','E53935','JUL','JUL'],['august','August','August','1E5BFF','AUG','AUG'],
+  ['september','September','September','8D5524','SEP','SEP'],['october','October','Oktober','B53DD8','OCT','OKT'],['november','November','November','3F1D9E','NOV','NOV'],['december','December','Dezember','ECEFF1','DEC','DEZ']]},
+ zodiac:{cat:'zodiac',name:'Sternzeichen (bis 12)',list:[['aries','Aries','Widder','E53935','♈'],['taurus','Taurus','Stier','7CB342','♉'],['gemini','Gemini','Zwillinge','FDD835','♊'],['cancer','Cancer','Krebs','ECEFF1','♋'],
+  ['leo','Leo','Löwe','FB8C00','♌'],['virgo','Virgo','Jungfrau','8D5524','♍'],['libra','Libra','Waage','FF7AC8','♎'],['scorpio','Scorpio','Skorpion','3F1D9E','♏'],
+  ['sagittarius','Sagittarius','Schütze','B53DD8','♐'],['capricorn','Capricorn','Steinbock','00897B','♑'],['aquarius','Aquarius','Wassermann','00E5FF','♒'],['pisces','Pisces','Fische','1E5BFF','♓']]}};
+// Ball: Farbe mit leichtem Verlauf, in der Mitte Monatskürzel (passend zur Videosprache) bzw. Sternzeichen-Symbol (\uFE0E = als Schrift, nicht als Emoji)
+function setDraw(col,en,de){const sym=!de;return(c,w,h)=>{const s=h,lab=sym?en+'\uFE0E':(fw.lang==='de'?de:en),g=c.createRadialGradient(w/2-s*.15,h*.35,s*.05,w/2,h/2,s*.75);g.addColorStop(0,'#'+col);g.addColorStop(1,rgba(hex(col).map(v=>v*.62)));c.fillStyle=g;c.fillRect(0,0,w,h);
+ const light=lum(col)>.72,fs=s*(sym?.56:.36);c.font=sym?`${fs}px "Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Symbols","Apple Symbols","DejaVu Sans",sans-serif`:`900 ${fs}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+ c.lineWidth=s*.05;c.strokeStyle=light?'rgba(255,255,255,.9)':'rgba(0,0,0,.6)';c.strokeText(lab,w/2,h/2+fs*.05);c.fillStyle=light?'#1A1A1A':'#fff';c.fillText(lab,w/2,h/2+fs*.05)}}
+for(const[kind,S]of Object.entries(SET12)){CATS[S.cat]={name:S.name,codes:[]};for(const[id,en,de,col,l1,l2]of S.list){const code=kind+':'+id;F[code]=[en,de,col,.5,setDraw(col,l1,l2)];F[code].kind=kind;CATS[S.cat].codes.push(code)}}
+// Höchstzahl Teilnehmer: 12, wenn nur Monate bzw. nur Sternzeichen gewählt sind, sonst 8
+const maxSel=sel=>sel.length&&sel.every(k=>SET12[kindOf(k)])?12:8;
 loadMy();
