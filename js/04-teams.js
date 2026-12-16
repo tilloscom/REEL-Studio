@@ -1,48 +1,8 @@
-// Reel-Studio – Vereine, eigene Teams, Kategorien, Interaktions-Stufen
+// Reel-Studio – eigene Teams, Kategorien, Interaktions-Stufen
 // Alle Dateien teilen sich einen gemeinsamen Bereich; die Reihenfolge steht in index.html.
 
-// ============================================================ Vereine (Farben + Kürzel, keine Wappen) & eigene Teams
-// [Anzeigename, Kürzel, Farben, Muster]  Muster: solid v h half diag sash band vband cross
-const LEAGUES={
- bl:['Bundesliga',[
-  ['Bayern','FCB',['DC052D','FFFFFF'],'solid'],['Leverkusen','B04',['000000','E32221'],'band'],['Frankfurt','SGE',['000000','E1000F'],'v'],
-  ['Dortmund','BVB',['FDE100','000000'],'solid'],['Freiburg','SCF',['E2001A','000000'],'half'],['Mainz 05','M05',['C3141E','FFFFFF'],'band'],
-  ['Leipzig','RBL',['FFFFFF','DD0741'],'half'],['Bremen','SVW',['1D9053','FFFFFF'],'band'],['Stuttgart','VFB',['FFFFFF','E32219'],'band'],
-  ['Gladbach','BMG',['FFFFFF','000000','00A651'],'v'],['Augsburg','FCA',['BA3733','FFFFFF','46714D'],'v'],['Union Berlin','FCU',['EB1923','FFFFFF'],'sash'],
-  ['Hoffenheim','TSG',['1C63B7','FFFFFF'],'sash'],['Köln','KOE',['FFFFFF','ED1C24'],'vband'],['HSV','HSV',['0A3F86','FFFFFF','000000'],'h'],
-  ['Schalke 04','S04',['004D9D','FFFFFF'],'band'],['Elversberg','SVE',['000000','FFFFFF'],'v'],['Paderborn','SCP',['005CA9','000000'],'v']]],
- pl:['Premier League',[
-  ['Arsenal','ARS',['EF0107','FFFFFF'],'vband'],['Aston Villa','AVL',['670E36','95BFE5'],'half'],['Bournemouth','BOU',['DA291C','000000'],'v'],
-  ['Brentford','BRE',['E30613','FFFFFF'],'v'],['Brighton','BHA',['0057B8','FFFFFF'],'v'],['Chelsea','CHE',['034694','FFFFFF'],'solid'],
-  ['Crystal Palace','CRY',['C4122E','1B458F'],'v'],['Everton','EVE',['003399','FFFFFF'],'band'],['Fulham','FUL',['FFFFFF','000000'],'band'],
-  ['Leeds','LEE',['FFFFFF','1D428A','FFCD00'],'sash'],['Liverpool','LIV',['C8102E','FFFFFF'],'solid'],['Man City','MCI',['6CABDD','FFFFFF'],'solid'],
-  ['Man United','MUN',['DA291C','000000'],'band'],['Newcastle','NEW',['000000','FFFFFF'],'v'],['Nottm Forest','NFO',['DD0000','FFFFFF'],'sash'],
-  ['Sunderland','SUN',['EB172B','FFFFFF'],'v'],['Tottenham','TOT',['FFFFFF','132257'],'solid'],['Coventry','COV',['59CBE8','FFFFFF'],'v'],
-  ['Ipswich','IPS',['3A64A3','FFFFFF'],'band'],['Hull City','HUL',['F5A12D','000000'],'v']]],
- ll:['La Liga',[
-  ['Alavés','ALA',['0055A5','FFFFFF'],'v'],['Athletic','ATH',['EE2523','FFFFFF'],'v'],['Atlético','ATM',['CB3524','FFFFFF','272E61'],'v'],
-  ['Barcelona','BAR',['004D98','A50044'],'v'],['Celta','CEL',['8AC3EE','FFFFFF'],'solid'],['Elche','ELC',['FFFFFF','05642C'],'band'],
-  ['Espanyol','ESP',['007FC8','FFFFFF'],'v'],['Getafe','GET',['005999','FFFFFF'],'solid'],['Levante','LEV',['B4053F','004D98'],'v'],
-  ['Osasuna','OSA',['D91A21','0A346F'],'band'],['Rayo','RAY',['FFFFFF','E53027'],'sash'],['Betis','BET',['00954C','FFFFFF'],'v'],
-  ['Real Madrid','RMA',['FFFFFF','FEBE10'],'solid'],['Real Sociedad','RSO',['0067B1','FFFFFF'],'v'],['Sevilla','SEV',['FFFFFF','D71920'],'band'],
-  ['Valencia','VAL',['FFFFFF','000000','EE3524'],'band'],['Villarreal','VIL',['FFE667','005187'],'solid'],['Racing','RAC',['FFFFFF','00A650'],'vband'],
-  ['Deportivo','DEP',['0067B2','FFFFFF'],'v'],['Málaga','MAL',['6EB1E1','FFFFFF'],'v']]],
- sa:['Serie A',[
-  ['Atalanta','ATA',['000000','1E71B8'],'half'],['Bologna','BOL',['A21C26','1A2F48'],'v'],['Cagliari','CAG',['A51E36','002350'],'h'],
-  ['Como','COM',['0E4D92','FFFFFF'],'solid'],['Fiorentina','FIO',['482E92','FFFFFF'],'solid'],['Genoa','GEN',['9E1B32','001E4F'],'half'],
-  ['Inter','INT',['0068A8','000000'],'v'],['Juventus','JUV',['000000','FFFFFF'],'v'],['Lazio','LAZ',['87D8F7','FFFFFF'],'solid'],
-  ['Lecce','LEC',['FFED00','E30613'],'v'],['Milan','MIL',['FB090B','000000'],'v'],['Napoli','NAP',['12A0D7','FFFFFF'],'solid'],
-  ['Parma','PAR',['FFFFFF','000000'],'cross'],['Roma','ROM',['8E1F2F','F0BC42'],'band'],['Sassuolo','SAS',['00A752','000000'],'v'],
-  ['Torino','TOR',['881F19','FFFFFF'],'solid'],['Udinese','UDI',['000000','FFFFFF'],'half'],['Venezia','VEN',['000000','F08020','00744A'],'band'],
-  ['Frosinone','FRO',['FFE500','0047AB'],'half'],['Monza','MON',['E2001A','FFFFFF'],'band']]],
- l1:['Ligue 1',[
-  ['PSG','PSG',['004170','DA291C'],'vband'],['Marseille','OM',['FFFFFF','2FAEE0'],'band'],['Monaco','ASM',['E7192C','FFFFFF'],'diag'],
-  ['Nice','NIC',['D3112C','000000'],'v'],['Lille','LIL',['E01E13','24216A'],'solid'],['Lyon','OL',['FFFFFF','15287D','DA001A'],'band'],
-  ['Strasbourg','RCS',['009FE3','FFFFFF'],'solid'],['Lens','RCL',['FFDD00','E2001A'],'half'],['Brest','SB29',['E2001A','FFFFFF'],'band'],
-  ['Toulouse','TFC',['3E2C56','FFFFFF'],'solid'],['Auxerre','AJA',['FFFFFF','00A3E0'],'sash'],['Rennes','SRFC',['E13327','000000'],'half'],
-  ['Angers','SCO',['000000','FFFFFF'],'v'],['Le Havre','HAC',['6BBBE9','1D3567'],'half'],['Lorient','FCL',['F46A25','000000'],'solid'],
-  ['Paris FC','PFC',['0B2342','8AC7E9'],'solid'],['Troyes','ESTAC',['0060AA','FFFFFF'],'v'],['Le Mans','LMFC',['E30613','F7D117'],'half']]],
-};
+// ============================================================ Eigene Teams (Farben + Kürzel + Muster, optional eigenes Bild)
+// Muster: solid v h half diag sash band vband cross
 const PATTERNS={solid:'Einfarbig',v:'Längsstreifen',h:'Querstreifen',half:'Halbiert',diag:'Diagonal geteilt',sash:'Schärpe',band:'Querband',vband:'Längsband',cross:'Kreuz'};
 const lum=c=>{const[r,g,b]=hex(c);return(.2126*r+.7152*g+.0722*b)/255};
 function teamDraw(cols,pat,abbr,img){return(c,w,h)=>{const x0=w/2-h/2,s=h,col=i=>'#'+cols[i%cols.length];
@@ -64,7 +24,6 @@ function teamString(cols){let best=null,bs=-1;for(const c of cols){const[r,g,b]=
  if(!best||bs<.25)return lum(cols[0])>.5?'DDDDDD':'BBBBBB';const[r,g,b]=hex(best);const f=Math.max(r,g,b)<150?1.6:1;return[r,g,b].map(v=>Math.min(255,Math.round(v*f)).toString(16).padStart(2,'0')).join('')}
 // Kategorien
 const CATS={world:{name:'Länder',codes:Object.keys(F)}};
-for(const[lg,[name,list]]of Object.entries(LEAGUES)){CATS[lg]={name,codes:[]};for(const[n,k,cols,p]of list){const code=lg+':'+k;F[code]=[n,n,teamString(cols),.5,teamDraw(cols,p,k)];F[code].kind='club';CATS[lg].codes.push(code)}}
 CATS.my={name:'Eigene Teams',codes:[]};
 let MY=[];const myImg={};
 function loadMy(){try{MY=JSON.parse(localStorage.getItem('reelstudio-teams')||'[]')}catch(e){MY=[]}registerMy()}
@@ -73,13 +32,11 @@ function registerMy(){for(const k of Object.keys(F))if(k.startsWith('my:'))delet
  for(const t of MY){const code='my:'+t.id;let img=null;if(t.img){img=myImg[t.id];if(!img||img._src!==t.img){img=new Image();img._src=t.img;img.src=t.img;myImg[t.id]=img;img.onload=()=>{chips();idle()}}}
   F[code]=[t.n,t.n,teamString(t.c),.5,teamDraw(t.c,t.p,t.k,img)];F[code].kind='team';CATS.my.codes.push(code)}}
 // Geschätztes Interaktions-Potenzial (g = viel, y = mittel, r = wenig)
-// Länder: Größe des TikTok-/Instagram-Publikums (DataReportal/Statista); Vereine: Social-Media-Follower (CIES Football Observatory)
+// Länder: Größe des TikTok-/Instagram-Publikums (DataReportal/Statista)
 const TIER={};
 'usa india indonesia brazil mexico philippines pakistan vietnam turkey egypt nigeria'.split(' ').forEach(k=>TIER[k]='g');
 'uk germany france italy spain japan korea russia argentina colombia morocco poland ukraine canada australia portugal netherlands romania'.split(' ').forEach(k=>TIER[k]='y');
 'austria switzerland belgium sweden norway denmark finland ireland greece hungary croatia china'.split(' ').forEach(k=>TIER[k]='r');
-'ll:RMA ll:BAR pl:MUN l1:PSG pl:MCI sa:JUV pl:LIV pl:CHE bl:FCB pl:ARS sa:MIL sa:INT bl:BVB ll:ATM pl:TOT'.split(' ').forEach(k=>TIER[k]='g');
-'sa:NAP sa:ROM l1:OM l1:OL pl:NEW pl:AVL bl:B04 bl:S04 bl:SGE ll:SEV ll:BET ll:VAL sa:LAZ ll:ATH ll:RSO bl:RBL bl:BMG bl:HSV bl:KOE sa:FIO l1:ASM l1:LIL l1:RCL pl:EVE pl:LEE pl:NFO pl:SUN ll:VIL bl:SVW bl:VFB sa:ATA'.split(' ').forEach(k=>TIER[k]='y');
 for(const k of Object.keys(F))if(!TIER[k]&&!k.startsWith('my:'))TIER[k]='r';
 function kindOf(code){return F[code]&&F[code].kind||'flag'}
 // ---- Monate und Sternzeichen: je 12 Teilnehmer mit klar unterscheidbaren Farben (nur diese Sets erlauben bis zu 12)

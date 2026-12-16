@@ -16,7 +16,6 @@ Meine Kanäle (posten auf YouTube Shorts, Instagram Reels, TikTok, X, Facebook):
 - **oneballoverflow** – Overflow XL (tausende Farbbälle)
 - **nationballwars** – Länder-Spiele (Flag Wars, Marble Race, Square Race …)
 - **onepixelguess** – Guess the … (Pixel-Rätsel)
-- **clubballwars** – Vereine, pausiert
 
 ## Starten
 - Einfach `index.html` im Browser öffnen, oder `python3 -m http.server` im Projektordner und http://localhost:8000 öffnen.
@@ -30,7 +29,7 @@ css/style.css         Gestaltung
 js/01-grundlagen.js   Hilfsfunktionen ($, Farben, Canvas cv/cx)
 js/02-physik.js       Konstanten (W, H, FPS …), Zufall (mulberry), Stöße
 js/03-flaggen.js      Länderflaggen, gezeichnet (F = alle Teilnehmer, DRAW = Zeichenfunktionen)
-js/04-teams.js        Vereine (LEAGUES), eigene Teams, Kategorien (CATS), Interaktions-Stufen (TIER)
+js/04-teams.js        Eigene Teams, Monate/Sternzeichen (SET12), Kategorien (CATS), Interaktions-Stufen (TIER)
 js/05-audio.js        Soundeffekte (SND)
 js/06-musik.js        Musik (SONGS, STYLES, MUS)
 js/07-zeichnen.js     Spieltexte (GAMES), Hintergründe, Scoreboard, Sieger, Outro, Teilen-Aufforderung
@@ -59,7 +58,7 @@ JSON-Liste, ein Objekt pro Video. Felder u. a.: `day`, `date` (YYYY-MM-DD), `tim
 
 ## Regeln für die Videos
 - Format immer 1080×1920, 30 FPS. Texte standardmäßig **Englisch**, Deutsch als Option.
-- **Keine Vereinswappen, Logos oder fremden Bilder** einbauen, Vereine nur über Farben, Kürzel und Muster.
+- **Keine Wappen, Logos oder fremden Bilder** einbauen, eigene Teams nur über Farben, Kürzel und Muster.
 - **Keine urheberrechtlich geschützte Musik** einbauen, nur eigene oder gemeinfreie Melodien.
 - Texte dürfen nie über den Rand laufen (siehe `footTxt`, `fitLines`).
 - Gespeicherte Daten im Browser (`localStorage`): `reelstudio` (Einstellungen), `reelstudio-teams` (eigene Teams), `reelstudio-plan` (Wochenplan). Diese Namen nicht ändern.

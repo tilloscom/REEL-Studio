@@ -30,9 +30,8 @@ const GAMES={
  dup:{tab:'Duplikator',title:'FLAG MULTIPLY',sub:['Wall hits spawn clones','Wandtreffer erzeugen Klone'],win:['WINS!','GEWINNT!'],arena:true,
   hint:'Erst vermehren sich alle durch Wandtreffer, bis die Arena voll ist. Dann beginnt der Kampf: Bei Zusammenstößen platzen Bälle, Klone werden immer seltener. Jeder Klon spielt einen Ton. Nach 40 s gewinnt das Land mit den meisten Bällen.'},
 };
-function selKind(){const ks=new Set(fw.sel.map(kindOf));return ks.size===1?[...ks][0]:(ks.has('flag')?'team':(ks.has('team')?'team':'club'))}
+function selKind(){const ks=new Set(fw.sel.map(kindOf));return ks.size===1?[...ks][0]:'team'}
 const WORD={flag:{en:'flag',EN:'FLAG',foot:['Drop your country below!','Schreib dein Land in die Kommentare!'],sub:'Letzte Flagge mit Fäden gewinnt'},
- club:{en:'club',EN:'CLUB',foot:['Drop your club below!','Schreib deinen Verein in die Kommentare!'],sub:'Letzter Verein mit Fäden gewinnt'},
  team:{en:'team',EN:'TEAM',foot:['Drop your team below!','Schreib dein Team in die Kommentare!'],sub:'Letztes Team mit Fäden gewinnt'},
  month:{en:'month',EN:'MONTH',foot:['Drop your birth month below!','Schreib deinen Geburtsmonat in die Kommentare!'],sub:'Letzter Monat mit Fäden gewinnt'},
  zodiac:{en:'sign',EN:'ZODIAC',foot:['Drop your zodiac sign below!','Schreib dein Sternzeichen in die Kommentare!'],sub:'Letztes Sternzeichen mit Fäden gewinnt'}};
