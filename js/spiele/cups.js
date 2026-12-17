@@ -35,7 +35,8 @@ class CupsSim{
 }
 
 // ------------------------------------------------------------ Frame: Hütchenspiel
-const CUP_Y=1060;
+// Standlinie der Becher (Unterkante); der Teller liegt mittig darunter
+const CUP_Y=880,CUP_PLATE={dy:12,rx:545,ry:178};
 function cupTexts(de){const tt=$('f-title').value.trim(),ft=$('f-footer').value.trim();
  return{title:(tt||(de?'FOLGE DEM GOLD!':'FOLLOW THE GOLD!')).toUpperCase(),sub:de?'Behalte die Goldkugel im Blick':'Keep your eyes on the gold ball',foot:ft||(de?'Welcher Becher? Schreib die Nummer in die Kommentare!':'Which cup? Comment the number!')}}
 // Hintergrund im Kanal-Theme guess (Fotostudio); Akzent dieses Spiels ist Gold (dunkles Gold, auf Hell gut lesbar)
@@ -43,8 +44,8 @@ const CUP_GOLD='#B98000';
 function cupsBg(de){useTheme('cups');const T=THEME,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),tx=cupTexts(de);styleBase(g);
  headText(g,tx.title,W/2,250,fitF(g,tx.title,T.headSize*.9,W-100,T.head,800));spacedLine(g,tx.sub,W/2,312,32,T.dim,de?'Goldkugel':'gold',CUP_GOLD,1,W-120,T.num);
  // Tisch: helle Platte mit weichem Schlagschatten und Lichtkante
- g.save();g.shadowColor='rgba(40,36,30,.30)';g.shadowBlur=60;g.shadowOffsetY=26;const tg=g.createRadialGradient(W/2,CUP_Y-40,40,W/2,CUP_Y+20,560);tg.addColorStop(0,'#F6F4F0');tg.addColorStop(1,'#CBC8C2');g.fillStyle=tg;g.beginPath();g.ellipse(W/2,CUP_Y+20,520,150,0,0,7);g.fill();g.restore();
- g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;g.beginPath();g.ellipse(W/2,CUP_Y+17,517,147,0,Math.PI*1.06,Math.PI*1.94);g.stroke();return c}
+ g.save();g.shadowColor='rgba(40,36,30,.30)';g.shadowBlur=60;g.shadowOffsetY=26;const P=CUP_PLATE,tg=g.createRadialGradient(W/2,CUP_Y-40,40,W/2,CUP_Y+P.dy,P.rx+40);tg.addColorStop(0,'#F6F4F0');tg.addColorStop(1,'#CBC8C2');g.fillStyle=tg;g.beginPath();g.ellipse(W/2,CUP_Y+P.dy,P.rx,P.ry,0,0,7);g.fill();g.restore();
+ g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;g.beginPath();g.ellipse(W/2,CUP_Y+CUP_PLATE.dy-3,CUP_PLATE.rx-3,CUP_PLATE.ry-3,0,Math.PI*1.06,Math.PI*1.94);g.stroke();return c}
 // Sprites einmal zeichnen (flüssig bei 30 fps)
 let CUP_SPR=null;
 function cupSprites(){if(CUP_SPR)return CUP_SPR;const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c};
@@ -59,7 +60,7 @@ function cupSprites(){if(CUP_SPR)return CUP_SPR;const mk=(w,h,f)=>{const c=docum
 function makeCupsRun(seed){const de=fw.lang==='de',outro=longMode?OUTRO_LONG:3.5,sim=new CupsSim(cupo.n,seed,{diff:cupo.diff,pause:cupo.pause,long:longMode,outro});
  const st={game:'cups',de,seed,sim,frame:0,bg:cupsBg(de),fired:new Set(),total:sim.total,outro:sim.total-sim.revealT,names:[...Array(sim.n)].map((_,k)=>(de?'Becher ':'Cup ')+(k+1))};
  st.endFrame=Math.round(st.total*FPS);st.styled=true;st.pillY=1590;st.foot=cupTexts(de).foot;return st}
-function frameCups(st,sound){const s=st.sim,t=st.frame/FPS,c=cx,de=st.de,n=s.n,sp=n===3?300:n===4?235:192,X=k=>W/2+(k-(n-1)/2)*sp,SP=cupSprites(),sc=n===3?1.2:n===4?1.02:.88;
+function frameCups(st,sound){const s=st.sim,t=st.frame/FPS,c=cx,de=st.de,n=s.n,sp=n===3?330:n===4?262:208,X=k=>W/2+(k-(n-1)/2)*sp,SP=cupSprites(),sc=n===3?1.38:n===4?1.17:1;
  c.drawImage(st.bg,0,0);const T=useTheme('cups');
  // Sounds: Wusch pro Tausch, Tick im Countdown, Fanfare beim Aufdecken
  if(sound){for(let k=0;k<s.swaps.length;k++){const w=s.swaps[k];if(t>=w.t&&!st.fired.has('w'+k)){st.fired.add('w'+k);snd(SND.swoosh,w.d)}}
@@ -72,16 +73,18 @@ function frameCups(st,sound){const s=st.sim,t=st.frame/FPS,c=cx,de=st.de,n=s.n,s
   if(t>=s.revealT){const own=L.pos[k]===s.winner;h=Math.max(h,ease((t-s.revealT-(own?0:.7))/CUPT.lift))}lift.push(h)}
  // Kugel: liegt unter ihrem Becher (sichtbar nur, wenn er gehoben ist)
  const bc=L.pos.indexOf(t<s.revealT?(t<CUPT.show+CUPT.drop?s.start:s.winner):s.winner),bx=X(L.x[bc]),bh=lift[bc];
- if(bh>.05){const pul=t>=s.revealT?1+.15*Math.sin(t*8):1;c.save();c.globalAlpha=bh*(t>=s.revealT?1:.8);c.drawImage(SP.glow,bx-120*pul,CUP_Y-SP.R0-120*pul,240*pul,240*pul);c.restore();c.drawImage(SP.ball,bx-SP.R0-4,CUP_Y-2*SP.R0-4)}
+ if(bh>.05){const pul=t>=s.revealT?1+.15*Math.sin(t*8):1;c.save();c.globalAlpha=bh*(t>=s.revealT?1:.8);c.drawImage(SP.glow,bx-120*pul,CUP_Y-SP.R0-120*pul,240*pul,240*pul);c.restore();c.save();c.globalAlpha=.3;c.fillStyle='#2A251E';c.beginPath();c.ellipse(bx,CUP_Y+2,SP.R0*.8,8,0,0,7);c.fill();c.restore();c.drawImage(SP.ball,bx-SP.R0-4,CUP_Y-2*SP.R0-4)}
  // Erst die ruhenden Becher, dann die zwei bewegten (hinterer, dann vorderer): bewegte Becher sind nie verdeckt
  const zk=k=>L.z[k]===0?-2:L.z[k],ord=[...Array(n).keys()].sort((a,b)=>zk(a)-zk(b));
- for(const k of ord){const z=L.z[k],f=sc*(1+.1*z),x=X(L.x[k]),y=CUP_Y+L.y[k]*sp-lift[k]*250,w=SP.cup.width*f,h=SP.cup.height*f;
-  c.save();c.globalAlpha=.22;c.fillStyle='#2A251E';c.beginPath();c.ellipse(x,CUP_Y+12,SP.cw*f*.55*(1-.4*lift[k]),16,0,0,7);c.fill();c.restore();
+ for(const k of ord){const z=L.z[k],f=sc*(1+.1*z),x=X(L.x[k]),y=CUP_Y+L.y[k]*sp-lift[k]*215,w=SP.cup.width*f,h=SP.cup.height*f;
+  // Kontaktschatten: weich und breit, darunter ein dunkler schmaler direkt an der Unterkante; wird beim Anheben schwächer
+  const ls=1-lift[k];c.save();c.fillStyle='#2A251E';c.globalAlpha=.16*ls+.06;c.beginPath();c.ellipse(x,CUP_Y+6,SP.cw*f*.64*(1-.35*lift[k]),22*f,0,0,7);c.fill();
+  c.globalAlpha=.42*ls;c.beginPath();c.ellipse(x,CUP_Y+2,SP.cw*f*.5,8*f,0,0,7);c.fill();c.restore();
   c.drawImage(SP.cup,x-w/2,y-h+10*f,w,h)}
  // Nummern unter den Bechern (ab der Frage): dunkle Plaketten, beim Aufdecken der richtige in Gold
- if(t>=s.askT){const a=ease((t-s.askT)/.4);for(let q=0;q<n;q++){const x=X(q),y=CUP_Y+108,win=t>=s.revealT&&q===s.winner;c.save();c.globalAlpha=a;c.shadowColor='rgba(40,36,30,.3)';c.shadowBlur=12;c.shadowOffsetY=4;c.fillStyle=win?CUP_GOLD:T.ink;c.beginPath();c.arc(x,y,38,0,7);c.fill();c.restore();textF(c,String(q+1),x,y+15,44,GUESS_MAT,T.num,700,'center',a)}}
+ if(t>=s.askT){const a=ease((t-s.askT)/.4);for(let q=0;q<n;q++){const x=X(q),y=CUP_Y+128,win=t>=s.revealT&&q===s.winner;c.save();c.globalAlpha=a;c.shadowColor='rgba(40,36,30,.3)';c.shadowBlur=12;c.shadowOffsetY=4;c.fillStyle=win?CUP_GOLD:T.ink;c.beginPath();c.arc(x,y,38,0,7);c.fill();c.restore();textF(c,String(q+1),x,y+15,44,GUESS_MAT,T.num,700,'center',a)}}
  // Texte je Phase (alles oberhalb des unteren Bildschirmrands)
- const Y=1340;
+ const Y=1195;
  if(t<CUPT.show+CUPT.drop)headText(c,de?'HIER IST DAS GOLD …':'HERE IS THE GOLD …',W/2,Y,fitF(c,de?'HIER IST DAS GOLD …':'HERE IS THE GOLD …',72,W-120,T.head,800),CUP_GOLD,1-ease((t-CUPT.show-.3)/.3));
  else if(t<s.askT){const k=s.swaps.findIndex(w=>t<w.t+w.d*1.25);const done=k<0?s.S:k;
   headText(c,`${done} / ${s.S}`,W/2,Y,96,T.ink);spacedLine(c,de?'Tausche':'Swaps',W/2,Y+54,30,T.dim,'',CUP_GOLD,1,W-120,T.num);
