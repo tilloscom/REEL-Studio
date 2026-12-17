@@ -102,9 +102,9 @@ function setMode(m,keepPlan){if(m==='plan'){showPlan();renderPlan();return}if(!k
  if(!keepPlan)status(m==='mass'?'Farben und Behälter wählen, dann „Video erstellen“.':m==='cups'?'Becher und Schwierigkeit wählen, dann „Video erstellen“.':isArena(m)?'Länder wählen, dann „Video erstellen“.':(gs.base?'Bereit.':'Foto auswählen, dann „Video erstellen“.'));save();idle();if(keepPlan)showPlan()}
 function massOpts(){const w=$('x-win'),v=ms.winner;w.innerHTML='';w.add(new Option('Zufall',''));MASS_COLORS.slice(0,ms.n).forEach((c,i)=>w.add(new Option(c[1][0]+c[1].slice(1).toLowerCase(),String(i))));if(+v<ms.n)w.value=v;else{ms.winner='';w.value=''}}
 // Escape: Ringanzahl, Aufblitzen, Gold-Finale
-function escOpts(){$('e-rings').value=String(eso.rings);$('e-flash').checked=eso.flash;$('e-gold').checked=eso.gold;$('e-flash-w').hidden=$('e-gold-w').hidden=eso.rings<=5;
+function escOpts(){$('e-rings').value=String(eso.rings);$('e-col').value=eso.colors;$('e-flash').checked=eso.flash;$('e-gold').checked=eso.gold;$('e-flash-w').hidden=$('e-gold-w').hidden=eso.rings<=5;
  if(mode==='escape'){const d=defaults('escape');$('f-title').placeholder=d.title}}
-$('e-rings').onchange=e=>{eso.rings=+e.target.value;escOpts();idle()};$('e-flash').onchange=e=>{eso.flash=e.target.checked};$('e-gold').onchange=e=>{eso.gold=e.target.checked;idle()};escOpts();
+$('e-rings').onchange=e=>{eso.rings=+e.target.value;escOpts();idle()};$('e-flash').onchange=e=>{eso.flash=e.target.checked};$('e-gold').onchange=e=>{eso.gold=e.target.checked;idle()};$('e-col').onchange=e=>{eso.colors=e.target.value;idle()};escOpts();
 // Hütchenspiel: Becher, Schwierigkeit, Pause
 function cupsPh(){const de=fw.lang==='de';$('f-title').placeholder=de?'FOLGE DEM GOLD!':'FOLLOW THE GOLD!';$('f-footer').placeholder=de?'Welcher Becher? Schreib die Nummer in die Kommentare!':'Which cup? Comment the number!'}
 function cupsOpts(){$('c-n').value=String(cupo.n);$('c-diff').value=cupo.diff;const p=$('c-pause'),S=CUPD[cupo.diff].swaps;p.innerHTML='';p.add(new Option('keine Pause','0'));for(let k=2;k<S;k++)p.add(new Option('Tausch '+k,String(k)));if(cupo.pause>=S)cupo.pause=0;p.value=String(cupo.pause)}

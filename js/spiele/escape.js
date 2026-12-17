@@ -7,7 +7,8 @@
 // deshalb ist jede Lücke etwas weniger durchlässig, damit die Dauer gleich bleibt
 const ES={rings:[110,192,274,356,438],gap:.2,gapN:.16,br:36,brMany:30,brRef:24,ringRef:[120,190,260,330,400],passK:.5,speed:360,accel:90};
 // Optionen (Oberfläche + Wochenplan): rings 5 = klassisches Escape, 50/100/300 = Mega-Ringe
-const eso={rings:5,flash:true,gold:false};
+// colors: 'theme' = Verlauf Weiß → Bernstein (Standard), 'rainbow' = die alten Neonfarben mit starkem Glow
+const eso={rings:5,flash:true,gold:false,colors:'theme'};
 class EscapeSim{
  constructor(n,seed){if(eso.rings>5)return new MegaRingSim(n,seed,eso.rings);const r=this.r=mulberry(seed);this.n=n;this.t=0;this.br=n<=4?ES.br:n<=8?ES.brMany:ES.brRef;spawnRing(this,n,r,n>1?50:0,ES.speed);
   this.rot0=ES.rings.map(()=>r()*Math.PI*2);this.om=ES.rings.map((_,i)=>(i%2?-1:1)*(.75+.22*i)*(r()<.5?1:-1));
@@ -53,8 +54,11 @@ class MegaRingSim{
   for(let a=0;a<this.n;a++)for(let b=a+1;b<this.n;b++)collide(this,a,b,br,br);
   for(let i=0;i<this.n;i++)keepSpeed(this,i,sp)}
 }
-// Farbverlauf in der Theme-Palette: innen gebrochenes Weiß (THEME.rim), außen Bernstein (THEME.acc)
-function megaCol(k,N){const a=hex(THEME.rim.slice(1)),b=hex(THEME.acc.slice(1)),f=N>1?k/(N-1):1;return rgba(a.map((v,i)=>Math.round(v+(b[i]-v)*f)))}
+// Ringfarbe k von N: Theme-Verlauf (innen gebrochenes Weiß THEME.rim, außen Bernstein THEME.acc) oder die alten Regenbogenfarben
+const RING_RAINBOW=['#FF4B2B','#FFB020','#3DDC84','#38B6FF','#B05CFF'];
+const ringRainbow=()=>eso.colors==='rainbow';
+function megaCol(k,N){if(ringRainbow())return N<=RING_RAINBOW.length?RING_RAINBOW[k]:`hsl(${(190+150*k/Math.max(1,N-1))|0},95%,60%)`;
+ const a=hex(THEME.rim.slice(1)),b=hex(THEME.acc.slice(1)),f=N>1?k/(N-1):1;return rgba(a.map((v,i)=>Math.round(v+(b[i]-v)*f)))}
 function frameMega(st,sound){const s=st.sim,c=cx,N=s.N,rp=EM.rp;stepSim(st);if(st.endFrame!==null&&!st.winPos)st.winPos=[s.px[s.winner],s.py[s.winner]];
  if(st.z===undefined){st.z=0;st.brk=[];st.flashT=-9}
  let bS=0,kS=0;
@@ -72,7 +76,7 @@ function frameMega(st,sound){const s=st.sim,c=cx,N=s.N,rp=EM.rp;stepSim(st);if(s
  // Ringe (nur die sichtbaren), Lücke jeweils ausgespart
  const spc=N>=300?4.2:N>=100?6:9;c.lineCap='round';
  for(let q=s.b;q<N;q++){const rr=rp+(q-st.z)*spc;if(rr>R+10)break;const g=s.gapAt(q),cur=q===s.b;
-  c.strokeStyle=megaCol(q,N);c.globalAlpha=(cur?1:.85)*(1-k*.7);c.lineWidth=cur?9:Math.max(2,spc*.55);if(cur){c.shadowColor=c.strokeStyle;c.shadowBlur=8}
+  c.strokeStyle=megaCol(q,N);c.globalAlpha=(cur?1:.85)*(1-k*.7);c.lineWidth=cur?9:Math.max(2,spc*.55);if(cur){c.shadowColor=c.strokeStyle;c.shadowBlur=ringRainbow()?20:8}
   c.beginPath();c.arc(CX,CY,rr,g+s.gap/2,g-s.gap/2+Math.PI*2);c.stroke();c.shadowBlur=0}
  c.globalAlpha=1;
  // gebrochene Ringe fliegen kurz auseinander
@@ -103,7 +107,7 @@ function frameEscape(st,sound){const s=st.sim;if(s.mega)return frameMega(st,soun
  const c=cx,t=s.t;c.drawImage(st.bg,0,0);let k=0;if(st.endFrame!==null)k=ease((st.frame-outroStart(st))/(.8*FPS));
  // Ringe
  c.lineCap='round';ES.rings.forEach((rr,L)=>{const g=s.gapAt(L),fl=Math.max(0,1-(t-st.flash[L])/.15),pp=Math.max(0,1-(t-st.pop[L])/.4);
-  const rc=megaCol(L,ES.rings.length);c.strokeStyle=rc;c.globalAlpha=(.85+.15*fl)*(1-k*.7);c.lineWidth=10+6*fl+8*pp;c.shadowColor=rc;c.shadowBlur=4+14*pp;
+  const rc=megaCol(L,ES.rings.length);c.strokeStyle=rc;c.globalAlpha=(.85+.15*fl)*(1-k*.7);c.lineWidth=10+6*fl+8*pp;c.shadowColor=rc;c.shadowBlur=ringRainbow()?18+30*pp:4+14*pp;
   c.beginPath();c.arc(CX,CY,rr,g+s.gap/2,g-s.gap/2+Math.PI*2);c.stroke();c.shadowBlur=0;c.globalAlpha=1});
  // Spuren + Bälle
  for(let i=0;i<s.n;i++){const tr=st.trail[i];tr.push([s.px[i],s.py[i]]);if(tr.length>7)tr.shift();
