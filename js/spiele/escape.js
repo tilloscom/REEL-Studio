@@ -2,18 +2,21 @@
 // Alle Dateien teilen sich einen gemeinsamen Bereich; die Reihenfolge steht in index.html.
 
 // ------------------------------------------------------------ 2) Ball-Escape (Ringe mit Lücke)
-const ES={rings:[120,190,260,330,400],gap:.2,gapN:.16,br:24,speed:360,accel:90};
+// Kugelgröße: br bis 4 Teilnehmer, brMany bis 8, darüber brRef (mehr passen nicht in den inneren Ring).
+// Durchlass-Regel an der Lücke wie mit den alten Größen (brRef, ringRef), mal passK: große Kugeln treffen die Ringe öfter,
+// deshalb ist jede Lücke etwas weniger durchlässig, damit die Dauer gleich bleibt
+const ES={rings:[110,192,274,356,438],gap:.2,gapN:.16,br:36,brMany:30,brRef:24,ringRef:[120,190,260,330,400],passK:.5,speed:360,accel:90};
 // Optionen (Oberfläche + Wochenplan): rings 5 = klassisches Escape, 50/100/300 = Mega-Ringe
 const eso={rings:5,flash:true,gold:false};
 class EscapeSim{
- constructor(n,seed){if(eso.rings>5)return new MegaRingSim(n,seed,eso.rings);const r=this.r=mulberry(seed);this.n=n;this.t=0;this.br=ES.br;spawnRing(this,n,r,n>1?50:0,ES.speed);
+ constructor(n,seed){if(eso.rings>5)return new MegaRingSim(n,seed,eso.rings);const r=this.r=mulberry(seed);this.n=n;this.t=0;this.br=n<=4?ES.br:n<=8?ES.brMany:ES.brRef;spawnRing(this,n,r,n>1?50:0,ES.speed);
   this.rot0=ES.rings.map(()=>r()*Math.PI*2);this.om=ES.rings.map((_,i)=>(i%2?-1:1)*(.75+.22*i)*(r()<.5?1:-1));
   this.gap=ES.gap+ES.gapN/n;this.lvl=Array(n).fill(0);this.out=Array(n).fill(false);this.outT=Array(n).fill(-1);this.ev=[];this.winner=null;this.endT=0;this.over=false}
  gapAt(k,t=this.t){return this.rot0[k]+this.om[k]*t}
  step(){const t=this.t+=DT,r=this.r,sp=ES.speed*(1+t/ES.accel),br=this.br,NR=ES.rings.length;
   for(let i=0;i<this.n;i++){this.px[i]+=this.vx[i]*DT;this.py[i]+=this.vy[i]*DT;if(this.out[i])continue;
    const dx=this.px[i]-CX,dy=this.py[i]-CY,d=Math.hypot(dx,dy)||1e-6,nx=dx/d,ny=dy/d,L=this.lvl[i],a=Math.atan2(dy,dx);
-   if(d>ES.rings[L]-br){const rr=ES.rings[L],half=this.gap/2-Math.asin(br/rr)*.3;
+   if(d>ES.rings[L]-br){const rr=ES.rings[L],half=(this.gap/2-Math.asin(ES.brRef/ES.ringRef[L])*.3)*ES.passK;
     if(Math.abs(angDiff(a,this.gapAt(L)))<half){this.lvl[i]++;this.ev.push([t,'pass',this.px[i],this.py[i],i,L]);
      if(this.lvl[i]>=NR){this.out[i]=true;this.outT[i]=t;if(this.winner===null){this.winner=i;this.endT=t;this.over=true;this.ev.push([t,'win',CX,CY,i])}}}
     else{this.px[i]=CX+nx*(rr-br);this.py[i]=CY+ny*(rr-br);const vn=this.vx[i]*nx+this.vy[i]*ny;
@@ -29,11 +32,11 @@ class EscapeSim{
 // Die Lücken der Ringe liegen spiralförmig leicht versetzt: liegt die nächste Lücke direkt dahinter, bricht sie gleich mit (Kette).
 // Wer am Ende die meisten Ringe gebrochen hat, gewinnt (Gleichstand: wer den letzten gebrochen hat).
 // Lücke wird aus Ringzahl N, Teilnehmerzahl n und Zieldauer T berechnet: Brüche pro Sekunde ≈ k·n·Lücke²/stag
-const EM={rp:250,br:20,speed:560,accel:80,om:.8,stag:.045,wob:.015,T:30,k:.127,nf2:.6,gmax:1.7};
+const EM={rp:250,br:30,brMany:20,speed:560,accel:80,om:.8,stag:.045,wob:.015,T:30,k:.127,nf2:.6,gmax:1.7};
 // (zwei Bälle treffen die Wand seltener als gedacht, daher Korrektur nf2; Werte durch Messung abgestimmt)
 const megaGap=(N,n)=>Math.min(EM.gmax,Math.sqrt(N/EM.T*EM.stag/(EM.k*(n<3?n*EM.nf2:n))));
 class MegaRingSim{
- constructor(n,seed,N){const r=this.r=mulberry(seed);this.mega=true;this.n=n;this.N=N;this.t=0;this.br=EM.br;spawnRing(this,n,r,n>1?50:0,EM.speed);
+ constructor(n,seed,N){const r=this.r=mulberry(seed);this.mega=true;this.n=n;this.N=N;this.t=0;this.br=n<=8?EM.br:EM.brMany;spawnRing(this,n,r,n>1?50:0,EM.speed);
   this.ph=r()*Math.PI*2;this.dir=r()<.5?1:-1;this.wph=r()*6;this.gap=megaGap(N,n);
   this.b=0;this.score=Array(n).fill(0);this.last=-1;this.ev=[];this.winner=null;this.endT=0;this.over=false}
  // Lage der Lücke von Ring k: versetzt um k·stag, alle drehen fast gleich schnell (leicht unterschiedlich)
@@ -75,9 +78,9 @@ function frameMega(st,sound){const s=st.sim,c=cx,N=s.N,rp=EM.rp;stepSim(st);if(s
  // gebrochene Ringe fliegen kurz auseinander
  st.brk=st.brk.filter(([q,bt])=>t-bt<.35);for(const[q,bt]of st.brk){const a=(t-bt)/.35;c.strokeStyle=megaCol(q,N);c.globalAlpha=1-a;c.lineWidth=6*(1-a)+1;c.beginPath();c.arc(CX,CY,rp*(1+.5*a),0,Math.PI*2);c.stroke()}c.globalAlpha=1;
  // Spuren + Bälle
- for(let i=0;i<s.n;i++){const tr=st.trail[i];tr.push([s.px[i],s.py[i]]);if(tr.length>7)tr.shift();tr.forEach((p,j)=>{c.fillStyle=rgba(st.scol[i],.08*j);c.beginPath();c.arc(p[0],p[1],EM.br*(.4+.08*j),0,7);c.fill()})}
- for(let i=0;i<s.n;i++){let x=s.px[i],y=s.py[i],rad=EM.br;
-  if(i===s.winner&&st.endFrame!==null){x=st.winPos[0]+(CX-st.winPos[0])*k;y=st.winPos[1]+(CY-40-st.winPos[1])*k;rad=EM.br*(1+3*k)}
+ for(let i=0;i<s.n;i++){const tr=st.trail[i];tr.push([s.px[i],s.py[i]]);if(tr.length>7)tr.shift();tr.forEach((p,j)=>{c.fillStyle=rgba(st.scol[i],.08*j);c.beginPath();c.arc(p[0],p[1],s.br*(.4+.08*j),0,7);c.fill()})}
+ for(let i=0;i<s.n;i++){let x=s.px[i],y=s.py[i],rad=s.br;
+  if(i===s.winner&&st.endFrame!==null){x=st.winPos[0]+(CX-st.winPos[0])*k;y=st.winPos[1]+(CY-40-st.winPos[1])*k;rad=s.br*(1+3*k)}
   drawR(c,st.spr[i],x,y,rad,i!==s.winner&&st.endFrame!==null?1-k*.6:1)}
  drawParts(st,c);
  // Gold-Finale: nach dem letzten Ring färbt sich alles golden
@@ -104,9 +107,9 @@ function frameEscape(st,sound){const s=st.sim;if(s.mega)return frameMega(st,soun
   c.beginPath();c.arc(CX,CY,rr,g+s.gap/2,g-s.gap/2+Math.PI*2);c.stroke();c.shadowBlur=0;c.globalAlpha=1});
  // Spuren + Bälle
  for(let i=0;i<s.n;i++){const tr=st.trail[i];tr.push([s.px[i],s.py[i]]);if(tr.length>7)tr.shift();
-  tr.forEach((p,j)=>{c.fillStyle=rgba(st.scol[i],.08*j);c.beginPath();c.arc(p[0],p[1],ES.br*(.4+.08*j),0,7);c.fill()})}
- for(let i=0;i<s.n;i++){let x=s.px[i],y=s.py[i],rad=ES.br,a=1;
-  if(i===s.winner&&st.endFrame!==null){x=st.winPos[0]+(CX-st.winPos[0])*k;y=st.winPos[1]+(CY-40-st.winPos[1])*k;rad=ES.br*(1+2.2*k)}
+  tr.forEach((p,j)=>{c.fillStyle=rgba(st.scol[i],.08*j);c.beginPath();c.arc(p[0],p[1],s.br*(.4+.08*j),0,7);c.fill()})}
+ for(let i=0;i<s.n;i++){let x=s.px[i],y=s.py[i],rad=s.br,a=1;
+  if(i===s.winner&&st.endFrame!==null){x=st.winPos[0]+(CX-st.winPos[0])*k;y=st.winPos[1]+(CY-40-st.winPos[1])*k;rad=s.br*(1+2.2*k)}
   else if(s.out[i]&&st.endFrame!==null)a=1-k;
   if(x>-100&&x<W+100&&y>-100&&y<H+100)drawR(c,st.spr[i],x,y,rad,a)}
  drawParts(st,c);const NR=ES.rings.length;

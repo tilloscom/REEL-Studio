@@ -2,9 +2,10 @@
 // Alle Dateien teilen sich einen gemeinsamen Bereich; die Reihenfolge steht in index.html.
 
 // ------------------------------------------------------------ 4) Wachsende Bälle
-const GR={r0:34,wall:1.8,eat:1.6,lose:3.6,min:15,win:.5,speed:420};
+// Startgröße: r0 bis 4 Teilnehmer, r0m bis 8, r0x darüber (sonst stoßen sie zu oft zusammen und es geht zu schnell)
+const GR={r0:51,r0m:46,r0x:40,wall:1.8,eat:1.6,lose:3.6,min:15,win:.5,speed:340};
 class GrowSim{
- constructor(n,seed){const r=this.r=mulberry(seed);this.n=n;this.t=0;spawnRing(this,n,r,R*.5,GR.speed);this.rad=Array(n).fill(GR.r0);
+ constructor(n,seed){const r=this.r=mulberry(seed);this.n=n;this.t=0;spawnRing(this,n,r,R*.5,GR.speed);this.rad=Array(n).fill(n<=4?GR.r0:n<=8?GR.r0m:GR.r0x);
   this.alive=Array(n).fill(true);this.deathT=Array(n).fill(-1);this.ev=[];this.winner=null;this.endT=0;this.over=false}
  aliveN(){return this.alive.filter(Boolean).length}
  step(){const t=this.t+=DT,r=this.r;

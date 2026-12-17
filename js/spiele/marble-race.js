@@ -2,14 +2,14 @@
 // Alle Dateien teilen sich einen gemeinsamen Bereich; die Reihenfolge steht in index.html.
 
 // ------------------------------------------------------------ 3) Murmel-Rennen
-const RC={sections:12,pool:['pegs','zig','funnel','spin','bump','mill','gate','tramp','slalom','boost'],br:30,g:1100,eSeg:.35,ePeg:.55,vmax:1300,left:70,right:1010};
+const RC={sections:12,pool:['pegs','zig','funnel','spin','bump','mill','gate','tramp','slalom','boost'],br:45,g:1100,eSeg:.35,ePeg:.55,vmax:1300,left:70,right:1010};
 class RaceSim{
  constructor(n,seed){const r=this.r=mulberry(seed);this.n=n;this.t=0;this.br=RC.br;this.segs=[];this.pegs=[];this.spin=[];this.bump=[];this.gates=[];this.boosts=[];
   const L=RC.left,Rr=RC.right,Wd=Rr-L;let y=520;
   this.segs.push({x1:L,y1:-2000,x2:L,y2:99999},{x1:Rr,y1:-2000,x2:Rr,y2:99999});
   const sec={
-   pegs:()=>{const rows=5,sx=112;for(let k=0;k<rows;k++){const off=k%2?sx/2:0;for(let x=L+60+off;x<Rr-40;x+=sx)if(x-L>RC.br*2+30&&Rr-x>RC.br*2+30)this.pegs.push({x:x+(r()-.5)*14,y:y+k*95,r:13})}y+=rows*95+80},
-   zig:()=>{for(let k=0;k<3;k++){const left=(k%2===0);const gap=118;if(left)this.segs.push({x1:L,y1:y,x2:Rr-gap,y2:y+150});else this.segs.push({x1:Rr,y1:y,x2:L+gap,y2:y+150});y+=270}y+=40},
+   pegs:()=>{const rows=5,sx=RC.br*2+56;for(let k=0;k<rows;k++){const off=k%2?sx/2:0;for(let x=L+60+off;x<Rr-40;x+=sx)if(x-L>RC.br*2+30&&Rr-x>RC.br*2+30)this.pegs.push({x:x+(r()-.5)*14,y:y+k*95,r:13})}y+=rows*95+80},
+   zig:()=>{for(let k=0;k<3;k++){const left=(k%2===0);const gap=Math.max(118,RC.br*2+40);if(left)this.segs.push({x1:L,y1:y,x2:Rr-gap,y2:y+150});else this.segs.push({x1:Rr,y1:y,x2:L+gap,y2:y+150});y+=270}y+=40},
    funnel:()=>{const g=RC.br*2.9;this.segs.push({x1:L,y1:y,x2:CX-g/2,y2:y+230},{x1:Rr,y1:y,x2:CX+g/2,y2:y+230});y+=330},
    spin:()=>{this.spin.push({cx:L+Wd*.28,cy:y+130,len:250,om:2.6*(r()<.5?1:-1),ph:r()*6},{cx:L+Wd*.72,cy:y+130,len:250,om:-2.4*(r()<.5?1:-1),ph:r()*6});y+=330},
    bump:()=>{for(let k=0;k<3;k++)this.bump.push({x:L+Wd*(.2+.3*k)+(r()-.5)*40,y:y+120+(k%2)*130,r:42});y+=380},
@@ -23,7 +23,7 @@ class RaceSim{
   for(const s of plan)sec[s]();this.inB=[];
   this.finishY=y+160;this.px=[];this.py=[];this.vx=[];this.vy=[];
   const order=shuffle([...Array(n).keys()],r);
-  for(let i=0;i<n;i++){const k=order[i];this.px[i]=L+70+(Wd-140)*(n>1?k/(n-1):.5);this.py[i]=330+(k%2)*40;this.vx[i]=(r()-.5)*120;this.vy[i]=0}
+  for(let i=0;i<n;i++){const k=order[i];this.px[i]=L+70+(Wd-140)*(n>1?k/(n-1):.5);this.py[i]=330+(k%2)*60;this.vx[i]=(r()-.5)*120;this.vy[i]=0}
   this.pY=this.py.slice();this.pT=Array(n).fill(0);this.done=Array(n).fill(false);this.place=Array(n).fill(0);this.doneT=Array(n).fill(-1);this.slow=Array(n).fill(0);this.nDone=0;
   this.ev=[];this.winner=null;this.endT=0;this.over=false}
  segHit(i,x1,y1,x2,y2,e,svx=0,svy=0,tag='seg'){const br=this.br,dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy,tt=clamp(((this.px[i]-x1)*dx+(this.py[i]-y1)*dy)/L2,0,1),qx=x1+tt*dx,qy=y1+tt*dy,
