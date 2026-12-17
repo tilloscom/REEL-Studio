@@ -77,8 +77,24 @@ const F={
  egypt:['Egypt','Ägypten','E0B000',.5,DRAW.egypt],
  morocco:['Morocco','Marokko','1FA855',.5,DRAW.morocco],
 };
-const FALLBACK=['FF6B00','00D1B2','B05CFF','FF4FA3','7CFF4F','00B7FF','FFFFFF','FFD23F'];
-function stringColors(codes){const out=[];const near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<90;for(const c of codes){let col=hex(F[c][2]);if(out.some(o=>near(col,o))){for(const f of FALLBACK){const h=hex(f);if(!out.some(o=>near(h,o))){col=h;break}}}out.push(col)}return out}
+// Teamfarben aus der Flagge: [Hauptfarbe, Zweitfarbe]. Ist die Hauptfarbe im Video schon (fast) vergeben, kommt die Zweitfarbe.
+const FLAG_COL={germany:['FFCE00','DD0000'],france:['0055A4','EF4135'],italy:['009246','CE2B37'],spain:['AA151B','F1BF00'],usa:['B22234','3C3B6E'],
+ uk:['C8102E','012169'],netherlands:['AE1C28','21468B'],austria:['ED2939','FFFFFF'],switzerland:['FF0000','FFFFFF'],poland:['DC143C','FFFFFF'],
+ ukraine:['0057B7','FFD700'],russia:['0039A6','D52B1E'],turkey:['E30A17','FFFFFF'],belgium:['FDDA24','EF3340'],portugal:['DA291C','046A38'],
+ sweden:['006AA7','FECC00'],norway:['BA0C2F','00205B'],denmark:['C8102E','FFFFFF'],finland:['002F6C','FFFFFF'],ireland:['169B62','FF883E'],
+ greece:['0D5EAF','FFFFFF'],hungary:['CE2939','477050'],romania:['FCD116','002B7F'],croatia:['FF0000','171796'],japan:['BC002D','FFFFFF'],
+ china:['EE1C25','FFFF00'],korea:['0047A0','CD2E3A'],india:['FF9933','138808'],philippines:['0038A8','CE1126'],indonesia:['FF0000','FFFFFF'],
+ vietnam:['DA251D','FFFF00'],pakistan:['01411C','FFFFFF'],brazil:['009C3B','FFDF00'],argentina:['74ACDF','FFFFFF'],mexico:['006847','CE1126'],
+ colombia:['FCD116','003893'],canada:['FF0000','FFFFFF'],australia:['012169','E4002B'],nigeria:['008751','FFFFFF'],egypt:['CE1126','C09300'],
+ morocco:['C1272D','006233']};
+const FALLBACK=['E07A3A','3FA7A0','9B6BD6','D9649A','8CC152','4A9FD8','D8D2C4','D9B44A'];
+// Flaggenfarbe leicht entsättigen und so aufhellen, dass sie auf dunklem Grund gut sichtbar ist (Weiß wird gebrochenes Weiß)
+function toneCol(h){let[r,g,b]=hex(h).map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let l=(mx+mn)/2,s2=d?d/(1-Math.abs(2*l-1)):0,hh=0;
+ if(d)hh=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;if(s2<.12&&l>.8)return[226,220,208];s2=Math.min(.7,s2*.8);l=clamp(l,.5,.63);
+ const C=(1-Math.abs(2*l-1))*s2,X=C*(1-Math.abs(hh%2-1)),m=l-C/2,[a,b2,c2]=[[C,X,0],[X,C,0],[0,C,X],[0,X,C],[X,0,C],[C,0,X]][Math.floor(hh)%6];return[a,b2,c2].map(v=>Math.round((v+m)*255))}
+function stringColors(codes){const out=[];const near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<90;
+ for(const c of codes){const opts=(FLAG_COL[c]||[F[c][2]]).map(toneCol);let col=opts.find(o=>!out.some(x=>near(o,x)));
+  if(!col)col=FALLBACK.map(toneCol).find(o=>!out.some(x=>near(o,x)))||opts[0];out.push(col)}return out}
 
 function ballSprite(code,r){const s=Math.ceil(2*r+r*.3),c=document.createElement('canvas');c.width=c.height=s;c._r=r;const g=c.getContext('2d'),m=s/2;
  g.save();g.beginPath();g.arc(m,m,r,0,7);g.clip();const fh=2*r,fw=fh*1.6;g.translate(m-fw*F[code][3],m-r);F[code][4](g,fw,fh);g.restore();
