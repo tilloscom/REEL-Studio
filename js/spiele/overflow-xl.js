@@ -101,6 +101,10 @@ function drawGear(c,rot){const V=MXV.gear,T=V.teeth;c.beginPath();for(let q=0;q<
 function drawSaw(c,x,y,spin){const V=MXV.saw,n=16,r0=V.rb-4,r1=V.rb+6;c.beginPath();for(let q=0;q<n;q++){const a=spin+q*2*Math.PI/n;c.lineTo(x+r0*Math.cos(a),y+r0*Math.sin(a));c.lineTo(x+r1*Math.cos(a+.18),y+r1*Math.sin(a+.18))}c.closePath();
  const g=c.createRadialGradient(x-14,y-14,4,x,y,r1);g.addColorStop(0,'#FFFFFF');g.addColorStop(.6,'#C3BACF');g.addColorStop(1,'#7A6F8C');c.fillStyle=g;c.fill();c.strokeStyle='#2B2036';c.lineWidth=3;c.stroke();
  c.fillStyle=THEMES.overflow.acc2;c.beginPath();c.arc(x,y,V.rb*.3,0,7);c.fill();c.fillStyle='#FFF';c.beginPath();c.arc(x,y,V.rb*.1,0,7);c.fill()}
+// Hintergrund-Ausschnitt mit weichem Übergang: deckt oben bis kurz über dem Ring und unten ab kurz unter dem Ring alles ab
+function massCover(bg){const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');g.drawImage(bg,0,0);g.globalCompositeOperation='destination-in';
+ const gr=g.createLinearGradient(0,0,0,H),f=y=>y/H;gr.addColorStop(0,'#000');gr.addColorStop(f(440),'#000');gr.addColorStop(f(488),'rgba(0,0,0,0)');gr.addColorStop(f(1345),'rgba(0,0,0,0)');gr.addColorStop(f(1392),'#000');gr.addColorStop(1,'#000');
+ g.fillStyle=gr;g.fillRect(0,0,W,H);return o}
 function frameMass(st,sound){const s=st.sim;stepSim(st);let sp=0;useTheme('mass');const T=THEME,de=st.de;
  while(st.evp<s.ev.length){const [et,ty,x,y,b]=s.ev[st.evp++];if(ty==='split'){if(sound&&sp++<2)snd(SND.dup)}else if(ty==='drain'){sound&&MUS.hit()}else if(ty==='break'){sound&&SND.crash()}else if(ty==='death'){sound&&SND.death()}else if(ty==='win'){sound&&SND.win()}}
  const c=cx,t=s.t,br=MX.br,bk=s.broken,ft=bk?s.ft:0;c.drawImage(bk?st.bg2:st.bg,0,0);
@@ -119,6 +123,8 @@ function frameMass(st,sound){const s=st.sim;stepSim(st);let sp=0;useTheme('mass'
  if(bk)for(const q of s.shards){const px=CX+(R+13)*Math.cos(q.m),py=CY+(R+13)*Math.sin(q.m);c.save();c.translate(px+q.ox,py+q.oy);c.rotate(q.rot);c.translate(-px,-py);c.lineCap='butt';
   c.strokeStyle=MASS_BAND;c.lineWidth=26;c.beginPath();c.arc(CX,CY,R+13,q.s0,q.s1);c.stroke();c.strokeStyle=T.rim;c.lineWidth=4;c.beginPath();c.arc(CX,CY,R+26,q.s0,q.s1);c.stroke();c.restore()}
  c.restore();
+ // nach dem Bruch: oben (große Zahl) und unten (Farbleiste, Zahlen) den Hintergrund weich drüberlegen, damit fliegende Bälle dort ausgeblendet sind
+ if(bk){if(!st.cover)st.cover=massCover(st.bg2);c.drawImage(st.cover,0,0)}
  if(bk&&ft<.35){c.fillStyle=`rgba(255,240,250,${.25*(1-ft/.35)})`;c.fillRect(0,0,W,H)}
  // Große Zahl oben (der Star), darunter Kapazität und Füllstand
  const fill=Math.min(1,s.total/s.cap),ov=st.endFrame!==null&&s.result==='overflow',tot=s.total.toLocaleString('de-DE');
