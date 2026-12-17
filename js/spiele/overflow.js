@@ -66,6 +66,6 @@ function frameOverflow(st,sound){const s=st.sim;stepSim(st);
  drawParts(st,c);
  const cnt=s.cnt.slice();
  scoreboard(c,st,[...Array(s.n).keys()].sort((x,y)=>cnt[y]-cnt[x]).map(i=>({i,label:st.names[i],val:cnt[i]>0?String(cnt[i]):'OUT',col:cnt[i]>0?rgba(st.scol[i]):'#fff',dim:cnt[i]===0})),CY+R+90);
- if(st.endFrame!==null){const k=ease((st.frame-outroStart(st))/(.6*FPS));if(ov)headText(c,'OVERFLOW!',W/2,CY-R*.35,110,THEME.danger,k);
+ if(st.endFrame!==null){const k=ease((st.frame-outroStart(st))/(.6*FPS));if(ov)plateText(c,'OVERFLOW!',CY-R*.35,110,THEME.danger,k);
   winText(c,st,ease((st.frame-outroStart(st)-.4*FPS)/(.6*FPS)),CY+60,`${cnt[s.winner]} ${st.de?'Bälle':'balls'}`)}
  st.frame++;return st.endFrame!==null&&st.frame>=st.endFrame}

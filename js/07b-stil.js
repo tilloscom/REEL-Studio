@@ -117,10 +117,20 @@ function stylePill(c,s,y,alpha=1,col=THEME.ink,border=null,fill=null){const T=TH
 // Siegerfarbe passend zum Theme: auf Dunkel aufhellen, auf Hell abdunkeln
 function winColT(st,col){const sc=col||st.scol&&st.scol[st.sim.winner];if(!sc)return THEME.acc;let[r,g,b]=sc;const L=()=>(.2126*r+.7152*g+.0722*b)/255;
  if(THEME.dark)for(let i=0;i<12&&L()<.5;i++){r+=(255-r)*.18;g+=(255-g)*.18;b+=(255-b)*.18}else for(let i=0;i<12&&L()>.45;i++){r*=.85;g*=.85;b*=.85}return`rgb(${r|0},${g|0},${b|0})`}
-// Outro: Name groß, kleine gesperrte Zeile darunter, keine Box
+// Halbtransparente Platte mit weichgezeichnetem Hintergrund (hinter Siegertext und großen Einblendungen)
+function stylePlate(c,x,y,w,h,a){if(a<=0)return;const T=THEME;c.save();c.globalAlpha=a;c.beginPath();c.roundRect(x,y,w,h,30);c.clip();c.filter='blur(10px)';c.drawImage(c.canvas,0,0);c.filter='none';
+ c.fillStyle=T.dark?'rgba(6,7,11,.62)':'rgba(250,249,247,.7)';c.fillRect(0,0,W,H);c.restore();
+ c.save();c.globalAlpha=a*.9;c.strokeStyle=rgba(hex(T.ink.slice(1)),.14);c.lineWidth=2;c.beginPath();c.roundRect(x,y,w,h,30);c.stroke();c.restore()}
+// Große Einblendung (z. B. OVERFLOW!) auf Platte
+function plateText(c,s,y,fs,col,a){const T=THEME;fs=fitF(c,s,fs,W-160,T.head,800);c.font=`800 ${fs}px ${T.head}`;const w=Math.min(W-60,c.measureText(s).width+80);stylePlate(c,W/2-w/2,y-fs*.8-22,w,fs*.8+44,a);
+ c.save();c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=20;c.shadowOffsetY=6;textF(c,s,W/2,y,fs,col,T.head,800,'center',a);c.restore()}
+// Outro: Name groß, kleine gesperrte Zeile darunter, auf einer halbtransparenten Platte mit weichgezeichnetem Hintergrund
+// (blendet in ca. 0,4 s ein), damit der Text über Bällen, Feldern und Spielbrettern immer lesbar ist
 function styleWin(c,st,k,y=CY+200,extra='',name=null,col=null){if(k<=0)return;const T=THEME,g=GAMES[st.game],w=(name||(st.names[st.sim.winner]+' '+((st.sim.mega&&g.winMega)||g.win)[st.de?1:0])).toUpperCase(),sc=.85+.15*k;
- c.save();c.globalAlpha=k;c.translate(W/2,y);c.scale(sc,sc);headText(c,w,0,0,fitF(c,w,T.headSize*.82,W-100,T.head,800),col||winColT(st));c.restore();
- if(extra)spacedLine(c,extra,W/2,y+62,30,T.ink,'',T.acc,k*.85,W-120,T.num)}
+ const fs=fitF(c,w,T.headSize*.82,W-140,T.head,800);c.font=`800 ${fs}px ${T.head}`;const tw=Math.min(W-50,c.measureText(w).width+100),top=y-fs*.8-30,h=fs*.8+56+(extra?56:0),kp=Math.min(1,k*1.5);
+ stylePlate(c,W/2-tw/2,top,tw,h,kp);
+ c.save();c.globalAlpha=k;c.translate(W/2,y);c.scale(sc,sc);c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=20;c.shadowOffsetY=6;textF(c,w,0,0,fs,col||winColT(st),T.head,800);c.restore();
+ if(extra){c.save();c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=10;spacedLine(c,extra,W/2,y+62,30,T.ink,'',T.acc,k*.9,W-120,T.num);c.restore()}}
 // Teilen-Aufforderung (Outro): Pille mit Akzent-Rand an der Stelle der Frage-Pille
 function styleCTA(st,y){useTheme(st.game);const s=ctaText(st.de);if(!s)return;const k=ease((st.frame-outroStart(st)-1.2*FPS)/(.5*FPS));if(k<=0)return;
  stylePill(cx,s,y+(1-k)*24,k,THEME.ink,THEME.acc,THEME.ctaFill)}

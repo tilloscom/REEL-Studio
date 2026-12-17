@@ -134,6 +134,6 @@ function frameMass(st,sound){const s=st.sim;stepSim(st);let sp=0;useTheme('mass'
  if(st.endFrame!==null){const k=ease((st.frame-outroStart(st))/(.5*FPS));
   // dunkler Schleier über der Arena, damit der Text auch über Zahnrad und hellen Bällen lesbar ist
   c.fillStyle=`rgba(6,4,10,${.62*k})`;c.beginPath();c.arc(CX,CY,R+2,0,7);c.fill();if(ov){if(!bk){c.save();c.globalAlpha=k*(.6+.25*Math.sin(t*18));c.strokeStyle=T.acc2;c.lineWidth=10;c.beginPath();c.arc(CX,CY,R+26,0,7);c.stroke();c.restore()}
-   headText(c,'OVERFLOW!',W/2,CY-R*.3,fitF(c,'OVERFLOW!',104,W-140,T.head,800),T.acc2,k)}
+   plateText(c,'OVERFLOW!',CY-R*.3,104,T.acc2,k)}
   styleWin(c,st,ease((st.frame-outroStart(st)-.4*FPS)/(.6*FPS)),CY+70,`${s.cnt[s.winner].toLocaleString('de-DE')} ${de?'BÄLLE':'BALLS'}`)}
  st.frame++;return st.endFrame!==null&&st.frame>=st.endFrame}
