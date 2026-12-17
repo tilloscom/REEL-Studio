@@ -50,8 +50,8 @@ class MegaRingSim{
   for(let a=0;a<this.n;a++)for(let b=a+1;b<this.n;b++)collide(this,a,b,br,br);
   for(let i=0;i<this.n;i++)keepSpeed(this,i,sp)}
 }
-// Farbverlauf von innen nach außen
-const megaCol=(k,N)=>`hsl(${(190+150*k/Math.max(1,N-1))|0},95%,60%)`;
+// Farbverlauf in der Theme-Palette: innen gebrochenes Weiß (THEME.rim), außen Bernstein (THEME.acc)
+function megaCol(k,N){const a=hex(THEME.rim.slice(1)),b=hex(THEME.acc.slice(1)),f=N>1?k/(N-1):1;return rgba(a.map((v,i)=>Math.round(v+(b[i]-v)*f)))}
 function frameMega(st,sound){const s=st.sim,c=cx,N=s.N,rp=EM.rp;stepSim(st);if(st.endFrame!==null&&!st.winPos)st.winPos=[s.px[s.winner],s.py[s.winner]];
  if(st.z===undefined){st.z=0;st.brk=[];st.flashT=-9}
  let bS=0,kS=0;
@@ -69,7 +69,7 @@ function frameMega(st,sound){const s=st.sim,c=cx,N=s.N,rp=EM.rp;stepSim(st);if(s
  // Ringe (nur die sichtbaren), Lücke jeweils ausgespart
  const spc=N>=300?4.2:N>=100?6:9;c.lineCap='round';
  for(let q=s.b;q<N;q++){const rr=rp+(q-st.z)*spc;if(rr>R+10)break;const g=s.gapAt(q),cur=q===s.b;
-  c.strokeStyle=megaCol(q,N);c.globalAlpha=(cur?1:.85)*(1-k*.7);c.lineWidth=cur?9:Math.max(2,spc*.55);if(cur){c.shadowColor=c.strokeStyle;c.shadowBlur=20}
+  c.strokeStyle=megaCol(q,N);c.globalAlpha=(cur?1:.85)*(1-k*.7);c.lineWidth=cur?9:Math.max(2,spc*.55);if(cur){c.shadowColor=c.strokeStyle;c.shadowBlur=8}
   c.beginPath();c.arc(CX,CY,rr,g+s.gap/2,g-s.gap/2+Math.PI*2);c.stroke();c.shadowBlur=0}
  c.globalAlpha=1;
  // gebrochene Ringe fliegen kurz auseinander
@@ -91,7 +91,6 @@ function frameMega(st,sound){const s=st.sim,c=cx,N=s.N,rp=EM.rp;stepSim(st);if(s
  st.frame++;return st.endFrame!==null&&st.frame>=st.endFrame}
 
 // ------------------------------------------------------------ Frame: Escape
-const RING_COL=['#FF4B2B','#FFB020','#3DDC84','#38B6FF','#B05CFF'];
 function frameEscape(st,sound){const s=st.sim;if(s.mega)return frameMega(st,sound);stepSim(st);if(st.endFrame!==null&&!st.winPos)st.winPos=[s.px[s.winner],s.py[s.winner]];
  st.flash=st.flash||ES.rings.map(()=>-9);st.pop=st.pop||ES.rings.map(()=>-9);
  while(st.evp<s.ev.length){const [et,ty,x,y,b,L]=s.ev[st.evp++],col=st.scol[b];
@@ -101,7 +100,7 @@ function frameEscape(st,sound){const s=st.sim;if(s.mega)return frameMega(st,soun
  const c=cx,t=s.t;c.drawImage(st.bg,0,0);let k=0;if(st.endFrame!==null)k=ease((st.frame-outroStart(st))/(.8*FPS));
  // Ringe
  c.lineCap='round';ES.rings.forEach((rr,L)=>{const g=s.gapAt(L),fl=Math.max(0,1-(t-st.flash[L])/.15),pp=Math.max(0,1-(t-st.pop[L])/.4);
-  c.strokeStyle=RING_COL[L];c.globalAlpha=(.85+.15*fl)*(1-k*.7);c.lineWidth=10+6*fl+8*pp;c.shadowColor=RING_COL[L];c.shadowBlur=18+30*pp;
+  const rc=megaCol(L,ES.rings.length);c.strokeStyle=rc;c.globalAlpha=(.85+.15*fl)*(1-k*.7);c.lineWidth=10+6*fl+8*pp;c.shadowColor=rc;c.shadowBlur=4+14*pp;
   c.beginPath();c.arc(CX,CY,rr,g+s.gap/2,g-s.gap/2+Math.PI*2);c.stroke();c.shadowBlur=0;c.globalAlpha=1});
  // Spuren + Bälle
  for(let i=0;i<s.n;i++){const tr=st.trail[i];tr.push([s.px[i],s.py[i]]);if(tr.length>7)tr.shift();
@@ -112,6 +111,6 @@ function frameEscape(st,sound){const s=st.sim;if(s.mega)return frameMega(st,soun
   if(x>-100&&x<W+100&&y>-100&&y<H+100)drawR(c,st.spr[i],x,y,rad,a)}
  drawParts(st,c);const NR=ES.rings.length;
  const order=[...Array(s.n).keys()].sort((a,b)=>(s.lvl[b]-s.lvl[a])||(a-b));
- scoreboard(c,st,order.map(i=>({i,label:st.names[i],val:s.out[i]?(st.de?'RAUS':'OUT'):`${s.lvl[i]}/${NR}`,col:s.lvl[i]>0?RING_COL[Math.min(s.lvl[i],NR)-1]:'#fff'})),CY+R+70);
+ scoreboard(c,st,order.map(i=>({i,label:st.names[i],val:s.out[i]?(st.de?'RAUS':'OUT'):`${s.lvl[i]}/${NR}`,col:s.lvl[i]>0?megaCol(Math.min(s.lvl[i],NR)-1,NR):'#fff'})),CY+R+70);
  if(st.endFrame!==null)winText(c,st,ease((st.frame-outroStart(st))/(.6*FPS)));
  st.frame++;return st.endFrame!==null&&st.frame>=st.endFrame}
