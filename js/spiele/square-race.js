@@ -60,7 +60,7 @@ class SquareSim{
 
 // ------------------------------------------------------------ Frame: Square Race
 function squareSprite(code,S){const pad=S*.12,sz=Math.ceil(S+2*pad),c=document.createElement('canvas');c.width=c.height=sz;c._s=S;const g=c.getContext('2d');
- g.save();g.beginPath();g.roundRect(pad,pad,S,S,S*.18);g.clip();const fw=S*1.6;g.translate(pad+S/2-fw*F[code][3],pad);F[code][4](g,fw,S);g.restore();
+ g.save();g.beginPath();g.roundRect(pad,pad,S,S,S*.18);g.clip();flagCrop(g,code,pad+S/2,pad,S);g.restore();
  g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=S*.07;g.beginPath();g.roundRect(pad,pad,S,S,S*.18);g.stroke();return c}
 function sqBoard(s,st){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(st.bg,0,0);const T=SQ.tile;
  g.fillStyle=THEME.floor1;g.fillRect(s.x0,s.y0,s.TW*T,s.TH*T);

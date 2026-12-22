@@ -65,7 +65,7 @@ function applyItem(o){const lang=o.lang==='de'?'de':'en';fw.lang=lang;gs.lang=la
  sync();setMode(o.game,true)}
 async function savePlanBlob(o){if(!o._blob)return;if(!dl){o.status='fail';o.msg='Speichern geht nur auf claude.ai im Browser.';renderPlan();return false}
  try{await dl.save({filename:o._name,data:o._blob});o._blob=null;o.status='ok';renderPlan();return true}catch(e){o.status='fail';o.msg=e&&e.code==='declined'?'Speichern abgebrochen – „Speichern“ antippen.':'Konnte nicht speichern – „Speichern“ antippen.';renderPlan();return false}}
-async function runPlan(only){if(PLAN.running)return;PLAN.running=true;PLAN.abort=false;const single=!!only;const list=only||PLAN.items.map((o,i)=>i).filter(i=>PLAN.items[i].status!=='ok');
+async function runPlan(only){if(PLAN.running)return;PLAN.running=true;PLAN.abort=false;await FONTS_READY;const single=!!only;const list=only||PLAN.items.map((o,i)=>i).filter(i=>PLAN.items[i].status!=='ok');
  for(const i of list){const o=PLAN.items[i];if(PLAN.abort)break;if(o.err)continue;
   if(needsPhoto(o)&&!o._base){o.status='skip';o.msg='Übersprungen: Foto fehlt'+(o.search?` (Pexels: „${o.search}“)`:'');renderPlan();continue}
   o.status='run';renderPlan();applyItem(o);await sleep(250);

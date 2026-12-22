@@ -28,7 +28,8 @@ index.html            Oberfläche (Tabs, Formulare, Vorschau) + Reihenfolge der 
 css/style.css         Gestaltung
 js/01-grundlagen.js   Hilfsfunktionen ($, Farben, Canvas cv/cx)
 js/02-physik.js       Konstanten (W, H, FPS …), Zufall (mulberry), Stöße
-js/03-flaggen.js      Länderflaggen, gezeichnet (F = alle Teilnehmer, DRAW = Zeichenfunktionen)
+js/03a-flaggen-bilder.js  Echte Länderflaggen als Vektorgrafik (FLAG_SVG, Quelle flag-icons, MIT-Lizenz), fest eingebaut
+js/03-flaggen.js      Länder (F = alle Teilnehmer), Flaggen laden und zeichnen (FLAGS_READY, flagCrop), Teamfarben (FLAG_COL)
 js/04-teams.js        Eigene Teams, Monate/Sternzeichen (SET12), Kategorien (CATS), Interaktions-Stufen (TIER)
 js/05-audio.js        Soundeffekte (SND)
 js/06-musik.js        Musik (SONGS, STYLES, MUS)
@@ -58,7 +59,7 @@ JSON-Liste, ein Objekt pro Video. Felder u. a.: `day`, `date` (YYYY-MM-DD), `tim
 
 ## Regeln für die Videos
 - Format immer 1080×1920, 30 FPS. Texte standardmäßig **Englisch**, Deutsch als Option.
-- **Keine Wappen, Logos oder fremden Bilder** einbauen, eigene Teams nur über Farben, Kürzel und Muster.
+- **Keine Vereinswappen, Logos oder fremden Bilder** einbauen, eigene Teams nur über Farben, Kürzel und Muster. Ausnahme: die echten Nationalflaggen (auch mit Staatswappen) aus `js/03a-flaggen-bilder.js`. Neues Land: SVG im Format 4x3 aus flag-icons dort ergänzen, dazu `F` und `FLAG_COL` in `js/03-flaggen.js`.
 - **Keine urheberrechtlich geschützte Musik** einbauen, nur eigene oder gemeinfreie Melodien.
 - Texte dürfen nie über den Rand laufen (siehe `footTxt`, `fitLines`).
 - Gespeicherte Daten im Browser (`localStorage`): `reelstudio` (Einstellungen), `reelstudio-teams` (eigene Teams), `reelstudio-plan` (Wochenplan). Diese Namen nicht ändern.

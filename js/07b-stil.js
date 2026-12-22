@@ -79,7 +79,7 @@ function styleBg(game,duel){useTheme(game);const c=document.createElement('canva
 // Fahne/Muster, Glanzpunkt, Innenschatten, feine helle Kante, weicher Schlagschatten
 function ballSpriteT(code,r){const s=Math.ceil(2*r+r*.5),c=document.createElement('canvas');c.width=c.height=s;c._r=r;const g=c.getContext('2d'),m=s/2;
  g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=r*.22;g.shadowOffsetY=r*.1;g.fillStyle='#000';g.beginPath();g.arc(m,m,r*.98,0,7);g.fill();g.restore();
- g.save();g.beginPath();g.arc(m,m,r,0,7);g.clip();const fh=2*r,fw2=fh*1.6;g.translate(m-fw2*F[code][3],m-r);F[code][4](g,fw2,fh);g.restore();
+ g.save();g.beginPath();g.arc(m,m,r,0,7);g.clip();flagCrop(g,code,m,m-r,2*r);g.restore();
  shadeBall(g,m,m,r);return c}
 // Glanz und Tiefe über einen bereits gezeichneten Kreis legen (auch für einfarbige Bälle)
 function shadeBall(g,x,y,r,edge=true){let gr=g.createRadialGradient(x,y,r*.55,x,y,r);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.38)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();

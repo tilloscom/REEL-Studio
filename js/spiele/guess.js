@@ -6,7 +6,7 @@ const S=896,BX=(W-S)/2,BY=520;
 const gs={img:null,base:null,lang:'en',cat:'animal',flag:null,look:'pixel'}; // look: 'pixel' = Schnitte, 'marbles' = Murmeln
 const GCAT={animal:['Tier','THE ANIMAL','DAS TIER',1],flag:['Flagge (aus der Liste)','THE FLAG','DIE FLAGGE',0],fruit:['Obst & Gemüse','THE FRUIT','DAS OBST',1],food:['Essen','THE FOOD','DAS ESSEN',0],place:['Ort / Sehenswürdigkeit','THE PLACE','DEN ORT',0],car:['Auto','THE CAR','DAS AUTO',0],object:['Gegenstand','THE OBJECT','DEN GEGENSTAND',1],other:['Sonstiges','IT','ES',0]};
 function guessTitle(){const c=GCAT[gs.cat],de=gs.lang==='de';return($('g-title').value||(de?`ERRÄTST DU/${c[2]}?`:`CAN YOU GUESS/${c[1]}?`)).toUpperCase()}
-function flagImage(code){const c=document.createElement('canvas');c.width=c.height=1200;const g=c.getContext('2d');g.fillStyle='#1b1c26';g.fillRect(0,0,1200,1200);const w=1120,h=w/1.6;g.save();g.translate((1200-w)/2,(1200-h)/2);g.beginPath();g.rect(0,0,w,h);g.clip();F[code][4](g,w,h);g.restore();return c}
+function flagImage(code){const c=document.createElement('canvas');c.width=c.height=1200;const g=c.getContext('2d');g.fillStyle='#1b1c26';g.fillRect(0,0,1200,1200);const w=1120,h=w/flagRatio(code);g.save();g.translate((1200-w)/2,(1200-h)/2);g.beginPath();g.rect(0,0,w,h);g.clip();F[code][4](g,w,h);g.restore();return c}
 function gridFor(k){return[2**((k+1)>>1),2**(k>>1)]}
 function prepImage(img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,sq=Math.min(iw,ih),c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.imageSmoothingQuality='high';
  g.drawImage(img,(iw-sq)/2,(ih-sq)/2,sq,sq,0,0,S,S);
