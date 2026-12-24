@@ -10,17 +10,17 @@
 const THEMES={
  // nationballwars: bläulich getöntes Dunkel, Waben-Raster, gebrochenes Weiß, ein Akzent (Bernstein); schmale Grotesk + Monospace (HUD)
  nations:{id:'nations',dark:true,pattern:'hex',bg0:'#11151D',bg1:'#05060A',line:'rgba(236,231,220,.05)',vig:'5,6,10',
-  ink:'#ECE7DC',dim:'#8D929E',acc:'#FFB547',danger:'#FF5A4E',rim:'#E6DFD0',floor0:'#1A1F29',floor1:'#0B0D12',
+  ink:'#ECE7DC',dim:'#8D929E',sub:'#B4B8C2',acc:'#FFB547',danger:'#FF5A4E',rim:'#E6DFD0',floor0:'#1A1F29',floor1:'#0B0D12',
   panel:'rgba(8,10,15,.72)',ctaFill:'rgba(40,28,8,.85)',shadow:'rgba(0,0,0,.55)',
   head:'"Barlow Condensed", "Arial Narrow", Arial, sans-serif',headSize:156,num:'"JetBrains Mono", Consolas, monospace'},
  // oneballoverflow: Schwarz-Violett mit feinen Kreislinien (Struktur statt Fläche), die große Zahl ist der Star; Akzent Gelb, Zweitakzent Pink
  overflow:{id:'overflow',dark:true,pattern:'rings',bg0:'#1C1128',bg1:'#06040A',line:'rgba(255,196,120,.07)',vig:'6,4,10',
-  ink:'#F4EEF7',dim:'#9D90AF',acc:'#FFD34D',acc2:'#FF4FA3',danger:'#FF4FA3',rim:'#F4EEF7',floor0:'#1D132B',floor1:'#0A0610',
+  ink:'#F4EEF7',dim:'#9D90AF',sub:'#C3B8D1',acc:'#FFD34D',acc2:'#FF4FA3',danger:'#FF4FA3',rim:'#F4EEF7',floor0:'#1D132B',floor1:'#0A0610',
   panel:'rgba(12,7,18,.72)',ctaFill:'rgba(48,30,6,.85)',shadow:'rgba(0,0,0,.6)',
   head:'Unbounded, "Arial Black", Arial, sans-serif',headSize:112,num:'Unbounded, "Arial Black", Arial, sans-serif'},
  // onepixelguess: hell wie im Fotostudio (weiches Grau, Licht von oben), Objekte mit Schatten, ein Akzent (Koralle)
  guess:{id:'guess',dark:false,pattern:'studio',bg0:'#ECEAE6',bg1:'#9E9C99',line:'rgba(0,0,0,0)',vig:'60,58,56',
-  ink:'#1D1D21',dim:'#5F5D5A',acc:'#E2492F',danger:'#E2492F',rim:'#2A2A2E',floor0:'#DCDAD6',floor1:'#BDBBB7',
+  ink:'#1D1D21',dim:'#5F5D5A',sub:'#4A4845',acc:'#E2492F',danger:'#E2492F',rim:'#2A2A2E',floor0:'#DCDAD6',floor1:'#BDBBB7',
   panel:'rgba(250,249,247,.82)',ctaFill:'rgba(255,240,236,.92)',shadow:'rgba(40,36,30,.28)',
   head:'"Bricolage Grotesque", Arial, sans-serif',headSize:136,num:'"JetBrains Mono", Consolas, monospace'}};
 // Welches Spiel zu welchem Kanal gehört
@@ -39,11 +39,15 @@ const isStyled=g=>STYLED.has(g);
 function fitF(c,s,fs,maxW,font,weight=800){c.font=`${weight} ${fs}px ${font}`;const w=c.measureText(s).width;return w>maxW?fs*maxW/w:fs}
 function textF(c,s,x,y,fs,col,font,weight=800,align='center',alpha=1){c.save();c.globalAlpha=alpha;c.font=`${weight} ${fs}px ${font}`;c.textAlign=align;c.textBaseline='alphabetic';c.fillStyle=col;c.fillText(s,x,y);c.restore()}
 // Kleine, gesperrte Versal-Zeile; ein Wort (acc) in Akzentfarbe. Wird bei Bedarf kleiner, läuft nie über den Rand.
-function spacedLine(c,s,x,y,fs,col,acc='',accCol=THEME.acc,alpha=1,maxW=W-120,font=THEME.num,weight=600){s=s.toUpperCase();const A=acc.toUpperCase();
- let sp=fs*.22;const measure=z=>{c.font=`${weight} ${z}px ${font}`;let w=0;for(const ch of s)w+=c.measureText(ch).width+sp;return w-sp};
- let w=measure(fs);if(w>maxW){fs*=maxW/w;sp=fs*.22;w=measure(fs)}
+function spacedLine(c,s,x,y,fs,col,acc='',accCol=THEME.acc,alpha=1,maxW=W-120,font=THEME.num,weight=600,track=.22){s=s.toUpperCase();const A=acc.toUpperCase();
+ let sp=fs*track;const measure=z=>{c.font=`${weight} ${z}px ${font}`;let w=0;for(const ch of s)w+=c.measureText(ch).width+sp;return w-sp};
+ let w=measure(fs);if(w>maxW){fs*=maxW/w;sp=fs*track;w=measure(fs)}
  c.save();c.globalAlpha=alpha;c.font=`${weight} ${fs}px ${font}`;c.textBaseline='alphabetic';c.textAlign='left';let cx0=x-w/2;
  const ai=A?s.indexOf(A):-1;for(let i=0;i<s.length;i++){const ch=s[i];c.fillStyle=ai>=0&&i>=ai&&i<ai+A.length?accCol:col;c.fillText(ch,cx0,y);cx0+=c.measureText(ch).width+sp}c.restore()}
+// Unterzeilen und kleine Zeilen im Video: groß genug fürs Handy (44 px im Video = rund 16 px auf dem Handy), enger gesperrt, heller als dim
+function subLine(c,s,y,fs=44,col=THEME.sub,acc='',accCol=THEME.acc,alpha=1){spacedLine(c,s,W/2,y,fs,col,acc,accCol,alpha,W-90,THEME.num,700,.1)}
+// Zählerzeile direkt über der Arena; im Duell etwas kleiner, weil darüber die Kräfte-Leiste liegt
+function hudLine(c,st,s,acc='',accCol=THEME.acc){subLine(c,s,455,st.n===2?34:40,THEME.ink,acc,accCol)}
 // Großes Wort/Zahl mit weichem Schatten (Theme-Schrift)
 function headText(c,s,x,y,fs,col=THEME.ink,alpha=1,align='center'){c.save();c.shadowColor=THEME.shadow;c.shadowBlur=THEME.dark?24:18;c.shadowOffsetY=THEME.dark?8:6;textF(c,s,x,y,fs,col,THEME.head,800,align,alpha);c.restore()}
 
@@ -70,7 +74,7 @@ function styleArena(g,x=CX,y=CY,r=R){const T=THEME;g.save();
 function styleFloor(g,x=CX,y=CY,r=R){const T=THEME,fl=g.createRadialGradient(x,y-r*.35,r*.1,x,y,r);fl.addColorStop(0,T.floor0);fl.addColorStop(1,T.floor1);g.fillStyle=fl;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 // Titel-Block: großes Wort (Theme-Schrift, Schatten) + kleine gesperrte Zeile mit einem Akzentwort
 function styleTitle(g,title,sub,acc,y=250){const T=THEME,fs=fitF(g,title,title.length>12?T.headSize*.85:T.headSize,W-110,T.head,800);headText(g,title,W/2,y,fs);
- spacedLine(g,sub,W/2,y+58,30,T.dim,acc,T.acc,1,W-120,T.num)}
+ subLine(g,sub,y+68,44,T.sub,acc)}
 // Kompletter Hintergrund für Arena-Spiele
 function styleBg(game,duel){useTheme(game);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),tx=texts(game),gm=GAMES[game];
  styleBase(g);if(gm.arena)styleArena(g);else if(gm.floor)styleFloor(g);if(game!=='race')styleTitle(g,tx.title,tx.sub,(gm.acc||[]).find(w=>tx.sub.toUpperCase().includes(w.toUpperCase()))||'',duel?172:250);return c}
@@ -127,10 +131,10 @@ function plateText(c,s,y,fs,col,a){const T=THEME;fs=fitF(c,s,fs,W-160,T.head,800
 // Outro: Name groß, kleine gesperrte Zeile darunter, auf einer halbtransparenten Platte mit weichgezeichnetem Hintergrund
 // (blendet in ca. 0,4 s ein), damit der Text über Bällen, Feldern und Spielbrettern immer lesbar ist
 function styleWin(c,st,k,y=CY+200,extra='',name=null,col=null){if(k<=0)return;const T=THEME,g=GAMES[st.game],w=(name||(st.names[st.sim.winner]+' '+((st.sim.mega&&g.winMega)||g.win)[st.de?1:0])).toUpperCase(),sc=.85+.15*k;
- const fs=fitF(c,w,T.headSize*.82,W-140,T.head,800);c.font=`800 ${fs}px ${T.head}`;const tw=Math.min(W-50,c.measureText(w).width+100),top=y-fs*.8-30,h=fs*.8+56+(extra?56:0),kp=Math.min(1,k*1.5);
+ const fs=fitF(c,w,T.headSize*.82,W-140,T.head,800);c.font=`800 ${fs}px ${T.head}`;let tw=c.measureText(w).width+100;if(extra){c.font=`700 40px ${T.num}`;tw=Math.max(tw,c.measureText(extra.toUpperCase()).width+extra.length*4+90)}tw=Math.min(W-50,tw);const top=y-fs*.8-30,h=fs*.8+56+(extra?66:0),kp=Math.min(1,k*1.5);
  stylePlate(c,W/2-tw/2,top,tw,h,kp);
  c.save();c.globalAlpha=k;c.translate(W/2,y);c.scale(sc,sc);c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=20;c.shadowOffsetY=6;textF(c,w,0,0,fs,col||winColT(st),T.head,800);c.restore();
- if(extra){c.save();c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=10;spacedLine(c,extra,W/2,y+62,30,T.ink,'',T.acc,k*.9,W-120,T.num);c.restore()}}
+ if(extra){c.save();c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=10;subLine(c,extra,y+70,40,T.ink,'',T.acc,k*.95);c.restore()}}
 // Teilen-Aufforderung (Outro): Pille mit Akzent-Rand an der Stelle der Frage-Pille
 function styleCTA(st,y){useTheme(st.game);const s=ctaText(st.de);if(!s)return;const k=ease((st.frame-outroStart(st)-1.2*FPS)/(.5*FPS));if(k<=0)return;
  stylePill(cx,s,y+(1-k)*24,k,THEME.ink,THEME.acc,THEME.ctaFill)}

@@ -53,7 +53,7 @@ function frameOverflow(st,sound){const s=st.sim;stepSim(st);
  const fill=Math.min(1,s.total/OV.cap),ov=st.endFrame!==null&&s.result==='overflow';
  // Füllstand-Leiste (bei 2 Ländern stehen dort die Duell-Karten, dann nur die Zahl)
  if(s.n>2){c.fillStyle='rgba(236,231,220,.1)';c.beginPath();c.roundRect(240,392,600,12,6);c.fill();if(fill>0){c.fillStyle=fill>.85?THEME.danger:THEME.acc;c.beginPath();c.roundRect(240,392,Math.max(12,600*fill),12,6);c.fill()}}
- spacedLine(c,`${s.total} / ${OV.cap}`,W/2,452,30,THEME.ink);
+ hudLine(c,st,`${s.total} / ${OV.cap}`);
  // Behälter
  const gc=Math.PI/2,gh=OV.gap/2;c.lineCap='round';c.save();c.shadowColor='rgba(230,223,208,.45)';c.shadowBlur=ov?0:20;c.strokeStyle=ov?`rgba(255,90,78,${.6+.4*Math.sin(t*20)})`:THEME.rim;c.lineWidth=10;
  c.beginPath();c.arc(CX,CY,R+5,gc+gh,gc-gh+Math.PI*2);c.stroke();c.restore();

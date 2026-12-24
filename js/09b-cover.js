@@ -81,7 +81,7 @@ function coverGuess(g,job){const T=useTheme('guess'),de=job.de,c=GCAT[gs.cat],k=
 
 // ============================================================ Hütchenspiel: Startbild, der Gold-Becher ist angehoben
 function coverCups(g,job){const T=useTheme('cups'),de=job.de,tx=cupTexts(de),n=cupo.n,sp=n===3?330:n===4?262:208,sc=n===3?1.38:n===4?1.17:1,SP=cupSprites(),dy=1190-CUP_Y;
- styleBase(g);coverNr(g,job.nr);const y=coverHead(g,coverLines(tx.title),322,150);spacedLine(g,tx.sub,W/2,y+62,32,T.dim,de?'Goldkugel':'gold',CUP_GOLD,1,W-120,T.num);
+ styleBase(g);coverNr(g,job.nr);const y=coverHead(g,coverLines(tx.title),322,150);subLine(g,tx.sub,y+70,44,T.sub,de?'Goldkugel':'gold','#946700');
  g.save();g.translate(0,dy);cupTable(g);
  for(let k=0;k<n;k++){const up=k===job.start,x=W/2+(k-(n-1)/2)*sp,w=SP.cup.width*sc,h=SP.cup.height*sc;
   g.save();g.fillStyle='#2A251E';g.globalAlpha=up?.06:.22;g.beginPath();g.ellipse(x,CUP_Y+6,SP.cw*sc*.64*(up?.65:1),22*sc,0,0,7);g.fill();if(!up){g.globalAlpha=.42;g.beginPath();g.ellipse(x,CUP_Y+2,SP.cw*sc*.5,8*sc,0,0,7);g.fill()}g.restore();

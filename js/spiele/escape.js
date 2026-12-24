@@ -72,7 +72,7 @@ function frameMega(st,sound){const s=st.sim,c=cx,N=s.N,rp=EM.rp;stepSim(st);if(s
  const t=s.t;st.z+=(s.b-st.z)*.35;if(Math.abs(s.b-st.z)<.01)st.z=s.b;
  c.drawImage(st.bg,0,0);let k=0;if(st.endFrame!==null)k=ease((st.frame-outroStart(st))/(.8*FPS));
  // Zähler oben
- spacedLine(c,`${st.de?'RINGE':'RINGS'} ${s.b} / ${N}`,W/2,452,30,THEME.ink);
+ hudLine(c,st,`${st.de?'RINGE':'RINGS'} ${s.b} / ${N}`);
  // Ringe (nur die sichtbaren), Lücke jeweils ausgespart
  const spc=N>=300?4.2:N>=100?6:9;c.lineCap='round';
  for(let q=s.b;q<N;q++){const rr=rp+(q-st.z)*spc;if(rr>R+10)break;const g=s.gapAt(q),cur=q===s.b;

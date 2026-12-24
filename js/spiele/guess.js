@@ -20,19 +20,19 @@ function levelCanvas(k){gs.lv=gs.lv||{};if(gs.lv[k])return gs.lv[k];const[cols,r
 // Hintergrund im Kanal-Theme guess: Fotostudio, Titel (kleine Zeile + großes Wort), Bild auf hellem Passepartout mit weichem Schatten
 function guessBg(title){useTheme('guess');const T=THEME,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');styleBase(g);
  const lines=title.split(/[\/|]/).map(x=>x.trim()).filter(Boolean);
- if(lines.length>1){spacedLine(g,lines[0],W/2,262,34,T.dim,'',T.acc,1,W-120,T.num);const big=lines.slice(1).join(' ');headText(g,big,W/2,392,fitF(g,big,T.headSize,W-100,T.head,800))}
+ if(lines.length>1){subLine(g,lines[0],264,48);const big=lines.slice(1).join(' ');headText(g,big,W/2,392,fitF(g,big,T.headSize,W-100,T.head,800))}
  else headText(g,lines[0]||'',W/2,380,fitF(g,lines[0]||'',T.headSize,W-100,T.head,800));
  g.save();g.shadowColor='rgba(40,36,30,.38)';g.shadowBlur=70;g.shadowOffsetY=34;g.fillStyle=GUESS_MAT;g.beginPath();g.roundRect(BX-20,BY-20,S+40,S+40,26);g.fill();g.restore();
  g.strokeStyle='rgba(0,0,0,.07)';g.lineWidth=2;g.beginPath();g.roundRect(BX-20,BY-20,S+40,S+40,26);g.stroke();g.fillStyle=GUESS_BOARD;g.fillRect(BX,BY,S,S);return c}
 const GUESS_MAT='#F8F7F4',GUESS_BOARD='#26262B';
 // Infos unter dem Bild: große Zahl + kleine gesperrte Zeile; Pause als Pille auf dem Bild; Auflösung: kleine Zeile + Antwort groß in Akzentfarbe
 function guessInfo(c,st,t,num,label){const T=useTheme('guess'),de=st.de;
- if(t<st.reveal){if(num!==null){headText(c,num,W/2,1546,fitF(c,num,112,W-140,T.head,800),T.ink);spacedLine(c,label,W/2,1600,32,T.dim,'',T.acc,1,W-120,T.num)}
+ if(t<st.reveal){if(num!==null){headText(c,num,W/2,1546,fitF(c,num,112,W-140,T.head,800),T.ink);subLine(c,label,1608,42)}
   for(const[s0,du,k]of st.plan)if(st.pause&&k===st.pause&&t>=s0+du&&t<s0+du+2.2){const a=Math.min(ease((t-s0-du)/.25),ease((s0+du+2.2-t)/.25));stylePill(c,de?'Schon erraten? Kommentier!':'Got it? Comment now!',BY+80,a,T.ink,T.acc,T.ctaFill)}}
  else{const a=ease((t-st.reveal)/.5);
-  if(st.answer){const an=st.answer.toUpperCase()+'!',pre=de?'ES IST':st.art?`IT'S ${/^[aeiou]/i.test(st.answer)?'AN':'A'}`:"IT'S";spacedLine(c,pre,W/2,1476,34,T.dim,'',T.acc,a,W-120,T.num);
-   headText(c,an,W/2,1564,fitF(c,an,120,W-100,T.head,800),T.acc,a)}
-  spacedLine(c,de?'Hattest du es richtig?':'Did you guess it right?',W/2,st.answer?1616:1540,st.answer?30:36,T.ink,'',T.acc,a*.85,W-120,T.num)}}
+  if(st.answer){const an=st.answer.toUpperCase()+'!',pre=de?'ES IST':st.art?`IT'S ${/^[aeiou]/i.test(st.answer)?'AN':'A'}`:"IT'S";subLine(c,pre,1484,42,T.sub,'',T.acc,a);
+   headText(c,an,W/2,1578,fitF(c,an,108,W-100,T.head,800),T.acc,a)}
+  subLine(c,de?'Hattest du es richtig?':'Did you guess it right?',st.answer?1630:1540,40,T.ink,'',T.acc,a*.9)}}
 function makeGuessRun(){const de=gs.lang==='de',cuts=+$('g-cuts').value,pause=+$('g-pause').value,title=guessTitle();
  const plan=[];let t=1;
  // Murmeln: Stufe 1 = 64 Murmeln, jede Stufe doppelt so viele, höchstens 8 Stufen (8.192); die Schnitte-Einstellung bestimmt die Stufenzahl

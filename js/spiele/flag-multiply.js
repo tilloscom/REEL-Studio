@@ -47,7 +47,7 @@ function frameDup(st,sound){const s=st.sim;stepSim(st);
  drawParts(st,c);
  // Timer / Phase
  const left=Math.max(0,DP.limit-t),peace=!s.war;
- if(st.endFrame===null){const ph=peace?(st.de?'VERMEHREN':'MULTIPLYING'):(st.de?'KAMPF!':'FIGHT!');spacedLine(c,`${ph} · 0:${String(Math.ceil(left)).padStart(2,'0')}`,W/2,452,30,THEME.ink,peace?'':ph,THEME.danger)}
+ if(st.endFrame===null){const ph=peace?(st.de?'VERMEHREN':'MULTIPLYING'):(st.de?'KAMPF!':'FIGHT!');hudLine(c,st,`${ph} 0:${String(Math.ceil(left)).padStart(2,'0')}`,peace?'':ph,THEME.danger)}
  const cnt=s.count();
  scoreboard(c,st,[...Array(s.n).keys()].sort((a,b)=>cnt[b]-cnt[a]).map(i=>({i,label:st.names[i],val:cnt[i]>0?String(cnt[i]):'OUT',col:cnt[i]>0?rgba(st.scol[i]):'#fff',dim:cnt[i]===0||(st.endFrame!==null&&i!==s.winner)})),CY+R+70);
  if(st.endFrame!==null)winText(c,st,k,CY+20,`${cnt[s.winner]} ${st.de?'Bälle':'balls'}`);

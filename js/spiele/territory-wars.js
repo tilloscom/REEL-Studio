@@ -53,6 +53,20 @@ function itemSprites(){if(TRI_SPR)return TRI_SPR;TRI_SPR={};const Z=96,m=Z/2;
    g.strokeStyle='#6B5A3A';g.lineWidth=4;g.beginPath();g.moveTo(m+10,m-12);g.quadraticCurveTo(m+16,m-26,m+24,m-24);g.stroke();g.fillStyle='#FFF3A0';g.beginPath();g.arc(m+25,m-25,6,0,7);g.fill()}
   else{g.fillStyle='#1B1D27';g.beginPath();g.moveTo(m+6,m-30);g.lineTo(m-16,m+4);g.lineTo(m-1,m+4);g.lineTo(m-8,m+30);g.lineTo(m+16,m-6);g.lineTo(m+1,m-6);g.closePath();g.fill()}
   TRI_SPR[type]=c}return TRI_SPR}
+// Spielfeld mit Material: Platten in tieferer Teamfarbe mit Lichtkante, an den Grenzen eine Fuge mit heller Linie, Licht von oben links
+function terrTile(col){const T=TR.tile,c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d'),b=hex(THEMES.nations.bg0.slice(1));g.fillStyle=rgba(col.map((v,i)=>Math.round(v*.92+b[i]*.08)));g.fillRect(0,0,T,T);
+ const lg=g.createLinearGradient(0,0,T,T);lg.addColorStop(0,'rgba(255,255,255,.12)');lg.addColorStop(.5,'rgba(255,255,255,0)');lg.addColorStop(1,'rgba(5,6,10,.14)');g.fillStyle=lg;g.fillRect(0,0,T,T);
+ g.fillStyle='rgba(255,255,255,.16)';g.fillRect(1,1,T-2,2);g.fillRect(1,1,2,T-2);g.fillStyle='rgba(5,6,10,.16)';g.fillRect(1,T-3,T-2,2);g.fillRect(T-3,1,2,T-2);g.strokeStyle='rgba(5,6,10,.2)';g.lineWidth=1;g.strokeRect(.5,.5,T-1,T-1);return c}
+function terrLight(S){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');let r=g.createRadialGradient(S*.3,S*.18,0,S*.3,S*.18,S*.8);r.addColorStop(0,'rgba(255,246,226,.2)');r.addColorStop(1,'rgba(255,246,226,0)');g.fillStyle=r;g.fillRect(0,0,S,S);
+ r=g.createRadialGradient(S/2,S/2,S*.38,S/2,S/2,S*.74);r.addColorStop(0,'rgba(5,6,10,0)');r.addColorStop(1,'rgba(5,6,10,.42)');g.fillStyle=r;g.fillRect(0,0,S,S);return c}
+function terrBoard(c,st,s,t){const T=TR.tile,N=s.N,S=N*T,X=s.x0,Y=s.y0;if(!st.tiles){st.tiles=st.scol.map(terrTile);st.light=terrLight(S)}
+ const fresh=[];for(let k=0;k<N*N;k++){const x=X+(k%N)*T,y=Y+((k/N)|0)*T;c.drawImage(st.tiles[s.own[k]],x,y);if(t-s.flip[k]<.3)fresh.push([k,x,y])}
+ c.drawImage(st.light,X,Y);
+ // Grenzen zwischen den Gebieten: dunkle Fuge, darauf eine helle Linie
+ c.save();c.beginPath();for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=s.own[y*N+x];if(x<N-1&&s.own[y*N+x+1]!==o){c.moveTo(X+(x+1)*T,Y+y*T);c.lineTo(X+(x+1)*T,Y+(y+1)*T)}if(y<N-1&&s.own[(y+1)*N+x]!==o){c.moveTo(X+x*T,Y+(y+1)*T);c.lineTo(X+(x+1)*T,Y+(y+1)*T)}}
+ c.lineCap='square';c.strokeStyle='rgba(5,6,10,.8)';c.lineWidth=9;c.stroke();c.strokeStyle=THEME.rim;c.lineWidth=2.5;c.stroke();c.restore();
+ // Gerade eroberte Felder: heben sich kurz an und leuchten in ihrer Farbe auf
+ for(const[k,x,y]of fresh){const f=1-(t-s.flip[k])/.3,d=5*f;c.save();c.shadowColor=rgba(st.scol[s.own[k]],.9);c.shadowBlur=18*f;c.drawImage(st.tiles[s.own[k]],x-d,y-d,T+2*d,T+2*d);c.shadowBlur=0;c.fillStyle=`rgba(255,250,238,${.55*f})`;c.fillRect(x-d,y-d,T+2*d,T+2*d);c.restore()}}
 function frameTerritory(st,sound){const s=st.sim;stepSim(st);let fl=0;
  while(st.evp<s.ev.length){const [et,ty,x,y,b]=s.ev[st.evp++],col=st.scol[b];
   if(ty==='flip'){if(sound&&fl++<2)snd(SND.peg,500)}else if(ty==='death'){burst(st,x,y,col,40,150,500,.9,7);sound&&SND.death()}else if(ty==='win'){sound&&SND.win()}
@@ -60,9 +74,7 @@ function frameTerritory(st,sound){const s=st.sim;stepSim(st);let fl=0;
    if(sound){if(type==='bomb')SND.whack();SND.boing()}}}
  const c=cx,t=s.t,T=TR.tile,N=s.N;c.drawImage(st.bg,0,0);
  // Spielfeld
- for(let k=0;k<N*N;k++){const o=s.own[k],x=s.x0+(k%N)*T,y=s.y0+((k/N)|0)*T,f=Math.max(0,1-(t-s.flip[k])/.25);c.fillStyle=rgba(st.scol[o]);c.fillRect(x,y,T,T);
-  c.fillStyle=`rgba(255,255,255,${.12+.5*f})`;c.fillRect(x+T*.3,y+T*.3,T*.4,T*.4)}
- c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=1;c.beginPath();for(let i=0;i<=N;i++){c.moveTo(s.x0+i*T,s.y0);c.lineTo(s.x0+i*T,s.y0+N*T);c.moveTo(s.x0,s.y0+i*T);c.lineTo(s.x0+N*T,s.y0+i*T)}c.stroke();
+ terrBoard(c,st,s,t);
  c.strokeStyle=THEME.rim;c.lineWidth=6;c.strokeRect(s.x0-3,s.y0-3,N*T+6,N*T+6);
  let k=0;if(st.endFrame!==null)k=ease((st.frame-outroStart(st))/(.8*FPS));
  if(s.items){const sp=itemSprites();for(const o of s.it){const a=ease((t-o.t0)/.3),pul=1+.08*Math.sin(t*7),rr=TRI.r*a*pul;c.save();c.globalAlpha=.35*a;c.fillStyle='#fff';c.beginPath();c.arc(o.x,o.y,rr+10+6*Math.sin(t*7),0,7);c.fill();c.restore();c.drawImage(sp[o.type],o.x-rr,o.y-rr,2*rr,2*rr)}
@@ -70,7 +82,8 @@ function frameTerritory(st,sound){const s=st.sim;stepSim(st);let fl=0;
   for(let i=0;i<s.n;i++){if(!s.alive[i])continue;const R0=TR.br+6;
    if(s.turbo[i]>t){const v=Math.hypot(s.vx[i],s.vy[i])||1,ux=s.vx[i]/v,uy=s.vy[i]/v;for(let q=1;q<=5;q++){c.save();c.globalAlpha=.4*(1-q/6);c.fillStyle='#FFE14D';c.beginPath();c.arc(s.px[i]-ux*q*14,s.py[i]-uy*q*14,R0*(1-q*.1),0,7);c.fill();c.restore()}}
    if(s.drill[i]>t){c.save();c.translate(s.px[i],s.py[i]);c.rotate(t*14);c.fillStyle='#FF9F1C';c.beginPath();for(let q=0;q<8;q++){const a=q*Math.PI/4;c.moveTo(Math.cos(a-.22)*R0,Math.sin(a-.22)*R0);c.lineTo(Math.cos(a)*(R0+11),Math.sin(a)*(R0+11));c.lineTo(Math.cos(a+.22)*R0,Math.sin(a+.22)*R0)}c.fill();c.restore()}}}
- for(let i=0;i<s.n;i++){if(!s.alive[i])continue;drawR(c,st.spr[i],s.px[i],s.py[i],TR.br+6)}
+ // Bälle mit dunklem Hof, damit sie sich auch auf dem eigenen Gebiet abheben
+ for(let i=0;i<s.n;i++){if(!s.alive[i])continue;c.fillStyle='rgba(5,6,10,.5)';c.beginPath();c.arc(s.px[i],s.py[i]+2,TR.br+13,0,7);c.fill();drawR(c,st.spr[i],s.px[i],s.py[i],TR.br+8)}
  drawParts(st,c);
  // Einblende-Text beim Einsammeln (1 s über dem Ball)
  if(st.pop){st.pop=st.pop.filter(p=>t-p.t<1);for(const p of st.pop){const a=1-Math.max(0,(t-p.t-.6)/.4),sc=1+.3*(1-ease((t-p.t)/.25)),[en,de,col]=TRI_TXT[p.type];

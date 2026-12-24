@@ -89,7 +89,7 @@ function massRing(g){const T=THEMES.overflow,gh=MX.gap*MXV.arm.gap/2,a0=Math.PI/
   for(const a of[a0,a1]){g.fillStyle=T.acc;g.beginPath();g.arc(CX+(R+13)*Math.cos(a),CY+(R+13)*Math.sin(a),8,0,7);g.fill()}g.restore()}
 function massBg(de,noRing){useTheme('mass');const T=THEME,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');styleBase(g);
  const title=($('f-title').value||'OVERFLOW?').toUpperCase();headText(g,title,W/2,176,fitF(g,title,title.length>10?T.headSize*.8:T.headSize,W-110,T.head,800));
- spacedLine(g,GAMES.mass.sub[de?1:0],W/2,232,28,T.dim,GAMES.mass.acc[de?1:0],T.acc,1,W-120,T.num);
+ subLine(g,GAMES.mass.sub[de?1:0],240,42,T.sub,GAMES.mass.acc[de?1:0]);
  if(!noRing)massRing(g);
  return c}
 // Zahnrad (Mitte) und Sägeblatt zeichnen: Metall mit Lichtverlauf, dunkle Kante, Nabe
@@ -132,7 +132,7 @@ function frameMass(st,sound){const s=st.sim;stepSim(st);let sp=0;useTheme('mass'
  // Große Zahl oben (der Star), darunter Kapazität und Füllstand
  const fill=Math.min(1,s.total/s.cap),ov=st.endFrame!==null&&s.result==='overflow',tot=s.total.toLocaleString('de-DE');
  headText(c,tot,W/2,378,fitF(c,tot,112,W-200,T.num,800),ov?T.acc2:T.ink);
- spacedLine(c,`${de?'VON':'OF'} ${s.cap.toLocaleString('de-DE')} · ${Math.round(fill*100)} %`,W/2,428,26,T.dim,'',T.acc,1,W-200,T.num,600);
+ subLine(c,`${de?'VON':'OF'} ${s.cap.toLocaleString('de-DE')} · ${Math.round(fill*100)} %`,432,36);
  // Füllstand-Leiste unter dem Ring, Farbanteile nebeneinander
  const bx=120,bw=840,by=1404;c.fillStyle='rgba(244,238,247,.1)';c.beginPath();c.roundRect(bx,by,bw,14,7);c.fill();c.save();c.beginPath();c.roundRect(bx,by,bw,14,7);c.clip();let x0=bx;for(let k=0;k<s.n;k++){const w=bw*s.cnt[k]/s.cap;c.fillStyle=rgba(st.scol[k]);c.fillRect(x0,by,w,14);x0+=w}c.restore();
  // Bälle je Farbe: bis 4 in einer Reihe, sonst 3 je Reihe
