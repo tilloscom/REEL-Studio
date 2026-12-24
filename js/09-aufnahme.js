@@ -7,8 +7,11 @@ let mode='flag',run=null,loopId=0,rec=null,chunks=[],lastBlob=null,lastName='',d
 const status=m=>$('status').textContent=m,prog=v=>$('prog').style.width=(v*100).toFixed(1)+'%';
 const isArena=m=>m!=='guess'&&m!=='mass'&&m!=='cups';
 function pickMime(){if(!window.MediaRecorder)return null;for(const m of['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'])if(MediaRecorder.isTypeSupported(m))return m;return''}
-function busy(b){$('b-preview').disabled=b;$('b-record').disabled=b;$('b-stop').hidden=!b;document.querySelectorAll('.tabs button').forEach(x=>x.disabled=b)}
-async function start(record){
+function busy(b){$('b-preview').disabled=b;$('b-record').disabled=b;$('b-cover').disabled=b;$('b-stop').hidden=!b;document.querySelectorAll('.tabs button').forEach(x=>x.disabled=b)}
+// Dateiname ohne Endung (das Cover heißt genauso, nur mit „_cover.png“)
+const videoName=()=>mode==='mass'?'overflow_'+ms.n+'farben':mode==='cups'?'cups_'+cupo.n+'becher_'+cupo.diff:isArena(mode)?mode+'_'+fw.sel.join('_'):'guess_'+gs.cat+'_'+($('g-answer').value.trim()||'x').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'_');
+// cover = Vorgaben fürs Cover: {channel, nr} (Wochenplan), bei Einzelvideos aus dem Feld „Serien-Nr.“
+async function start(record,cover=null){
  if(isArena(mode)&&(fw.sel.length<2||fw.sel.length>maxSel(fw.sel))){status('Bitte 2 bis 8 Teilnehmer wählen (nur Monate oder nur Sternzeichen: bis 12).');return false}
  if(mode==='guess'&&!gs.base){status(gs.cat==='flag'?'Bitte zuerst eine Flagge auswählen.':'Bitte zuerst ein Foto auswählen.');return false}
  audio();await Promise.race([AC.resume().catch(()=>{}),new Promise(r=>setTimeout(r,400))]);await document.fonts.load('800 100px Archivo').catch(()=>{});if(typeof FONTS_READY!=='undefined')await FONTS_READY;
@@ -30,15 +33,18 @@ async function start(record){
   run=makeMassRun(seed,fav);total=dur+run.outro;run.info=`Overflow XL · Sieger: ${run.names[win]} · ca. ${Math.round(total)} s`}
  else if(mode==='cups'){const seed=(Math.random()*1e9)|0;run=makeCupsRun(seed);total=run.total;run.info=`Hütchenspiel · ${run.sim.n} Becher · ${CUPD[cupo.diff].de} · Lösung: Becher ${run.sim.winner+1} · ca. ${Math.round(total)} s`}
  else{gs.lv={};run=makeGuessRun();total=run.total;run.info=`${Math.round(total)} s`}
- lastName=mode==='mass'?'overflow_'+ms.n+'farben':mode==='cups'?'cups_'+cupo.n+'becher_'+cupo.diff:isArena(mode)?mode+'_'+fw.sel.join('_'):'guess_'+gs.cat+'_'+(run.answer||'x').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'_');
+ lastName=videoName();
  if(MUS.mode==='swell'&&MUS.style==='file'&&!MUS.buf){status('Bitte zuerst eine Musikdatei wählen oder einen anderen Stil nehmen.');busy(false);return false}
+ // Cover vor der Aufnahme zeichnen (gleicher Seed, gleiche Einstellungen); die Serien-Nummer zählt erst, wenn das Video fertig ist
+ let co=null;if(record){lastCover=null;if($('o-cover').checked){status('Erstelle das Cover …');await new Promise(r=>setTimeout(r,30));try{co=await makeCover(run,cover||{nr:$('o-nr').value})}catch(e){console.error('Cover:',e)}}}
  MUS.start();
  if(record){const mime=pickMime();if(mime===null){status('Dein Browser kann keine Videos aufnehmen. Nimm Chrome, Edge oder Safari.');MUS.stop();busy(false);return false}
   const stream=cv.captureStream(FPS);dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
   chunks=[];rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:5e6}:{videoBitsPerSecond:5e6});
   rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   rec.onstop=()=>{const type=rec.mimeType||mime||'video/webm';lastBlob=new Blob(chunks,{type});lastName+=type.includes('mp4')?'.mp4':'.webm';
-   busy(false);prog(1);$('b-dl').hidden=!dl||PLAN.view;if(onRecDone){const f=onRecDone;onRecDone=null;f(lastBlob)}status(`Fertig (${run.info}).`+(type.includes('mp4')?'':' Hinweis: Dein Browser speichert nur WebM. Für Instagram besser in aktuellem Chrome oder Safari erstellen.')+(dl?'':' Download ist nur auf claude.ai im Browser möglich.'))};
+   lastCover=co;if(co){coverSig={sig:coverSigNow(),nr:co.nr};if(!cover)$('o-nr').value='';seriesUse(co.ch,co.nr)}$('b-dl').textContent=co?'Video + Cover herunterladen':'Video herunterladen';
+   busy(false);prog(1);$('b-dl').hidden=!dl||PLAN.view;if(onRecDone){const f=onRecDone;onRecDone=null;f(lastBlob)}status(`Fertig (${run.info}).`+(co?` Cover #${co.nr} ist dabei.`:$('o-cover').checked?' Das Cover konnte nicht erstellt werden.':'')+(type.includes('mp4')?'':' Hinweis: Dein Browser speichert nur WebM. Für Instagram besser in aktuellem Chrome oder Safari erstellen.')+(dl?'':' Download ist nur auf claude.ai im Browser möglich.'))};
   rec.start(1000);status('Nimmt auf … '+run.info)}
  else status('Vorschau läuft … '+run.info);
  const id=++loopId,t0=performance.now();let done=0;
@@ -51,4 +57,4 @@ function finish(record){loopId++;MUS.stop();if(record&&rec&&rec.state!=='inactiv
 $('b-preview').onclick=()=>start(false);
 $('b-record').onclick=()=>start(true);
 $('b-stop').onclick=()=>{loopId++;MUS.stop();PLAN.abort=true;if(onRecDone){const f=onRecDone;onRecDone=null;f(null)}if(rec&&rec.state!=='inactive'){rec.onstop=null;rec.stop()}busy(false);status('Abgebrochen.');idle()};
-$('b-dl').onclick=async()=>{if(!dl||!lastBlob)return;try{await dl.save({filename:lastName,data:lastBlob});status('Gespeichert: '+lastName)}catch(e){status(e&&e.code==='declined'?'Download abgebrochen.':'Download nicht möglich ('+(e&&e.code||'Fehler')+').')}};
+$('b-dl').onclick=async()=>{if(!dl||!lastBlob)return;try{await dl.save({filename:lastName,data:lastBlob});if(lastCover)await dl.save({filename:coverName(lastName),data:lastCover.blob});status('Gespeichert: '+lastName+(lastCover?' und '+coverName(lastName):''))}catch(e){status(e&&e.code==='declined'?'Download abgebrochen.':'Download nicht möglich ('+(e&&e.code||'Fehler')+').')}};

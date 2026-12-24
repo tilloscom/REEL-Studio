@@ -13,7 +13,8 @@ function parsePlan(txt){const a=txt.indexOf('['),b=txt.lastIndexOf(']');if(a<0||
   // "month:all" / "zodiac:all" = alle 12
   if(isArena(o.game)){o.teams=(o.teams||[]).flatMap(x=>{x=String(x).toLowerCase().trim();const m=x.match(/^(month|zodiac)s?:(all|alle)$/);return m?CATS[SET12[m[1]].cat].codes:[x]}).filter(x=>F[x]);if(o.teams.length<2)o.err='Zu wenige gültige Teilnehmer'}
   if(o.game==='guess'){o.category=String(o.category||'animal').toLowerCase();if(!GCAT[o.category])o.category='other';if(o.category==='flag'&&!F[String(o.flag||'').toLowerCase()])o.err='Unbekannte Flagge „'+o.flag+'“'}
-  o.key=k;return o})}
+  // nr: feste Serien-Nummer fürs Cover, sonst zählt der Kanal-Zähler weiter
+  o.nr=seriesNr(o.nr);o.key=k;return o})}
 function descr(o){const g=GNAME[o.game]||(GAMES[o.game]&&GAMES[o.game].tab)||o.game;let d=g;
  if(isArena(o.game))d+=' · '+o.teams.map(c=>F[c][1]).join(', ')+(o.winner&&F[o.winner]?' · Sieger '+F[o.winner][1]:'');
  if(o.game==='mass')d+=' · '+(o.colors||4)+' Farben · '+({x:'Kreuz',gear:'Zahnrad',saw:'Sägeblätter'}[o.container]||'Stab')+(o.winnerColor?' · Sieger '+o.winnerColor:'');
@@ -21,7 +22,7 @@ function descr(o){const g=GNAME[o.game]||(GAMES[o.game]&&GAMES[o.game].tab)||o.g
  if(o.game==='territory'&&o.items)d+=' · mit Items';
  if(o.game==='cups')d+=' · '+clamp(+o.cups||3,3,5)+' Becher · '+(CUPD[o.difficulty]||CUPD.medium).de+(+o.pause>0?' · Pause nach Tausch '+o.pause:'');
  if(o.game==='escape'&&+o.rings>5)d+=' · '+o.rings+' Mega-Ringe'+(o.gold?' · Gold-Finale':'');if(o.game==='escape'&&o.ringColors==='rainbow')d+=' · Regenbogen-Ringe';
- if(o.long)d+=' · TikTok-Länge';const mu=o.music==='melody'?'Melodie '+(SONGS[o.song]?SONGS[o.song][0].split(' (')[0]:''):o.music==='beat'?'Beat '+(STYLES[o.style]||'').split(' (')[0]:'';if(mu&&!o.sound)d+=' · '+mu;return d}
+ if(o.long)d+=' · TikTok-Länge';if(o._nr||o.nr)d+=' · #'+(o._nr||o.nr);const mu=o.music==='melody'?'Melodie '+(SONGS[o.song]?SONGS[o.song][0].split(' (')[0]:''):o.music==='beat'?'Beat '+(STYLES[o.style]||'').split(' (')[0]:'';if(mu&&!o.sound)d+=' · '+mu;return d}
 
 // Dateiname: account_datum_uhrzeit_spiel (Datum aus dem Code, sonst nächster passender Wochentag)
 const WD={mo:1,di:2,mi:3,do:4,fr:5,sa:6,so:0};
@@ -64,28 +65,28 @@ function applyItem(o){const lang=o.lang==='de'?'de':'en';fw.lang=lang;gs.lang=la
   if(fl)setFlag(String(o.flag).toLowerCase());else{gs.flag=null;gs.base=o._base||null;gs.lv={};$('g-answer').value=o.answer||''}gtPh()}
  sync();setMode(o.game,true)}
 async function savePlanBlob(o){if(!o._blob)return;if(!dl){o.status='fail';o.msg='Speichern geht nur auf claude.ai im Browser.';renderPlan();return false}
- try{await dl.save({filename:o._name,data:o._blob});o._blob=null;o.status='ok';renderPlan();return true}catch(e){o.status='fail';o.msg=e&&e.code==='declined'?'Speichern abgebrochen – „Speichern“ antippen.':'Konnte nicht speichern – „Speichern“ antippen.';renderPlan();return false}}
+ try{await dl.save({filename:o._name,data:o._blob});if(o._cover)await dl.save({filename:coverName(o._name),data:o._cover});o._blob=o._cover=null;o.status='ok';renderPlan();return true}catch(e){o.status='fail';o.msg=e&&e.code==='declined'?'Speichern abgebrochen – „Speichern“ antippen.':'Konnte nicht speichern – „Speichern“ antippen.';renderPlan();return false}}
 async function runPlan(only){if(PLAN.running)return;PLAN.running=true;PLAN.abort=false;await FONTS_READY;const single=!!only;const list=only||PLAN.items.map((o,i)=>i).filter(i=>PLAN.items[i].status!=='ok');
  for(const i of list){const o=PLAN.items[i];if(PLAN.abort)break;if(o.err)continue;
   if(needsPhoto(o)&&!o._base){o.status='skip';o.msg='Übersprungen: Foto fehlt'+(o.search?` (Pexels: „${o.search}“)`:'');renderPlan();continue}
   o.status='run';renderPlan();applyItem(o);await sleep(250);
-  const done=new Promise(r=>onRecDone=r);const ok=await start(true);
+  const done=new Promise(r=>onRecDone=r);const ok=await start(true,{channel:o.channel,nr:o.nr||o._nr});
   if(!ok){onRecDone=null;o.status='fail';o.msg='Fehler: '+$('status').textContent;renderPlan();continue}
   const blob=await done;if(!blob){o.status='fail';o.msg='Abgebrochen';renderPlan();break}
-  const ext=lastName.endsWith('.webm')?'.webm':'.mp4';o._name=planName(o)+ext;o._blob=blob;if(single){await savePlanBlob(o)}else{o.status='rec';renderPlan()}await sleep(400)}
+  const ext=lastName.endsWith('.webm')?'.webm':'.mp4';o._name=planName(o)+ext;o._blob=blob;o._cover=lastCover?lastCover.blob:null;if(lastCover)o._nr=lastCover.nr;if(single){await savePlanBlob(o)}else{o.status='rec';renderPlan()}await sleep(400)}
  if(!single&&!PLAN.abort&&PLAN.items.some(o=>o._blob)){PLAN.running=false;await saveZip()}
  PLAN.running=false;renderPlan();showPlan();if(PLAN.abort)status('Wochenplan angehalten.'+(PLAN.items.some(o=>o._blob)?' Bereits aufgenommene Videos: „Alle als ZIP speichern“.':''));else if(single){const o=PLAN.items[only[0]];if(o&&o.status==='ok')status('Gespeichert: '+o._name)}}
 
 // Upload-Liste für die ZIP: welches Video wann auf welchen Kanal, mit welchem Trend-Sound
 function uploadList(its){const L=['UPLOAD-LISTE','Trend-Sound jeweils beim Hochladen in der App hinzufügen (TikTok, Reels, Shorts).',''];
- its.forEach(o=>{L.push(o._name,'  '+[o.day,planDate(o),o.time].filter(Boolean).join(' ')+(o.channel?' · '+o.channel:''),'  Sound: '+(o.sound||'– (keiner angegeben)'),'')});
+ its.forEach(o=>{L.push(o._name,...(o._cover?['  Cover: '+coverName(o._name)+' (#'+o._nr+')']:[]),'  '+[o.day,planDate(o),o.time].filter(Boolean).join(' ')+(o.channel?' · '+o.channel:''),'  Sound: '+(o.sound||'– (keiner angegeben)'),'')});
  return new Blob([L.join('\r\n')],{type:'text/plain'})}
 async function saveZip(){const its=PLAN.items.filter(o=>o._blob);if(!its.length)return;
  if(!dl){status('Speichern geht nur auf claude.ai im Browser.');return}
  const ds=its.map(planDate).filter(Boolean).sort(),zn=`Wochenplan_${ds[0]||'videos'}${ds.length>1&&ds[ds.length-1]!==ds[0]?'_bis_'+ds[ds.length-1]:''}.zip`;
  status(`Packe ${its.length} Videos in eine ZIP-Datei …`);let zip;
- try{zip=await makeZip([{name:'Upload-Liste.txt',blob:uploadList(its)},...its.map(o=>({name:o._name,blob:o._blob}))],p=>{prog(p);status(`Packe ${its.length} Videos in eine ZIP-Datei … ${Math.round(p*100)} %`)})}catch(e){status('ZIP konnte nicht erstellt werden. Speichere die Videos einzeln über „Speichern“.');its.forEach(o=>{o.status='fail';o.msg='Nicht gespeichert – „Speichern“ antippen.'});renderPlan();return}
- try{await dl.save({filename:zn,data:zip});its.forEach(o=>{o._blob=null;o.status='ok'});status(`Gespeichert: ${zn} mit ${its.length} Videos. Im Download-Ordner entpacken.`)}
+ try{zip=await makeZip([{name:'Upload-Liste.txt',blob:uploadList(its)},...its.flatMap(o=>[{name:o._name,blob:o._blob},...(o._cover?[{name:coverName(o._name),blob:o._cover}]:[])])],p=>{prog(p);status(`Packe ${its.length} Videos in eine ZIP-Datei … ${Math.round(p*100)} %`)})}catch(e){status('ZIP konnte nicht erstellt werden. Speichere die Videos einzeln über „Speichern“.');its.forEach(o=>{o.status='fail';o.msg='Nicht gespeichert – „Speichern“ antippen.'});renderPlan();return}
+ try{await dl.save({filename:zn,data:zip});const nc=its.filter(o=>o._cover).length;its.forEach(o=>{o._blob=o._cover=null;o.status='ok'});status(`Gespeichert: ${zn} mit ${its.length} Videos${nc?` und ${nc} Covern`:''}. Im Download-Ordner entpacken.`)}
  catch(e){its.forEach(o=>{o.status='rec'});status(e&&e.code==='declined'?'Speichern abgebrochen. Mit „Alle als ZIP speichern“ nochmal versuchen.':'ZIP konnte nicht gespeichert werden. Nochmal „Alle als ZIP speichern“ oder einzeln „Speichern“.')}
  renderPlan()}
 $('plan-load').onclick=()=>{try{PLAN.items=parsePlan($('plan-in').value);try{localStorage.setItem('reelstudio-plan',$('plan-in').value)}catch(e){}status(`${PLAN.items.length} Videos eingelesen.`)}catch(e){PLAN.items=[];status(e instanceof SyntaxError?'Der Code ist unvollständig oder beschädigt. Bitte den ganzen Block nochmal kopieren.':e.message)}renderPlan()};

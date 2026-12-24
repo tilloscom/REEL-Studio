@@ -135,6 +135,10 @@
     <button class="btn" id="b-stop" hidden>Stopp</button>
     <button class="btn main" id="b-dl" hidden>Video herunterladen</button>
   </div>
+  <div class="coverbar">
+    <label class="chk"><input type="checkbox" id="o-cover" checked> <span><b>Cover mit erstellen</b> · PNG im Look des Videos</span></label>
+    <div class="coverrow"><label id="o-nr-w">Serien-Nr. <input type="number" id="o-nr" min="1" step="1" inputmode="numeric"></label><button class="btn small" id="b-cover" type="button">Nur Cover</button></div>
+  </div>
   <p class="hint" style="text-align:center;max-width:420px">Das Video wird in Echtzeit aufgenommen. Lass den Tab dabei offen und sichtbar.</p>
 </section>
 </main>
@@ -161,6 +165,7 @@
 <script src="js/spiele/cups.js"></script>
 <script src="js/08-spiele-liste.js"></script>
 <script src="js/09-aufnahme.js"></script>
+<script src="js/09b-cover.js"></script>
 <script src="js/10-oberflaeche.js"></script>
 <script src="js/11-wochenplan.js"></script>
 <script src="js/12-start.js"></script>

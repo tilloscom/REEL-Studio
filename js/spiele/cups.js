@@ -41,11 +41,13 @@ function cupTexts(de){const tt=$('f-title').value.trim(),ft=$('f-footer').value.
  return{title:(tt||(de?'FOLGE DEM GOLD!':'FOLLOW THE GOLD!')).toUpperCase(),sub:de?'Behalte die Goldkugel im Blick':'Keep your eyes on the gold ball',foot:ft||(de?'Welcher Becher? Schreib die Nummer in die Kommentare!':'Which cup? Comment the number!')}}
 // Hintergrund im Kanal-Theme guess (Fotostudio); Akzent dieses Spiels ist Gold (dunkles Gold, auf Hell gut lesbar)
 const CUP_GOLD='#B98000';
-function cupsBg(de){useTheme('cups');const T=THEME,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),tx=cupTexts(de);styleBase(g);
- headText(g,tx.title,W/2,250,fitF(g,tx.title,T.headSize*.9,W-100,T.head,800));spacedLine(g,tx.sub,W/2,312,32,T.dim,de?'Goldkugel':'gold',CUP_GOLD,1,W-120,T.num);
+function cupTable(g){
  // Tisch: helle Platte mit weichem Schlagschatten und Lichtkante
  g.save();g.shadowColor='rgba(40,36,30,.30)';g.shadowBlur=60;g.shadowOffsetY=26;const P=CUP_PLATE,tg=g.createRadialGradient(W/2,CUP_Y-40,40,W/2,CUP_Y+P.dy,P.rx+40);tg.addColorStop(0,'#F6F4F0');tg.addColorStop(1,'#CBC8C2');g.fillStyle=tg;g.beginPath();g.ellipse(W/2,CUP_Y+P.dy,P.rx,P.ry,0,0,7);g.fill();g.restore();
- g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;g.beginPath();g.ellipse(W/2,CUP_Y+CUP_PLATE.dy-3,CUP_PLATE.rx-3,CUP_PLATE.ry-3,0,Math.PI*1.06,Math.PI*1.94);g.stroke();return c}
+ g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;g.beginPath();g.ellipse(W/2,CUP_Y+CUP_PLATE.dy-3,CUP_PLATE.rx-3,CUP_PLATE.ry-3,0,Math.PI*1.06,Math.PI*1.94);g.stroke();}
+function cupsBg(de){useTheme('cups');const T=THEME,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),tx=cupTexts(de);styleBase(g);
+ headText(g,tx.title,W/2,250,fitF(g,tx.title,T.headSize*.9,W-100,T.head,800));spacedLine(g,tx.sub,W/2,312,32,T.dim,de?'Goldkugel':'gold',CUP_GOLD,1,W-120,T.num);
+ cupTable(g);return c}
 // Sprites einmal zeichnen (flüssig bei 30 fps)
 let CUP_SPR=null;
 function cupSprites(){if(CUP_SPR)return CUP_SPR;const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c};
