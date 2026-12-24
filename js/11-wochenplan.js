@@ -33,10 +33,12 @@ function planName(o){const slug=x=>String(x||'').toLowerCase().replace(/ä/g,'ae
  return[slug(o.channel)||'video',planDate(o),(o.time||'').replace(/\D/g,''),g].filter(Boolean).join('_')}
 function needsPhoto(o){return o.game==='guess'&&o.category!=='flag'}
 function renderPlan(){const L=$('plan-list');L.innerHTML='';const its=PLAN.items;
- $('plan-sum').textContent=its.length?`${its.length} Videos · ${its.filter(o=>o.status==='ok').length} fertig`+(its.some(o=>needsPhoto(o)&&!o._base)?` · ${its.filter(o=>needsPhoto(o)&&!o._base).length} Fotos fehlen noch`:''):'Noch kein Wochenplan eingelesen.';
- $('plan-run').disabled=!its.length||PLAN.running;$('plan-zip').hidden=PLAN.running||!its.some(o=>o._blob);
+ $('plan-sum').textContent=its.length?`${its.length} Videos · ${its.filter(o=>o.status==='ok').length} fertig`+(n=>n?n===1?' · 1 Foto fehlt noch':` · ${n} Fotos fehlen noch`:'')(its.filter(o=>needsPhoto(o)&&!o._base).length):'Noch kein Wochenplan eingelesen.';
+ $('plan-run').disabled=!its.length||PLAN.running;dockUI();
  its.forEach((o,i)=>{const li=document.createElement('li');li.className='pitem'+(o.status==='ok'||o.status==='rec'?' ok':o.status==='run'?' run':o.err||o.status==='fail'?' bad':'');
-  const head=document.createElement('div');head.className='phead';head.innerHTML=`<b></b><span></span>`;head.querySelector('b').textContent=`${o.day||''} ${o.time||''} · ${o.channel||''}`.trim();head.querySelector('span').textContent=descr(o)+' → '+planName(o)+'.mp4';li.appendChild(head);
+  // Kanalname in Schrift und Farbe seines Kanals (unbekannte Kanäle neutral)
+  const head=document.createElement('div');head.className='phead';head.innerHTML='<b></b><i></i><span></span><small></small>';const ch=Object.keys(CHANNEL).find(k=>CHANNEL[k]===String(o.channel||'').toLowerCase());if(ch)head.children[1].dataset.ch=ch;
+  head.children[0].textContent=`${o.day||''} ${o.time||''}`.trim();head.children[1].textContent=o.channel||'Kein Kanal';head.children[2].textContent=descr(o);head.children[3].textContent=planName(o)+'.mp4';li.appendChild(head);
   if(o.sound){const sd=document.createElement('p');sd.className='psound';sd.textContent='🎵 Beim Hochladen hinzufügen: '+o.sound;li.appendChild(sd)}
   const st=document.createElement('p');st.className='pstat';st.textContent=o.err||({ok:'Gespeichert ✓',rec:'Aufgenommen – wird am Ende mit allen anderen als ZIP gespeichert',run:'Wird gerade aufgenommen …',fail:o.msg||'Fehler',skip:o.msg||'Übersprungen'}[o.status]||(needsPhoto(o)&&!o._base?'Foto fehlt'+(o.search?` · Suche auf Pexels: „${o.search}“`:''):'Bereit'));li.appendChild(st);
   const row=document.createElement('div');row.className='prow';
@@ -69,7 +71,7 @@ async function savePlanBlob(o){if(!o._blob)return;if(!dl){o.status='fail';o.msg=
 async function runPlan(only){if(PLAN.running)return;PLAN.running=true;PLAN.abort=false;await FONTS_READY;const single=!!only;const list=only||PLAN.items.map((o,i)=>i).filter(i=>PLAN.items[i].status!=='ok');
  for(const i of list){const o=PLAN.items[i];if(PLAN.abort)break;if(o.err)continue;
   if(needsPhoto(o)&&!o._base){o.status='skip';o.msg='Übersprungen: Foto fehlt'+(o.search?` (Pexels: „${o.search}“)`:'');renderPlan();continue}
-  o.status='run';renderPlan();applyItem(o);await sleep(250);
+  o.status='run';renderPlan();applyItem(o);await sleep(250);if(PLAN.abort){o.status='';break}
   const done=new Promise(r=>onRecDone=r);const ok=await start(true,{channel:o.channel,nr:o.nr||o._nr});
   if(!ok){onRecDone=null;o.status='fail';o.msg='Fehler: '+$('status').textContent;renderPlan();continue}
   const blob=await done;if(!blob){o.status='fail';o.msg='Abgebrochen';renderPlan();break}
@@ -81,7 +83,7 @@ async function runPlan(only){if(PLAN.running)return;PLAN.running=true;PLAN.abort
 function uploadList(its){const L=['UPLOAD-LISTE','Trend-Sound jeweils beim Hochladen in der App hinzufügen (TikTok, Reels, Shorts).',''];
  its.forEach(o=>{L.push(o._name,...(o._cover?['  Cover: '+coverName(o._name)+' (#'+o._nr+')']:[]),'  '+[o.day,planDate(o),o.time].filter(Boolean).join(' ')+(o.channel?' · '+o.channel:''),'  Sound: '+(o.sound||'– (keiner angegeben)'),'')});
  return new Blob([L.join('\r\n')],{type:'text/plain'})}
-async function saveZip(){const its=PLAN.items.filter(o=>o._blob);if(!its.length)return;
+async function saveZip(){const its=PLAN.items.filter(o=>o._blob);if(!its.length)return;$('b-stop').hidden=true;
  if(!dl){status('Speichern geht nur auf claude.ai im Browser.');return}
  const ds=its.map(planDate).filter(Boolean).sort(),zn=`Wochenplan_${ds[0]||'videos'}${ds.length>1&&ds[ds.length-1]!==ds[0]?'_bis_'+ds[ds.length-1]:''}.zip`;
  status(`Packe ${its.length} Videos in eine ZIP-Datei …`);let zip;

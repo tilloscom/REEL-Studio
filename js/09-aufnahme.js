@@ -7,7 +7,12 @@ let mode='flag',run=null,loopId=0,rec=null,chunks=[],lastBlob=null,lastName='',d
 const status=m=>$('status').textContent=m,prog=v=>$('prog').style.width=(v*100).toFixed(1)+'%';
 const isArena=m=>m!=='guess'&&m!=='mass'&&m!=='cups';
 function pickMime(){if(!window.MediaRecorder)return null;for(const m of['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'])if(MediaRecorder.isTypeSupported(m))return m;return''}
-function busy(b){$('b-preview').disabled=b;$('b-record').disabled=b;$('b-cover').disabled=b;$('b-stop').hidden=!b;document.querySelectorAll('.tabs button').forEach(x=>x.disabled=b)}
+let busyNow=false;
+function busy(b){busyNow=b;$('b-preview').disabled=b;$('b-record').disabled=b;$('b-cover').disabled=b;document.querySelectorAll('header button,#games button').forEach(x=>x.disabled=b);dockUI()}
+// Knöpfe unter der Vorschau: im Wochenplan „Alle erstellen“, sonst Vorschau/Video; während etwas läuft nur „Stopp“
+function dockUI(){const p=PLAN.view||PLAN.running,on=busyNow||PLAN.running;$('b-preview').hidden=$('b-record').hidden=on||p;$('plan-run').hidden=on||!p;$('plan-zip').hidden=on||!p||!PLAN.items.some(o=>o._blob);$('b-stop').hidden=!on;$('b-cover').hidden=$('o-nr-w').hidden=p}
+// Am Handy liegt die Vorschau unter den Einstellungen: beim Start hinscrollen
+function showStage(){if(!PLAN.view&&matchMedia('(max-width:820px)').matches)cv.scrollIntoView({block:'start'})}
 // Dateiname ohne Endung (das Cover heißt genauso, nur mit „_cover.png“)
 const videoName=()=>mode==='mass'?'overflow_'+ms.n+'farben':mode==='cups'?'cups_'+cupo.n+'becher_'+cupo.diff:isArena(mode)?mode+'_'+fw.sel.join('_'):'guess_'+gs.cat+'_'+($('g-answer').value.trim()||'x').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'_');
 // cover = Vorgaben fürs Cover: {channel, nr} (Wochenplan), bei Einzelvideos aus dem Feld „Serien-Nr.“
@@ -15,7 +20,7 @@ async function start(record,cover=null){
  if(isArena(mode)&&(fw.sel.length<2||fw.sel.length>maxSel(fw.sel))){status('Bitte 2 bis 8 Teilnehmer wählen (nur Monate oder nur Sternzeichen: bis 12).');return false}
  if(mode==='guess'&&!gs.base){status(gs.cat==='flag'?'Bitte zuerst eine Flagge auswählen.':'Bitte zuerst ein Foto auswählen.');return false}
  audio();await Promise.race([AC.resume().catch(()=>{}),new Promise(r=>setTimeout(r,400))]);await document.fonts.load('800 100px Archivo').catch(()=>{});if(typeof FONTS_READY!=='undefined')await FONTS_READY;
- $('b-dl').hidden=true;busy(true);prog(0);
+ $('b-dl').hidden=true;busy(true);prog(0);showStage();
  let total;
  if(isArena(mode)){status('Suche einen passenden Durchlauf …');await new Promise(r=>setTimeout(r,30));
   const wi=fw.winner?fw.sel.indexOf(fw.winner):-1,found=findSeed(mode,fw.sel.length,wi);

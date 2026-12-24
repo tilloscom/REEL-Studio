@@ -24,8 +24,8 @@ Meine Kanäle (posten auf YouTube Shorts, Instagram Reels, TikTok, X, Facebook):
 
 ## Aufbau
 ```
-index.html            Oberfläche (Tabs, Formulare, Vorschau) + Reihenfolge der Skripte
-css/style.css         Gestaltung
+index.html            Oberfläche (Kanäle, Spiele, Formulare, Vorschau) + Reihenfolge der Skripte
+css/style.css         Gestaltung der Bedienoberfläche: die Seite nimmt über data-ch am <html> Farben, Schrift und Formen des Kanals an (overflow/nations/guess, plan = neutral)
 js/01-grundlagen.js   Hilfsfunktionen ($, Farben, Canvas cv/cx)
 js/02-physik.js       Konstanten (W, H, FPS …), Zufall (mulberry), Stöße
 js/03a-flaggen-bilder.js  Echte Länderflaggen als Vektorgrafik (FLAG_SVG, Quelle flag-icons, MIT-Lizenz), fest eingebaut
@@ -39,7 +39,7 @@ js/spiele/*.js        je ein Spiel: Einstellungen + Simulationsklasse + Zeichenf
 js/08-spiele-liste.js SIMS, FRAMES, TikTok-Länge (LONG), Dauer-Bereiche (RANGE), findSeed
 js/09-aufnahme.js     Vorschau, Aufnahme, Download-Knopf
 js/09b-cover.js       Cover-Bild (PNG) zu jedem Video + Serien-Nummer pro Kanal (makeCover, coverCanvas, seriesNext/seriesUse)
-js/10-oberflaeche.js  Bedienung, eigene Teams, Tabs (TABS, setMode), ZIP
+js/10-oberflaeche.js  Bedienung, eigene Teams, Kanal- und Spielauswahl (TABS, setMode, navUI, Spielbilder drawThumb), ZIP
 js/11-wochenplan.js   Wochenplan-Import (JSON aus dem Trend-Scout)
 js/12-start.js        Start
 ```
@@ -51,7 +51,7 @@ js/12-start.js        Start
 2. Script-Tag in `index.html` vor `js/08-spiele-liste.js`.
 3. In `js/08-spiele-liste.js`: `SIMS`, `FRAMES`, `RANGE`, `RANGE_LONG` und `LONG` (TikTok-Länge) ergänzen.
 4. In `js/07-zeichnen.js`: Eintrag in `GAMES` (Tab-Name, Titel, Untertitel EN/DE, Hinweis).
-5. Tab-Button in `index.html` und Eintrag in `TABS` (`js/10-oberflaeche.js`).
+5. Eintrag in `TABS` und `THUMB_AT` (Moment fürs Spielbild, ohne Sieger) in `js/10-oberflaeche.js`; den Kanal legt `GAME_THEME` in `js/07b-stil.js` fest (ohne Eintrag: nationballwars). Der Auswahl-Knopf entsteht daraus von selbst.
 6. Wochenplan-Import prüfen (`js/11-wochenplan.js`), damit der Spielname im JSON funktioniert.
 7. Cover prüfen (`js/09b-cover.js`): Länder-Spiele bekommen das Kampfplakat automatisch, andere Spiele brauchen eine eigene Zeichenfunktion.
 8. Normal und mit TikTok-Länge testen: Dauer im Bereich, Sieger korrekt, Outro sichtbar.

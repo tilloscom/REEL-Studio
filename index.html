@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-ch="overflow">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -12,10 +12,14 @@
 <body>
 <header>
   <h1>Reel-Studio</h1>
-  <div class="tabs" role="tablist" id="tabs"></div>
+  <nav class="doors" id="channels" aria-label="Kanal"></nav>
+  <button class="toplan" id="tab-plan" type="button">Wochenplan</button>
 </header>
 
 <main>
+<div class="desk">
+<nav class="games" id="games" aria-label="Spiel"></nav>
+
 <section class="panel" id="p-flag">
   <h2 id="a-head">Flag Wars</h2>
   <div id="mass-opts" class="row" hidden>
@@ -25,7 +29,7 @@
   </div>
   <div id="esc-opts" class="row" hidden>
     <div><label for="e-rings">Ringe</label><select id="e-rings"><option value="5">5 (klassisch)</option><option value="50">50 Mega-Ringe</option><option value="100">100 Mega-Ringe</option><option value="300">300 Mega-Ringe</option></select></div>
-    <div><label for="e-col">Ringfarben</label><select id="e-col"><option value="theme">Neu (Weiß → Bernstein)</option><option value="rainbow">Regenbogen (alt)</option></select></div>
+    <div><label for="e-col">Ringfarben</label><select id="e-col"><option value="theme">Weiß bis Bernstein</option><option value="rainbow">Regenbogen</option></select></div>
     <label class="chk" id="e-flash-w" hidden><input type="checkbox" id="e-flash" checked> <span>Aufblitzen bei Durchbruch (gedämpft, max. 3 pro Sekunde)</span></label>
     <label class="chk" id="e-gold-w" hidden><input type="checkbox" id="e-gold"> <span>Gold-Finale nach dem letzten Ring</span></label>
   </div>
@@ -38,21 +42,22 @@
     <div><label for="c-pause">Pause „Noch dabei?“ nach Tausch</label><select id="c-pause"></select></div>
   </div>
   <div id="pick">
-    <div class="row" style="align-items:end">
+    <div class="pickhead"><h3>Teilnehmer</h3><span class="hint" id="f-count"></span><button class="link" id="r-clear" type="button">Alle abwählen</button></div>
+    <div class="sel" id="f-sel"></div>
+    <div class="row">
       <div><label for="f-cat">Kategorie</label><select id="f-cat"></select></div>
-      <div><label for="f-search">Suchen (alle Kategorien)</label><input type="search" id="f-search" placeholder="z. B. Schalke, Japan …"></div>
+      <div><label for="f-search">In allen Kategorien suchen</label><input type="search" id="f-search" placeholder="z. B. Japan"></div>
     </div>
-    <div class="lbl" style="margin-top:12px">Teilnehmer wählen (2–8, Kategorien mischbar; nur Monate oder nur Sternzeichen: bis 12)</div>
-    <div class="actions quick">
-      <select id="r-n" aria-label="Anzahl zufälliger Teilnehmer"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
-      <select id="r-tier" aria-label="Zufall filtern"><option value="all">aus allen</option><option value="gy">nur Grün + Gelb</option><option value="g">nur Grün</option></select>
-      <button class="btn" id="r-cat" type="button">🎲 Zufällig aus Kategorie</button>
-      <button class="btn" id="r-all" type="button">🎲 Zufällig aus allem</button>
-      <button class="btn" id="r-12" type="button" hidden>Alle 12</button>
-      <button class="btn" id="r-clear" type="button">Alle abwählen</button>
-    </div>
-    <p class="legend"><span class="dot g"></span>viel <span class="dot y"></span>mittel <span class="dot r"></span>wenig Interaktion <span class="hint">(Schätzung nach Publikumsgröße)</span></p>
     <div class="chips" id="f-chips"></div>
+    <p class="legend">Kommentare und Likes, geschätzt: <span><i class="dot g"></i>viele</span><span><i class="dot y"></i>mittel</span><span><i class="dot r"></i>wenige</span></p>
+    <div class="quick">
+      <span class="lbl">Zufällig</span>
+      <select id="r-n" aria-label="Anzahl zufälliger Teilnehmer"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
+      <select id="r-tier" aria-label="Zufall filtern"><option value="all">aus allen</option><option value="gy">nur viele + mittel</option><option value="g">nur viele</option></select>
+      <button class="btn" id="r-cat" type="button">Aus Kategorie</button>
+      <button class="btn" id="r-all" type="button">Aus allem</button>
+      <button class="btn" id="r-12" type="button" hidden>Alle 12</button>
+    </div>
   </div>
   <div id="my-edit" class="myed" hidden>
     <div class="lbl">Team anlegen / bearbeiten</div>
@@ -65,43 +70,27 @@
         <div><div class="lbl">Farben</div><div class="cols"><input type="color" id="m-c1" aria-label="Farbe 1"><input type="color" id="m-c2" aria-label="Farbe 2"><label class="c3"><input type="checkbox" id="m-use3"> 3.</label><input type="color" id="m-c3" aria-label="Farbe 3"></div></div>
       </div>
     </div>
-    <div class="actions"><label class="btn" style="display:inline-grid;place-items:center;margin:0">Eigenes Bild<input type="file" id="m-img" accept="image/*" hidden></label><button class="btn" id="m-noimg" type="button">Bild entfernen</button><span class="hint" id="m-imgname" style="align-self:center"></span></div>
+    <div class="actions"><label class="btn">Eigenes Bild<input type="file" id="m-img" accept="image/*" hidden></label><button class="btn" id="m-noimg" type="button">Bild entfernen</button><span class="hint" id="m-imgname" style="align-self:center"></span></div>
     <div class="actions"><button class="btn main" id="m-save" type="button">Team speichern</button><button class="btn" id="m-new" type="button">Neues Team</button><button class="btn" id="m-del" type="button" hidden>Löschen</button></div>
     <div class="chips" id="m-list"></div>
     <p class="hint">Eigene Bilder nur nutzen, wenn du die Rechte daran hast (keine fremden Wappen oder Logos).</p>
   </div>
-  <div class="sel" id="f-sel"></div>
   <div class="row">
     <div id="win-wrap"><label for="f-winner">Sieger</label><select id="f-winner"></select></div>
     <div><div class="lbl">Sprache im Video</div><div class="seg" id="f-lang"><button data-v="en" aria-pressed="true">English</button><button data-v="de" aria-pressed="false">Deutsch</button></div></div>
   </div>
-  <div class="row">
-    <div><label for="f-title">Titel (leer = Standard)</label><input type="text" id="f-title" placeholder="FLAG WARS"></div>
-    <div><label for="f-footer">Text unten (leer = Standard, „/“ = neue Zeile)</label><input type="text" id="f-footer"></div>
-  </div>
-  <div><label for="f-cta">Teilen-Aufforderung am Ende (leer = Standard, „-“ = aus)</label><input type="text" id="f-cta" placeholder="Tag a friend who picked wrong 👇"></div>
-  <div class="row">
-    <div><label for="o-mus">Musik</label><select id="o-mus"><option value="off">Aus (nur Effekt-Sounds)</option><option value="melody">Melodie: jeder Treffer spielt den nächsten Ton</option><option value="swell">Beat: wird bei jedem Treffer lauter</option></select></div>
-    <div id="o-song-w" hidden><label for="o-song">Melodie</label><select id="o-song"></select></div>
-    <div id="o-style-w" hidden><label for="o-style">Stil</label><select id="o-style"></select></div>
-  </div>
-  <div id="o-file-w" hidden><label for="o-file">Musikdatei (MP3, WAV …)</label><input type="file" id="o-file" accept="audio/*"><p class="hint">Nur Musik, die du nutzen darfst, z. B. lizenzfreie Tracks aus der YouTube Audio Library oder von Pixabay Music. Lizenzbedingungen des Tracks prüfen.</p></div>
-  <button class="btn" type="button" id="o-demo" style="margin:0">Musik kurz anhören</button>
-  <p class="hint">Alle Stile und Melodien werden im Studio selbst erzeugt (eigene oder gemeinfreie Melodien): keine Urheberrechtsprobleme, auch auf X und Facebook. Echte Chart-Songs fügst du erst beim Hochladen über die Musik-Bibliothek der App hinzu.</p>
-  <label class="chk"><input type="checkbox" id="o-long"> <span><b>TikTok-Länge (über 60 s)</b> · nur Videos ab 1 Minute werden im Creator Rewards Program bezahlt. Spiele laufen dann länger, das Outro zeigt das Ergebnis etwas länger.</span></label>
-  <p class="hint" id="a-hint"></p>
 </section>
 
 <section class="panel" id="p-guess" hidden>
   <h2>Guess the …</h2>
   <div class="row">
     <div><label for="g-cat">Kategorie</label><select id="g-cat"></select></div>
-    <div id="g-flagrow" hidden><label for="g-flag">Flagge</label><div style="display:flex;gap:8px"><select id="g-flag" style="flex:1"></select><button class="btn" id="g-rnd" type="button" style="margin:0">Zufall</button></div></div>
+    <div id="g-flagrow" hidden><label for="g-flag">Flagge</label><div style="display:flex;gap:8px"><select id="g-flag" style="flex:1"></select><button class="btn" id="g-rnd" type="button">Zufall</button></div></div>
   </div>
   <div class="drop" id="g-drop">
     <img id="g-thumb" alt="" hidden>
     <div><b>Foto hierher ziehen</b> oder</div>
-    <label class="btn" style="display:inline-grid;place-items:center;margin:0">Foto auswählen<input type="file" id="g-file" accept="image/*" hidden></label>
+    <label class="btn">Foto auswählen<input type="file" id="g-file" accept="image/*" hidden></label>
     <p class="hint">Motiv möglichst mittig, wird quadratisch zugeschnitten. Eigene oder lizenzfreie Fotos (z. B. Pexels, Unsplash).</p>
   </div>
   <div class="row">
@@ -113,33 +102,70 @@
     <div><label for="g-cuts" id="g-cuts-l">Schnitte</label><select id="g-cuts"></select></div>
     <div><label for="g-pause" id="g-pause-l">Pause „Schon erraten?“ nach Schnitt</label><select id="g-pause"></select></div>
   </div>
+</section>
+
+<!-- Selten gebraucht, für alle Spiele gleich: zugeklappt, der aktuelle Stand steht rechts in der Zeile -->
+<section class="more" id="p-more" aria-label="Weitere Einstellungen">
+  <details><summary>Texte im Video<span id="s-txt"></span></summary><div class="fold">
+  <div id="txt-arena" class="fold0">
+  <div class="row">
+    <div><label for="f-title">Titel (leer = Standard)</label><input type="text" id="f-title" placeholder="FLAG WARS"></div>
+    <div><label for="f-footer">Text unten (leer = Standard, „/“ = neue Zeile)</label><input type="text" id="f-footer"></div>
+  </div>
+  <div><label for="f-cta">Teilen-Aufforderung am Ende (leer = Standard, „-“ = aus)</label><input type="text" id="f-cta" placeholder="Tag a friend who picked wrong 👇"></div>
+  </div>
+  <div id="txt-guess" hidden>
   <div><label for="g-title">Titel (/ = neue Zeile, leer = Standard)</label><input type="text" id="g-title" placeholder="CAN YOU GUESS/THE ANIMAL?"></div>
+  </div>
+  </div></details>
+  <details><summary>Musik<span id="s-mus"></span></summary><div class="fold">
+  <div class="row">
+    <div><label for="o-mus">Musik</label><select id="o-mus"><option value="off">Aus (nur Effekt-Sounds)</option><option value="melody">Melodie: jeder Treffer spielt den nächsten Ton</option><option value="swell">Beat: wird bei jedem Treffer lauter</option></select></div>
+    <div id="o-song-w" hidden><label for="o-song">Melodie</label><select id="o-song"></select></div>
+    <div id="o-style-w" hidden><label for="o-style">Stil</label><select id="o-style"></select></div>
+  </div>
+  <div id="o-file-w" hidden><label for="o-file">Musikdatei (MP3, WAV …)</label><input type="file" id="o-file" accept="audio/*"><p class="hint">Nur Musik, die du nutzen darfst, z. B. lizenzfreie Tracks aus der YouTube Audio Library oder von Pixabay Music. Lizenzbedingungen des Tracks prüfen.</p></div>
+  <button class="btn" type="button" id="o-demo">Musik kurz anhören</button>
+  <p class="hint">Alle Stile und Melodien werden im Studio selbst erzeugt (eigene oder gemeinfreie Melodien): keine Urheberrechtsprobleme, auch auf X und Facebook. Echte Chart-Songs fügst du erst beim Hochladen über die Musik-Bibliothek der App hinzu.</p>
+  </div></details>
+  <details id="d-long"><summary>Videolänge<span id="s-long"></span></summary><div class="fold">
+  <label class="chk"><input type="checkbox" id="o-long"> <span><b>TikTok-Länge (über 60 s)</b> · nur Videos ab 1 Minute werden im Creator Rewards Program bezahlt. Spiele laufen dann länger, das Outro zeigt das Ergebnis etwas länger.</span></label>
+  </div></details>
+  <details id="d-hint"><summary>So läuft das Spiel</summary><div class="fold">
+  <p class="hint" id="a-hint"></p>
+  </div></details>
 </section>
 
 <section class="panel" id="p-plan" hidden>
   <h2>Wochenplan</h2>
-  <p class="hint">Füge den „Reel-Studio-Code“ vom Ende deines Trend-Scout-Wochenplans ein und tippe „Einlesen“. Mit „Alle erstellen“ nimmt das Studio ein Video nach dem anderen auf und speichert am Ende alle zusammen als eine ZIP-Datei, also nur eine Speicher-Abfrage. Lass den Tab dabei offen und sichtbar. Für Guess-Rätsel mit Foto ziehst du vorher das Foto auf den Eintrag.</p>
+  <p class="hint">Füge den „Reel-Studio-Code“ vom Ende deines Trend-Scout-Plans ein und tippe „Einlesen“. „Alle erstellen“ nimmt danach ein Video nach dem anderen auf und speichert alle zusammen als eine ZIP-Datei. Für Guess-Rätsel mit Foto ziehst du vorher das Foto auf den Eintrag.</p>
   <div><label for="plan-in">Reel-Studio-Code</label><textarea id="plan-in" rows="5" spellcheck="false" placeholder='[ {"day":"Mo","time":"19:00","channel":"oneballoverflow","game":"mass", … } ]'></textarea></div>
-  <div class="actions" style="justify-content:flex-start;margin-top:12px"><button class="btn" id="plan-load" type="button">Einlesen</button><button class="btn main" id="plan-run" type="button">Alle erstellen</button><button class="btn" id="plan-zip" type="button" hidden>Alle als ZIP speichern</button></div>
+  <div class="actions"><button class="btn" id="plan-load" type="button">Einlesen</button></div>
   <p class="hint" id="plan-sum"></p>
   <ol id="plan-list" class="plist"></ol>
 </section>
+</div>
 
-<section class="stage" aria-label="Vorschau">
+<section class="stage" aria-label="Vorschau und Aufnahme">
   <canvas id="cv" width="1080" height="1920"></canvas>
-  <div class="bar" style="max-width:428px"><i id="prog"></i></div>
-  <p id="status">Länder wählen, dann „Video erstellen“.</p>
-  <div class="actions">
-    <button class="btn" id="b-preview">Vorschau abspielen</button>
-    <button class="btn main" id="b-record">Video erstellen</button>
-    <button class="btn" id="b-stop" hidden>Stopp</button>
-    <button class="btn main" id="b-dl" hidden>Video herunterladen</button>
+  <div class="dock" id="dock">
+    <div class="bar"><i id="prog"></i></div>
+    <p id="status" role="status">Länder wählen, dann „Video erstellen“.</p>
+    <div class="actions">
+      <button class="btn" id="b-preview" type="button">Vorschau abspielen</button>
+      <button class="btn main" id="b-record" type="button">Video erstellen</button>
+      <button class="btn main" id="plan-run" type="button" hidden>Alle erstellen</button>
+      <button class="btn" id="plan-zip" type="button" hidden>Alle als ZIP speichern</button>
+      <button class="btn" id="b-stop" type="button" hidden>Stopp</button>
+      <button class="btn main" id="b-dl" type="button" hidden>Video herunterladen</button>
+    </div>
   </div>
   <div class="coverbar">
-    <label class="chk"><input type="checkbox" id="o-cover" checked> <span><b>Cover mit erstellen</b> · PNG im Look des Videos</span></label>
-    <div class="coverrow"><label id="o-nr-w">Serien-Nr. <input type="number" id="o-nr" min="1" step="1" inputmode="numeric"></label><button class="btn small" id="b-cover" type="button">Nur Cover</button></div>
+    <label class="chk"><input type="checkbox" id="o-cover" checked> <span><b>Mit Cover</b></span></label>
+    <label id="o-nr-w">Nr. <input type="number" id="o-nr" min="1" step="1" inputmode="numeric" aria-label="Serien-Nummer auf dem Cover"></label>
+    <button class="btn small" id="b-cover" type="button">Nur Cover</button>
   </div>
-  <p class="hint" style="text-align:center;max-width:420px">Das Video wird in Echtzeit aufgenommen. Lass den Tab dabei offen und sichtbar.</p>
+  <p class="hint">Die Aufnahme läuft in Echtzeit. Lass den Tab dabei offen und sichtbar.</p>
 </section>
 </main>
 
