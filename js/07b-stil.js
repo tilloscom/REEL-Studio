@@ -92,7 +92,12 @@ function shadeBall(g,x,y,r,edge=true){let gr=g.createRadialGradient(x,y,r*.55,x,
 
 // ============================================================ Basis: HUD-Bausteine
 // Anzeigetafel unter der Arena (3+ Teilnehmer): Spalten mit Farbmarke, Ball, Name, Wert
-function styleBoard(c,st,rows,top=CY+R+44,bottom=1562){const T=THEME,n=rows.length;let cols=2;while(cols<4&&Math.ceil(n/cols)*40>bottom-top)cols++;const nr=Math.ceil(n/cols),rh=Math.min(66,(bottom-top)/nr),cw=(W-120)/cols,fs=Math.min(42,rh*.7);
+// Die Tafel endet immer über der Frage-Pille (boardEnd). Wird es eng, gewinnt die Spaltenzahl mit den größten Namen.
+function boardCols(c,rows,h){const n=rows.length;if(h/Math.ceil(n/2)>=52)return 2;let best=2,bf=0;for(let k=2;k<=4;k++){const rh=Math.min(66,h/Math.ceil(n/k)),fs=Math.min(42,rh*.7),cw=(W-120)/k,m=Math.min(...rows.map(r=>fitF(c,r.label.toUpperCase(),fs,cw-80-(k>=3?70:96),THEME.head,700)));if(m>bf+.5){bf=m;best=k}}return best}
+// Unterkante der Tafel: Platz für Frage-Pille und Teilen-Aufforderung (die höhere zählt); bei wenig Platz wird die Pille kompakt (st.pillSmall)
+function boardEnd(c,st,top,n){if(st.bEnd===undefined){const ps=[st.pillAuto?st.foot:'',ctaText(st.de)].map(x=>(x||'').trim()).filter(Boolean),end=sm=>Math.min(1566,...ps.map(x=>{const h=pillLay(c,x,sm).h;return pillMid(st,h,sm)-h/2-14}));
+  st.pillSmall=(end(false)-top)/Math.ceil(n/2)<56;st.bEnd=end(st.pillSmall)}return st.bEnd}
+function styleBoard(c,st,rows,top=CY+R+44){const T=THEME,n=rows.length,bottom=boardEnd(c,st,top,n);if(!st.bCols)st.bCols=boardCols(c,rows,bottom-top);const cols=st.bCols,nr=Math.ceil(n/cols),rh=Math.min(66,(bottom-top)/nr),cw=(W-120)/cols,fs=Math.min(42,rh*.7);
  rows.forEach((r,idx)=>{const col=idx%cols,row=Math.floor(idx/cols),x=60+col*cw,y=top+row*rh,a=r.dim?.35:1,mid=y+rh/2;
   c.save();c.globalAlpha=a;c.fillStyle=r.col||T.ink;c.fillRect(x,mid-rh*.32,5,rh*.64);c.restore();
   drawR(c,st.sprS[r.i],x+34,mid,rh*.32,a);
@@ -111,13 +116,16 @@ function styleCards(c,st,labels,nums,y=268,dims=[0,0]){const T=THEME,cw=430,ch=1
 // Anzeige aus den Tafel-Zeilen eines Spiels: bei 2 Teilnehmern Duell-Karten oben, sonst Tafel unter dem Spielfeld
 function styleRows(c,st,rows,top){useTheme(st.game);if(st.n===2&&!st.noDuel){const r=[0,1].map(k=>rows.find(q=>q.i===k)||{val:''});
   styleCards(c,st,r.map(q=>q.val),r.map(q=>parseFloat(q.val)||0),268,r.map(q=>q.dim?1:0));return}
- styleBoard(c,st,rows,top-40,1566)}
+ styleBoard(c,st,rows,top-40)}
 // Frage-Pille (Text unten), oberhalb der App-Oberfläche; „/“ = zweite Zeile
-function stylePill(c,s,y,alpha=1,col=THEME.ink,border=null,fill=null){const T=THEME;border=border||rgba(hex(T.ink.slice(1)),.45);fill=fill||T.panel;s=(s||'').trim();if(!s||alpha<=0)return;
- let lines=s.includes('/')?s.split('/').map(x=>x.trim()).filter(Boolean).slice(0,2):[s];let fs=T.id==='overflow'?34:42;const maxW=W-200,wt=T.id==='overflow'?600:700,mw=z=>Math.max(...lines.map(l=>{c.font=`${wt} ${z}px ${T.head}`;return c.measureText(l.toUpperCase()).width}));
+// pillLay: Zeilen und Größe der Pille; small = kompakt (viele Teilnehmer). pillMid: Mitte der Pille, kompakt sitzt sie mit der Unterkante auf 1668
+const pillMid=(st,h,sm=st.pillSmall)=>sm?1668-h/2:st.pillY;
+function pillLay(c,s,small=false){const T=THEME;let lines=s.includes('/')?s.split('/').map(x=>x.trim()).filter(Boolean).slice(0,2):[s];let fs=T.id==='overflow'?34:small?36:42;const maxW=W-200,wt=T.id==='overflow'?600:700,mw=z=>Math.max(...lines.map(l=>{c.font=`${wt} ${z}px ${T.head}`;return c.measureText(l.toUpperCase()).width}));
  while(fs>28&&mw(fs)>maxW)fs-=2;if(mw(fs)>maxW&&lines.length===1){const ws=s.split(/\s+/);let best=null;for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(' '),b=ws.slice(i).join(' ');c.font=`${wt} ${fs}px ${T.head}`;const m=Math.max(c.measureText(a.toUpperCase()).width,c.measureText(b.toUpperCase()).width);if(!best||m<best[0])best=[m,a,b]}if(best)lines=[best[1],best[2]]}
- while(fs>22&&mw(fs)>maxW)fs-=2;const lh=fs*1.18,h=lines.length*lh+30,w=mw(fs)+80;c.save();c.globalAlpha=alpha;c.fillStyle=fill;c.strokeStyle=border;c.lineWidth=3;c.beginPath();c.roundRect(W/2-w/2,y-h/2,w,h,h/2>40?28:h/2);c.fill();c.stroke();c.restore();
- lines.forEach((l,i)=>textF(c,l.toUpperCase(),W/2,y-h/2+15+lh*(i+.76),fs,col,T.head,wt,'center',alpha))}
+ while(fs>22&&mw(fs)>maxW)fs-=2;const lh=fs*1.18,pad=small?20:30;return{lines,fs,lh,pad,wt,h:lines.length*lh+pad,w:mw(fs)+80}}
+function stylePill(c,s,y,alpha=1,col=THEME.ink,border=null,fill=null,small=false){const T=THEME;border=border||rgba(hex(T.ink.slice(1)),.45);fill=fill||T.panel;s=(s||'').trim();if(!s||alpha<=0)return;
+ const{lines,fs,lh,pad,wt,h,w}=pillLay(c,s,small);c.save();c.globalAlpha=alpha;c.fillStyle=fill;c.strokeStyle=border;c.lineWidth=3;c.beginPath();c.roundRect(W/2-w/2,y-h/2,w,h,h/2>40?28:h/2);c.fill();c.stroke();c.restore();
+ lines.forEach((l,i)=>textF(c,l.toUpperCase(),W/2,y-h/2+pad/2+lh*(i+.76),fs,col,T.head,wt,'center',alpha))}
 // Siegerfarbe passend zum Theme: auf Dunkel aufhellen, auf Hell abdunkeln
 function winColT(st,col){const sc=col||st.scol&&st.scol[st.sim.winner];if(!sc)return THEME.acc;let[r,g,b]=sc;const L=()=>(.2126*r+.7152*g+.0722*b)/255;
  if(THEME.dark)for(let i=0;i<12&&L()<.5;i++){r+=(255-r)*.18;g+=(255-g)*.18;b+=(255-b)*.18}else for(let i=0;i<12&&L()>.45;i++){r*=.85;g*=.85;b*=.85}return`rgb(${r|0},${g|0},${b|0})`}
@@ -136,7 +144,7 @@ function styleWin(c,st,k,y=CY+200,extra='',name=null,col=null){if(k<=0)return;co
  c.save();c.globalAlpha=k;c.translate(W/2,y);c.scale(sc,sc);c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=20;c.shadowOffsetY=6;textF(c,w,0,0,fs,col||winColT(st),T.head,800);c.restore();
  if(extra){c.save();c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=10;subLine(c,extra,y+70,40,T.ink,'',T.acc,k*.95);c.restore()}}
 // Teilen-Aufforderung (Outro): Pille mit Akzent-Rand an der Stelle der Frage-Pille
-function styleCTA(st,y){useTheme(st.game);const s=ctaText(st.de);if(!s)return;const k=ease((st.frame-outroStart(st)-1.2*FPS)/(.5*FPS));if(k<=0)return;
- stylePill(cx,s,y+(1-k)*24,k,THEME.ink,THEME.acc,THEME.ctaFill)}
+function styleCTA(st){useTheme(st.game);const s=(ctaText(st.de)||'').trim();if(!s)return;const y=pillMid(st,pillLay(cx,s,st.pillSmall).h);const k=ease((st.frame-outroStart(st)-1.2*FPS)/(.5*FPS));if(k<=0)return;
+ stylePill(cx,s,y+(1-k)*24,k,THEME.ink,THEME.acc,THEME.ctaFill,st.pillSmall)}
 // Text unten ausblenden, sobald die Teilen-Aufforderung kommt
 function footFade(st){return st.endFrame!==null&&ctaText(st.de)?1-ease((st.frame-outroStart(st)-1.2*FPS)/(.5*FPS)):1}

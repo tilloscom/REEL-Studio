@@ -98,7 +98,7 @@ function frameRace(st,sound){const s=st.sim;stepSim(st);
  // Rangliste
  const rank=[...Array(s.n).keys()].sort((a,b)=>(s.done[b]-s.done[a])||(s.done[a]&&s.done[b]?s.place[a]-s.place[b]:s.py[b]-s.py[a]));
  // Rangliste unten über dem App-Bereich, auf dunkler Leiste mit weichem Übergang
- const bt=1566-Math.ceil(s.n/(s.n>8?3:2))*56-14,bg2=c.createLinearGradient(0,bt-60,0,bt);bg2.addColorStop(0,'rgba(11,13,19,0)');bg2.addColorStop(1,'rgba(11,13,19,.9)');c.fillStyle=bg2;c.fillRect(0,bt-60,W,60);c.fillStyle='rgba(11,13,19,.9)';c.fillRect(0,bt,W,H-bt);
- styleBoard(c,st,rank.map((i,idx)=>({i,label:`${idx+1}. ${st.names[i]}`,val:s.done[i]?(st.de?'ZIEL':'DONE'):'',col:rgba(st.scol[i]),dim:false})),bt+10,1580);
+ const bt=boardEnd(c,st,1300,s.n)-Math.ceil(s.n/(s.n>8?3:2))*56-10,bg2=c.createLinearGradient(0,bt-60,0,bt);bg2.addColorStop(0,'rgba(11,13,19,0)');bg2.addColorStop(1,'rgba(11,13,19,.9)');c.fillStyle=bg2;c.fillRect(0,bt-60,W,60);c.fillStyle='rgba(11,13,19,.9)';c.fillRect(0,bt,W,H-bt);
+ styleBoard(c,st,rank.map((i,idx)=>({i,label:`${idx+1}. ${st.names[i]}`,val:s.done[i]?(st.de?'ZIEL':'DONE'):'',col:rgba(st.scol[i]),dim:false})),bt+10);
  if(st.endFrame!==null){const k=ease((st.frame-outroStart(st))/(.6*FPS));c.fillStyle=`rgba(0,0,0,${.55*k})`;c.fillRect(0,0,W,H);drawR(c,st.spr[s.winner],CX,820,RC.br*3.4*k+1);winText(c,st,k,1060,st.de?'erster im Ziel':'first across the line')}
  st.frame++;return st.endFrame!==null&&st.frame>=st.endFrame}

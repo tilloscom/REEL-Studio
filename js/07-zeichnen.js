@@ -91,6 +91,6 @@ function makeRun(game,seed){const codes=fw.sel.slice(),n=codes.length,de=fw.lang
 
 // ------------------------------------------------------------ Teilen-Aufforderung im Outro
 function ctaText(de){const v=($('f-cta').value||'').trim();if(v==='-')return'';return v||(de?'Markier jemanden, der falsch getippt hat 👇':'Tag a friend who picked wrong 👇')}
-function drawCTA(st){if(!st)return;if(st.styled){if(st.pillAuto)stylePill(cx,st.foot,st.pillY,footFade(st));if(st.endFrame!==null)styleCTA(st,st.pillY);return}if(st.endFrame===null)return;const s=ctaText(st.de);if(!s)return;const k=ease((st.frame-outroStart(st)-1.2*FPS)/(.5*FPS));if(k<=0)return;
+function drawCTA(st){if(!st)return;if(st.styled){if(st.pillAuto&&(st.foot||'').trim()){useTheme(st.game);stylePill(cx,st.foot,pillMid(st,pillLay(cx,st.foot.trim(),st.pillSmall).h),footFade(st),undefined,null,null,st.pillSmall)}if(st.endFrame!==null)styleCTA(st);return}if(st.endFrame===null)return;const s=ctaText(st.de);if(!s)return;const k=ease((st.frame-outroStart(st)-1.2*FPS)/(.5*FPS));if(k<=0)return;
  const c=cx,fs=fit(c,s,50,W-140,900),y=1720,p=.5+.5*Math.sin(st.frame/FPS*6);c.save();c.globalAlpha=k;c.font=`900 ${fs}px ${FONT}`;const w=Math.min(W-60,c.measureText(s).width+70);
  c.fillStyle='#FF3B30';c.beginPath();c.roundRect(W/2-w/2,y-fs-14+(1-k)*30,w,fs+40,(fs+40)/2);c.fill();c.restore();txt(c,s,W/2,y+6+(1-k)*30,fs,'#fff','center',900,k*(.9+.1*p))}
