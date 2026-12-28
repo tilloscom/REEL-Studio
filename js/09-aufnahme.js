@@ -44,10 +44,10 @@ async function start(record,cover=null){
  let co=null;if(record){lastCover=null;if($('o-cover').checked){status('Erstelle das Cover …');await new Promise(r=>setTimeout(r,30));try{co=await makeCover(run,cover||{nr:$('o-nr').value})}catch(e){console.error('Cover:',e)}}}
  MUS.start();
  if(record){const mime=pickMime();if(mime===null){status('Dein Browser kann keine Videos aufnehmen. Nimm Chrome, Edge oder Safari.');MUS.stop();busy(false);return false}
-  const stream=cv.captureStream(FPS);dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
+  endCapture();const stream=cv.captureStream();capTracks=stream.getVideoTracks();dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
   chunks=[];rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:5e6}:{videoBitsPerSecond:5e6});
   rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  rec.onstop=()=>{const type=rec.mimeType||mime||'video/webm';lastBlob=new Blob(chunks,{type});lastName+=type.includes('mp4')?'.mp4':'.webm';
+  rec.onstop=()=>{endCapture();const type=rec.mimeType||mime||'video/webm';lastBlob=new Blob(chunks,{type});lastName+=type.includes('mp4')?'.mp4':'.webm';
    lastCover=co;if(co){coverSig={sig:coverSigNow(),nr:co.nr};if(!cover)$('o-nr').value='';seriesUse(co.ch,co.nr)}$('b-dl').textContent=co?'Video + Cover herunterladen':'Video herunterladen';
    busy(false);prog(1);$('b-dl').hidden=!dl||PLAN.view;if(onRecDone){const f=onRecDone;onRecDone=null;f(lastBlob)}status(`Fertig (${run.info}).`+(co?` Cover #${co.nr} ist dabei.`:$('o-cover').checked?' Das Cover konnte nicht erstellt werden.':'')+(type.includes('mp4')?'':' Hinweis: Dein Browser speichert nur WebM. Für Instagram besser in aktuellem Chrome oder Safari erstellen.')+(dl?'':' Download ist nur auf claude.ai im Browser möglich.'))};
   rec.start(1000);status('Nimmt auf … '+run.info)}
@@ -58,8 +58,13 @@ async function start(record,cover=null){
   if(n&&done<due-2)done=due;prog(Math.min(1,done/FPS/total));
   if(fin){finish(record);return false}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return true}
+// Bild-Mitschnitt der Zeichenfläche nach jeder Aufnahme beenden. Ohne das läuft er unsichtbar weiter, und jedes weitere Video ruckelt mehr. Nicht entfernen!
+// Nur die Bildspur stoppen: die Tonspur (dest) wird für alle Aufnahmen wiederverwendet.
+// captureStream() bewusst ohne Bildrate: mit fester 30 lässt der Browser einzelne Bilder aus (tick zeichnet ohnehin genau 30 pro Sekunde).
+let capTracks=[];
+function endCapture(){capTracks.forEach(t=>t.stop());capTracks=[]}
 function finish(record){loopId++;MUS.stop();if(record&&rec&&rec.state!=='inactive')setTimeout(()=>rec.stop(),250);else{busy(false);status('Vorschau beendet. '+(run?run.info:''))}}
 $('b-preview').onclick=()=>start(false);
 $('b-record').onclick=()=>start(true);
-$('b-stop').onclick=()=>{loopId++;MUS.stop();PLAN.abort=true;if(onRecDone){const f=onRecDone;onRecDone=null;f(null)}if(rec&&rec.state!=='inactive'){rec.onstop=null;rec.stop()}busy(false);status('Abgebrochen.');idle()};
+$('b-stop').onclick=()=>{loopId++;MUS.stop();PLAN.abort=true;if(onRecDone){const f=onRecDone;onRecDone=null;f(null)}if(rec&&rec.state!=='inactive'){rec.onstop=null;rec.stop()}endCapture();busy(false);status('Abgebrochen.');idle()};
 $('b-dl').onclick=async()=>{if(!dl||!lastBlob)return;try{await dl.save({filename:lastName,data:lastBlob});if(lastCover)await dl.save({filename:coverName(lastName),data:lastCover.blob});status('Gespeichert: '+lastName+(lastCover?' und '+coverName(lastName):''))}catch(e){status(e&&e.code==='declined'?'Download abgebrochen.':'Download nicht möglich ('+(e&&e.code||'Fehler')+').')}};
